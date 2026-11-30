@@ -21,6 +21,7 @@ ABAP RAP 학습/개발용 레포. SAP S/4HANA Cloud 시스템 `Z5U` (`https://my
 - V2 값 도움말 다이얼로그 정렬 확장: `ui5/v2-valuehelp-sort/`, UI5 실측 하네스: `tools/ui5-vh-test/`
 - Fiori Elements V4 커스텀 열 Excel Export 값이 비는 이유(OP 테이블 `$select` 는 셀 바인딩만, UI5 1.136~1.140 `exportSettings.property` → `Property::` 버그): `docs/fe/custom-column-export-v4.md`
 - Fiori Elements V4 Delete 버튼 숨기기(manifest `StandardAction::Delete` 는 UI5 1.151+, 로컬 주석·파라미터 CDS 주의): `docs/fe/hide-delete-button-v4.md`, 하네스 `tools/ui5-fe-delete-test/`
+- 문서 양식(템플릿): `templates/` (예: `templates/abap-class-design/` — ABAP 클래스 설계서 엑셀 양식)
 - 세션별 작업 요약: `docs/session-notes/`
 - 객체 생성/수정/활성화 흐름(lock → PUT source → unlock → activate)은 `docs/adt-object-deploy.md` 참조.
 
