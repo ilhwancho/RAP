@@ -1,5 +1,17 @@
 # FE V4 커스텀 열(manifest `columns`) Excel Export 값이 비는 이유 (2026-11-26 실측)
 
+## ⚠️ UI5 1.139~1.140 (1.136.x 패치 포함) 버그: `exportSettings.property` 가 `Property::필드` 로 바뀌어 빈 셀 (2026-11-30 재현)
+- 증상: Export 열 설정 `property` 가 `["Property::DateCheckCriticality"]` 처럼 FE 내부 속성 이름 → 행 데이터에 그런 키가 없어 빈 셀. 요청 `$select`·백엔드 값은 정상.
+- 원인: `Columns.js getCustomExportSettings` 가 manifest `exportSettings.property` 를 `_getPropertyNames(...)` 로 **propertyInfo 이름으로 변환**.
+  annotation 열(DataField)과 relativePath 가 맞으면 그 열 이름(=경로)이라 우연히 동작, 아니면 `Property::<경로>`.
+  1.141.0 부터 `property: exportSettings?.property` (그대로) 로 수정. 1.120 은 manifest `exportSettings` 자체를 무시(template/wrap 만).
+- 소스 확인: 1.136.0/1.136.12/1.139.0/1.140.0 = 변환, 1.141.0/1.142.0/1.148.12/1.154.0 = 그대로.
+- 하네스 `expop_esprop.json` (OP `_Item`): `properties: [CurrencyCode]` + `exportSettings.property: [CurrencyCode]` (CurrencyCode = 숨긴 DataField, 속성도 UI.Hidden)
+  → 1.136.9: `["Property::CurrencyCode"]`, xlsx 빈 셀 / 1.141.0·1.148.9: `["CurrencyCode"]`, `KRW`.
+  같은 설정의 `ProductID`(LineItem 에 없음)는 1.136.9 에서도 `["ProductID"]` 로 정상 — 어떤 필드가 `Property::` 가 되는지는 annotation 열 매칭에 따라 다름.
+- 해결: manifest 에서 `exportSettings.property` 를 빼고 `properties` 만 둔다 (그러면 export property = properties 의 경로). 또는 UI5 1.141 이상.
+- 앱 UI5 버전 확인: 브라우저 콘솔 `sap.ui.version`.
+
 ## 결론
 - `@UI.hidden`(속성) 이나 `@UI.lineItem` 숨김(DataField `UI.Hidden`) 은 **Export 열 설정을 막지 않는다.** 커스텀 열 Export 의 `property` 는 manifest `properties` 그대로 나온다.
 - 값이 비는 원인은 **데이터 요청 `$select`**. Export 는 테이블 row binding 의 다운로드 URL(`getDownloadUrl()`)로 데이터를 받는데,

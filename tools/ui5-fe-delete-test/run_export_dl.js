@@ -1,4 +1,4 @@
-// FE V4 OP item table: click Export and save the real xlsx (node run_export_dl.js out.xlsx) — MAN=expop_fmt.json|expop_fmt2.json
+// FE V4 OP item table: print export column config (EXPCFG) and click Export to save the real xlsx (node run_export_dl.js out.xlsx) — MAN=expop_fmt.json|expop_esprop.json ...
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1' } });
@@ -8,8 +8,9 @@ const { chromium } = require('playwright');
   p.on('console', m => { if (m.type()==='error' && !/CSRF|403|HEAD|preload|EMPTY|unload|CUBE|cache/i.test(m.text())) console.log('  CONSOLE', m.text().slice(0,200)); });
   await p.goto('http://127.0.0.1:8766/index.html#/SalesOrder(SalesOrderUUID=fa163ee8-ec6f-1fe1-b788-a611dbb5ee8f,IsActiveEntity=true)');
   await p.locator('.sapUiMdcTable').first().waitFor({ timeout: 150000 }); await p.waitForTimeout(12000);
-  const cells = await p.evaluate(() => [...document.querySelectorAll('[id*="_Item"] .sapMListTblRow, [id*="_Item"] .sapUiTableRow')].slice(0,2).map(e => e.innerText.replace(/\s+/g,' ').trim()));
+  const cells = await p.evaluate(() => [...document.querySelectorAll(`[id*="_Item"] .sapMListTblHeader, [id*="_Item"] .sapMListTblRow, [id*="_Item"] .sapUiTableRow`)].slice(0,2).map(e => e.innerText.replace(/\s+/g,' ').trim()));
   console.log('UI5', await p.evaluate(() => sap.ui.version), 'UI rows', JSON.stringify(cells));
+  console.log('EXPCFG', JSON.stringify(await p.evaluate(async () => { const E = sap.ui.require('sap/ui/core/Element') || sap.ui.core.Element; const t = E.registry.filter(e => e.isA('sap.ui.mdc.Table') && /_Item/.test(e.getId()) && e.getDomRef())[0]; return (await t._createExportColumnConfiguration()).map(c => c.label + ' | ' + JSON.stringify(c.property)); }), null, 1));
   const btn = p.locator('[id$="_Item::LineItem-export-internalSplitBtn-textButton"], [id$="_Item::LineItem-export-internalSplitBtn"] button').first();
   const dl = p.waitForEvent('download', { timeout: 60000 });
   await btn.click({ force: true });
