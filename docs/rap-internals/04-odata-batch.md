@@ -55,6 +55,15 @@ lo_changeset_smsgs->handle_state_messages( ... )
 - 다건 create 방법: `$batch` changeset 에 POST N개(→ create 핸들러 `entities` 에 N건, LUW 1개), 또는 composition 이 있으면 deep create.
   단일 요청 배열이 꼭 필요하면 테이블 파라미터 static action 으로 설계.
 
+## Custom entity + unmanaged create ✅ HTTP 실측 (2026-12-07, `ABAP/ZCIH_CE_TEST`)
+- 구성: `define root custom entity ZR_CIH_CE_DEMO` (query `ZCL_CIH_CE_DEMO_QUERY`) + `unmanaged` BDEF `create;` + saver `save` 에서 `INSERT zat_cih_ce`.
+  BDEF `read` 는 `Source='BDEF_READ'`, query 는 `Source='QUERY'` 를 채워 응답 출처를 구분.
+- `POST Demo` → **201**, 응답 `Source = 'QUERY'` → **POST 응답 재조회(`read_modified_entities`)는 커밋 후 query 클래스(`IF_RAP_QUERY_PROVIDER`)로 DB 에서 읽는다.** BDEF `read` 결과는 응답에 쓰이지 않음.
+  - ⚠️ BDEF `read` 가 내부적으로 호출은 되는지(응답에만 안 쓰이는지)는 미확인. query 가 생성 건을 못 찾을 때의 응답도 미확인.
+  - 따라서 custom entity BO 는 **query 가 키 필터로 저장된 건을 돌려줘야** POST 응답이 정상.
+- create 핸들러에서 `failed`+`reported` → **400**, 메시지 `SABP_BEHV/100` + 텍스트, `ExceptionCategory = Provider_Application_Error`.
+- `$batch` 한 changeset 에 POST 2건 → 둘 다 201. 정상 1건 + 중복 1건 → changeset 응답 400 하나로 묶이고 정상 건도 **저장 안 됨** (all-or-nothing 확인).
+
 ## Draft (Fiori Elements) ⚠️ 부분 확인
 - 편집 중 PATCH 도 각각 changeset → modify + 세이브 시퀀스. 단 draft 인스턴스는 DSP 세이버(`CL_ABAP_BEHV_SAVER_MNGD_DSP`)가 draft 테이블에 기록.
 - active 저장과 validation 은 `Prepare`(draft determine action) / `Activate` 액션 처리 시. BDEF `draft determine action Prepare { validation ... }` 가 `cl_abap_behv_detval=>exec_determine_action( is_draft = abap_true )` 로 연결되는 것으로 보임 (호출점 미확인).

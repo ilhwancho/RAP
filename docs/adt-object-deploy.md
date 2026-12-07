@@ -66,7 +66,7 @@
   - Web API 바인딩의 서비스 URL 은 `/srvd/` 대신 `/srvd_a2x/` (`/sap/opu/odata4/sap/<바인딩>/srvd_a2x/sap/<바인딩>/0001/`)
 - 게시: `POST /sap/bc/adt/businessservices/odatav4/publishjobs?servicename=ZUI_X_O4&serviceversion=0001`
   본문 `<adtcore:objectReferences><adtcore:objectReference adtcore:type="SCSB/SVB" adtcore:name="ZUI_X_O4"/></adtcore:objectReferences>`
-  - 응답이 프록시에서 502 로 끊겨도 실제로는 게시됨 → 바인딩 GET 의 `srvb:published="true"` 로 확인.
+  - 응답이 프록시에서 502 로 끊기거나 `Accept: application/xml` 로 보내 406 이 나도 실제로는 게시됨 (2026-12-07, 응답까지 ~2분) → 바인딩 GET 의 `srvb:published="true"` 로 확인.
 - 서비스 URL: `/sap/opu/odata4/sap/<바인딩명 소문자>/srvd/sap/<바인딩명 소문자>/0001/`
   (정확한 값은 `GET /sap/bc/adt/businessservices/odatav4/<바인딩명>?servicename=..&serviceversion=0001&srvdname=..` 의 `serviceUrl`)
 - 게시 직후 몇 분간 `403 ... blocked by UCON` 이 날 수 있음 → 잠시 후 재시도하면 200 (UCON 허용 목록 반영 지연).
