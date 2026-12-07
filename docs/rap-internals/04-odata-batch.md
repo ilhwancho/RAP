@@ -48,6 +48,13 @@ lo_changeset_smsgs->handle_state_messages( ... )
 - 실패 처리 차이: EML `COMMIT ENTITIES` 실패 → 버퍼 유지 / OData changeset 실패 → `discard_changes` 자동.
 - sticky session(BOPF 레거시 draft 등): 세이브는 "sticky save" 액션일 때만, 실패해도 discard 안 함.
 
+## 단일 POST 에 다건(배열 body) ✅ HTTP 실측 (2026-12-07)
+- `POST .../SalesOrder` (ZUI_CIH_SALESORDER_O4) body `[{}, {}]` → **400** `CX_SXML_PARSE_ERROR` / `/IWCOR/CX_OD_BAD_REQUEST` ("malformed syntax").
+- body `{"value":[{}, {}]}` → **400** `/IWCOR/CX_OD_EP_PROPERTY_ERROR` ("Property 'val...' is invalid") — 엔티티 1건으로 파싱 후 `value` 를 속성으로 봄.
+- 둘 다 Gateway(`/IWCOR`) 요청 파싱 단계에서 거부 → RAP(BDEF) 까지 가지 않음. 따라서 managed/unmanaged/custom entity 무관.
+- 다건 create 방법: `$batch` changeset 에 POST N개(→ create 핸들러 `entities` 에 N건, LUW 1개), 또는 composition 이 있으면 deep create.
+  단일 요청 배열이 꼭 필요하면 테이블 파라미터 static action 으로 설계.
+
 ## Draft (Fiori Elements) ⚠️ 부분 확인
 - 편집 중 PATCH 도 각각 changeset → modify + 세이브 시퀀스. 단 draft 인스턴스는 DSP 세이버(`CL_ABAP_BEHV_SAVER_MNGD_DSP`)가 draft 테이블에 기록.
 - active 저장과 validation 은 `Prepare`(draft determine action) / `Activate` 액션 처리 시. BDEF `draft determine action Prepare { validation ... }` 가 `cl_abap_behv_detval=>exec_determine_action( is_draft = abap_true )` 로 연결되는 것으로 보임 (호출점 미확인).
