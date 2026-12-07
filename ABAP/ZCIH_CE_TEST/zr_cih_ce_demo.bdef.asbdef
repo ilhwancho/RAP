@@ -1,0 +1,11 @@
+unmanaged implementation in class zbp_r_cih_ce_demo unique;
+strict ( 2 );
+
+define behavior for ZR_CIH_CE_DEMO alias Demo
+lock master
+authorization master ( global )
+{
+  create;
+  field ( mandatory : create, readonly : update ) Id;
+  field ( readonly ) Source;
+}

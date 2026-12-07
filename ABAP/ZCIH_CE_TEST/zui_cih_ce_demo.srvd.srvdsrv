@@ -1,0 +1,4 @@
+@EndUserText.label: 'Custom entity create test'
+define service ZUI_CIH_CE_DEMO {
+  expose ZR_CIH_CE_DEMO as Demo;
+}
