@@ -11,17 +11,17 @@
   "parameters": {
     "singleValueParameters": [
       {
-        "name": "P_MAXROW",
+        "name": "MAX_ROWS",
         "value": "50"
       },
       {
-        "name": "P_TEST",
+        "name": "TEST_RUN",
         "value": "X"
       }
     ],
     "valueRangesParameters": [
       {
-        "name": "S_CTRY",
+        "name": "COUNTRY",
         "valueRanges": [
           {
             "sign": "include",

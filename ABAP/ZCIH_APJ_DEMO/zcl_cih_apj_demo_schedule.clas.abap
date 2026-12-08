@@ -23,13 +23,13 @@ CLASS zcl_cih_apj_demo_schedule IMPLEMENTATION.
   METHOD if_oo_adt_classrun~main.
     " ── 파라미터 값 (템플릿 기본값을 덮어씀) ───────────────────────
     DATA(lt_param) = VALUE cl_apj_rt_api=>tt_job_parameter_value(
-      ( name    = 'S_CTRY'
+      ( name    = 'COUNTRY'
         t_value = VALUE #( ( sign = 'I' option = 'EQ' low = 'KR' )
                            ( sign = 'I' option = 'EQ' low = 'JP' )
                            ( sign = 'I' option = 'EQ' low = 'DE' ) ) )
-      ( name    = 'P_MAXROW'
+      ( name    = 'MAX_ROWS'
         t_value = VALUE #( ( sign = 'I' option = 'EQ' low = '10' ) ) )
-      ( name    = 'P_TEST'
+      ( name    = 'TEST_RUN'
         t_value = VALUE #( ( sign = 'I' option = 'EQ' low = '' ) ) ) ).
 
     " ── 시작 조건: 즉시 시작 ──────────────────────────────────────

@@ -32,18 +32,18 @@
   ],
   "parameters": [
     {
-      "name": "S_CTRY",
+      "name": "COUNTRY",
       "group": "1",
       "valueHelp": "I_COUNTRYVH",
       "valueHelpType": "cdsView"
     },
     {
-      "name": "P_MAXROW",
+      "name": "MAX_ROWS",
       "group": "2",
       "mandatory": true
     },
     {
-      "name": "P_TEST",
+      "name": "TEST_RUN",
       "group": "2",
       "screenElement": "checkbox"
     }
