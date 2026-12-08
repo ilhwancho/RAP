@@ -58,9 +58,15 @@ lo_changeset_smsgs->handle_state_messages( ... )
 ## Custom entity + unmanaged create ✅ HTTP 실측 (2026-12-07, `ABAP/ZCIH_CE_TEST`)
 - 구성: `define root custom entity ZR_CIH_CE_DEMO` (query `ZCL_CIH_CE_DEMO_QUERY`) + `unmanaged` BDEF `create;` + saver `save` 에서 `INSERT zat_cih_ce`.
   BDEF `read` 는 `Source='BDEF_READ'`, query 는 `Source='QUERY'` 를 채워 응답 출처를 구분.
-- `POST Demo` → **201**, 응답 `Source = 'QUERY'` → **POST 응답 재조회(`read_modified_entities`)는 커밋 후 query 클래스(`IF_RAP_QUERY_PROVIDER`)로 DB 에서 읽는다.** BDEF `read` 결과는 응답에 쓰이지 않음.
-  - ⚠️ BDEF `read` 가 내부적으로 호출은 되는지(응답에만 안 쓰이는지)는 미확인. query 가 생성 건을 못 찾을 때의 응답도 미확인.
-  - 따라서 custom entity BO 는 **query 가 키 필터로 저장된 건을 돌려줘야** POST 응답이 정상.
+- **POST 응답 = 요청 body 위에 query 결과를 덮어쓴 것** ✅ (소스 + 실측)
+  1. `CL_SADL_GW_V4_GENERIC_DPC->create_entity`: `rs_entity_data = ir_data` (**파싱된 요청 body**)
+  2. `_postprocess_changeset` (~L2303 "re-read entities after creation"): `register_entity_for_read( ir_data_line = rs_entity_data, it_key_names = 그 키 )`
+  3. `CL_SADL_GW_DPC_BATCH->read_modified_entities` → `_fetch_data` → `get_entity_set` (키 value-set 조건) → custom entity 면 **query 클래스 호출**
+  4. `_map_data_to_registered_refs`: query 결과 중 **키가 같은 행이 있으면 `MOVE-CORRESPONDING` 으로 body 구조를 덮어씀**.
+     **없으면 아무것도 안 함** (트레이스 켜져 있을 때만 "Instance could not be read after 'successful' modification") → **요청 body 가 그대로 201 응답**.
+  - 실측: query 가 `X*` Id 를 빼도록 바꾼 뒤 POST → `XA957` 은 201 + `Source=""`(body 그대로), `NA957` 은 201 + `Source="QUERY"`.
+  - 즉 "body 를 그대로 뱉는다" = **query 가 그 키로 행을 못 돌려준 것** (키 불일치, 필터 처리 누락, 다른 테이블/스키마에서 못 찾음 등). 에러가 나지 않으므로 알아채기 어렵다.
+  - BDEF `read` 는 이 경로에 없음 (응답 구성은 SADL query 경로). ⚠️ 키는 body 의 값 기준 — early numbering 으로 키를 바꿀 때 `rs_entity_data` 에 반영되는지는 미확인.
 - create 핸들러에서 `failed`+`reported` → **400**, 메시지 `SABP_BEHV/100` + 텍스트, `ExceptionCategory = Provider_Application_Error`.
 - `$batch` 한 changeset 에 POST 2건 → 둘 다 201. 정상 1건 + 중복 1건 → changeset 응답 400 하나로 묶이고 정상 건도 **저장 안 됨** (all-or-nothing 확인).
 

@@ -50,3 +50,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-11-09 | 07: 방식 A / A' / fixture 4개를 ZCIH_SO_BO 에 적용해 실측 (13 테스트 PASS), 확인된 사실·전체 코드 수록 |
 | 2026-12-07 | 04: 엔티티셋 단일 POST 에 배열/`value` 래퍼 body → Gateway 파싱 단계 400 실측 (RAP 미도달, 다건은 `$batch`·deep create) |
 | 2026-12-07 | 04: root custom entity + unmanaged `create` 실측 (`ZCIH_CE_TEST`) — POST 응답 재조회는 query 클래스, 실패 400 `SABP_BEHV/100`, `$batch` changeset 원자성 |
+| 2026-12-08 | 04 정정: POST 응답은 요청 body 에 query 결과를 MOVE-CORRESPONDING, query 가 못 찾으면 body 그대로 201 (`CL_SADL_GW_DPC_BATCH->_map_data_to_registered_refs`, `CL_SADL_GW_V4_GENERIC_DPC->_postprocess_changeset`) + 실측 |

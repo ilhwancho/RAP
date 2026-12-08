@@ -21,6 +21,8 @@ CLASS zcl_cih_ce_demo_query IMPLEMENTATION.
 
     SELECT id, text FROM zat_cih_ce WHERE id IN @lr_id ORDER BY id INTO TABLE @DATA(lt_db).
     lt_result = VALUE #( FOR d IN lt_db ( Id = d-id Text = d-text Source = 'QUERY' ) ).
+    " 실측용: Id 가 'X' 로 시작하면 query 가 못 찾은 것처럼 동작 (POST 응답 재조회 실패 재현)
+    DELETE lt_result WHERE Id CP 'X*'.
 
     IF io_request->is_total_numb_of_rec_requested( ).
       io_response->set_total_number_of_records( lines( lt_result ) ).
