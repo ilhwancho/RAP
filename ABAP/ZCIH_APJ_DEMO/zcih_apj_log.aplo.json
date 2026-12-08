@@ -1,0 +1,14 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "CIH Application Job Demo Log",
+    "originalLanguage": "en",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "subobjects": [
+    {
+      "name": "ZDEMO",
+      "description": "Application Job 데모 실행 로그"
+    }
+  ]
+}

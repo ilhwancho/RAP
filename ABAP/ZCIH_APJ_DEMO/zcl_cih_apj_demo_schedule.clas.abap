@@ -60,7 +60,17 @@ CLASS zcl_cih_apj_demo_schedule IMPLEMENTATION.
         out->write( |상태: { lv_status } { lv_status_text }| ).
 
       CATCH cx_apj_rt INTO DATA(lx).
-        out->write( |스케줄 실패: { lx->get_text( ) }| ).
+        " cx_apj_rt 의 get_text( ) 는 'An exception was raised' 뿐인 경우가 많다 → previous 체인/T100 키까지 출력
+        DATA lx_cur TYPE REF TO cx_root.
+        lx_cur = lx.
+        WHILE lx_cur IS BOUND.
+          out->write( |스케줄 실패: { cl_abap_typedescr=>describe_by_object_ref( lx_cur )->get_relative_name( ) } - { lx_cur->get_text( ) }| ).
+          IF lx_cur IS INSTANCE OF if_t100_message.
+            DATA(ls_key) = CAST if_t100_message( lx_cur )->t100key.
+            out->write( |  T100: { ls_key-msgid } { ls_key-msgno } { ls_key-attr1 } { ls_key-attr2 }| ).
+          ENDIF.
+          lx_cur = lx_cur->previous.
+        ENDWHILE.
     ENDTRY.
   ENDMETHOD.
 

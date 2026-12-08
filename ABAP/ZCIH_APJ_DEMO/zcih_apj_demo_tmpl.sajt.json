@@ -1,0 +1,40 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "CIH Application Job Demo Template",
+    "originalLanguage": "en",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "generalInformation": {
+    "catalogName": "ZCIH_APJ_DEMO_CAT"
+  },
+  "parameters": {
+    "singleValueParameters": [
+      {
+        "name": "P_MAXROW",
+        "value": "50"
+      },
+      {
+        "name": "P_TEST",
+        "value": "X"
+      }
+    ],
+    "valueRangesParameters": [
+      {
+        "name": "S_CTRY",
+        "valueRanges": [
+          {
+            "sign": "include",
+            "option": "equals",
+            "low": "KR"
+          },
+          {
+            "sign": "include",
+            "option": "equals",
+            "low": "US"
+          }
+        ]
+      }
+    ]
+  }
+}

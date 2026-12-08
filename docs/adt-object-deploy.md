@@ -17,6 +17,9 @@
 | 메타데이터 확장 | `/sap/bc/adt/ddic/ddlx/sources` | `application/vnd.sap.adt.ddic.ddlx.v1+xml` | `ddlx:ddlxSource` `DDLX/EX` (ns `http://www.sap.com/adt/ddic/ddlxsources`) |
 | 서비스 정의 | `/sap/bc/adt/ddic/srvd/sources` | `application/vnd.sap.adt.ddic.srvd.v1+xml` | `srvd:srvdSource` `SRVD/SRV`, `srvd:srvdSourceType="S"` (ns `http://www.sap.com/adt/ddic/srvdsources`) |
 | 서비스 바인딩 | `/sap/bc/adt/businessservices/bindings` | `application/vnd.sap.adt.businessservices.servicebinding.v2+xml` | `srvb:serviceBinding` `SRVB/SVB` (아래 예) |
+| Application Log Object | `/sap/bc/adt/applicationlog/objects` | `application/vnd.sap.adt.blues.v1+xml` | `blue:blueSource` `APLO/TYP`, 소스는 JSON |
+| Application Job Catalog Entry | `/sap/bc/adt/applicationjob/catalogs` | **`application/vnd.sap.adt.blues.v2+xml`** (v1 은 415) | `blue:blueSource` `SAJC`, 소스는 JSON |
+| Application Job Template | `/sap/bc/adt/applicationjob/templates` | **`application/vnd.sap.adt.blues.v2+xml`** | `blue:blueSource` `SAJT`, 소스는 JSON |
 
 패키지 본문 예:
 ```xml
@@ -31,6 +34,11 @@
 </pak:package>
 ```
 네임스페이스: blue `http://www.sap.com/wbobj/blue`, ddl `http://www.sap.com/adt/ddic/ddlsources`, class `http://www.sap.com/adt/oo/classes`.
+
+JSON 소스 객체(APLO/SAJC/SAJT, abap-file-formats 형식)는 `adtcore:abapLanguageVersion="cloudDevelopment"` 를 붙여 생성하고,
+소스는 `PUT .../source/main` 에 `Content-Type: application/json` 으로 쓴다. 스키마는 `{컬렉션}/$schema`.
+SAJC 의 `className` 은 생성 후 읽기 전용이지만 PUT JSON 으로 넣고 활성화하면 반영됨 (첫 활성화는 "Report or class is invalid" 로 실패, 재활성화 시 성공 — 2026-12-08 `ZCIH_APJ_DEMO`).
+예시: `ABAP/ZCIH_APJ_DEMO/*.json`.
 
 ## 2. 소스 쓰기
 > ⚠️ **PUT 전에 시스템의 현재 소스(active/inactive)를 받아 레포 파일과 비교한다.** 다른 세션이 시스템에서 직접 고친 내용이 레포에 아직 없을 수 있고, PUT 은 include 전체를 덮어쓴다.

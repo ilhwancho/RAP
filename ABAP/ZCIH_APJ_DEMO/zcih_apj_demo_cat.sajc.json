@@ -1,0 +1,51 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "CIH Application Job Demo Catalog",
+    "originalLanguage": "en",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "generalInformation": {
+    "className": "ZCL_CIH_APJ_DEMO_EXEC"
+  },
+  "sections": [
+    {
+      "name": "1",
+      "title": "선택 조건"
+    },
+    {
+      "name": "2",
+      "title": "실행 옵션"
+    }
+  ],
+  "groups": [
+    {
+      "name": "1",
+      "title": "국가",
+      "section": "1"
+    },
+    {
+      "name": "2",
+      "title": "옵션",
+      "section": "2"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "S_CTRY",
+      "group": "1",
+      "valueHelp": "I_COUNTRYVH",
+      "valueHelpType": "cdsView"
+    },
+    {
+      "name": "P_MAXROW",
+      "group": "2",
+      "mandatory": true
+    },
+    {
+      "name": "P_TEST",
+      "group": "2",
+      "screenElement": "checkbox"
+    }
+  ]
+}
