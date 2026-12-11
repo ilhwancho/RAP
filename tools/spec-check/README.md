@@ -9,6 +9,7 @@
 ```bash
 python tools/spec-check/build_template.py                         # templates/rap-migration-spec/RAP_전환_설계서_템플릿.xlsx
 python tools/spec-check/build_template.py --blank out.xlsx
+python tools/spec-check/build_template.py out.xlsx --example gscm     # 예시 2: GSCM BOM 체크
 python tools/spec-check/check_spec.py 설계서.xlsx [--json out.json] [--report out.md]
 ```
 
