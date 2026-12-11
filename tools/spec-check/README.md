@@ -13,7 +13,7 @@ python tools/spec-check/check_spec.py 설계서.xlsx [--json out.json] [--report
 ```
 
 - 검사기는 4행 헤더가 아니라 **5행 컬럼 키**로 읽으므로 컬럼 순서·헤더 문구를 바꿔도 된다. 키는 바꾸면 안 된다.
-- 셀 위치(`4_데이터흐름!G9`)와 규칙 ID(`DS03`)로 결과를 출력한다. 규칙 설명은 `schema.RULES`.
+- 셀 위치(`4_경로!E8`)와 규칙 ID(`PATH03`)로 결과를 출력한다. 규칙 설명은 `schema.RULES`.
 - 규칙을 추가할 때: `RULES` 에 ID 추가 → `check_spec.py` 에 구현 → 예시(`build_template.EXAMPLE`)가 PASS 인지 확인.
   틀린 예시를 넣어 검출되는지도 확인한다 (2026-12-11: 컬럼 중심 구조로 개편 후 15종 오류 주입 → 전부 검출).
 - 구조: 테이블(행 정의) × 컬럼, 다른 소스는 경로(association)로 한 번만 정의. 상세는 `templates/rap-migration-spec/README.md`.
