@@ -22,7 +22,7 @@ ABAP RAP 학습/개발용 레포. SAP S/4HANA Cloud 시스템 `Z5U` (`https://my
 - Fiori Elements V4 커스텀 열 Excel Export 값이 비는 이유(OP 테이블 `$select` 는 셀 바인딩만, UI5 1.136~1.140 `exportSettings.property` → `Property::` 버그): `docs/fe/custom-column-export-v4.md`
 - Fiori Elements V4 Delete 버튼 숨기기(manifest `StandardAction::Delete` 는 UI5 1.151+, 로컬 주석·파라미터 CDS 주의): `docs/fe/hide-delete-button-v4.md`, 하네스 `tools/ui5-fe-delete-test/`
 - 문서 양식(템플릿): `templates/` (예: `templates/abap-class-design/` — ABAP 클래스 설계서 엑셀 양식)
-- Classic ABAP → RAP 전환 설계서: `templates/rap-migration-spec/` (컬럼 중심: 테이블 행 정의 × 경로 × 컬럼 도출 유형), 검사기 `tools/spec-check/check_spec.py`.
+- Classic ABAP → RAP 전환 설계서: `templates/rap-migration-spec/` (컬럼 중심: 테이블 행 정의 × 경로 × 컬럼 도출 유형, 체크·대사형은 5-2 비교규칙 — 예시 2 GSCM BOM 체크), 검사기 `tools/spec-check/check_spec.py`.
   전환 설계서를 받으면 **먼저 검사기를 돌려 PASS 인지 확인**하고, `--json` 결과를 개발 입력으로 쓴다. FAIL 이면 개발하지 말고 결과를 돌려준다.
 - 세션별 작업 요약: `docs/session-notes/`
 - 객체 생성/수정/활성화 흐름(lock → PUT source → unlock → activate)은 `docs/adt-object-deploy.md` 참조.

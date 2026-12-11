@@ -7,9 +7,10 @@
 | 파일 | 내용 |
 |---|---|
 | `RAP_전환_설계서_템플릿.xlsx` | 작성 예시 포함 (파란 글씨: `ZSD_ORDER_LIST` 판매오더 아이템 ALV + 일정라인 팝업 → 조회 전용 CDS, List Report + Object Page). 검사 PASS |
+| `RAP_전환_설계서_예시_GSCM_BOM체크.xlsx` | 작성 예시 2 (신규 개발): GSCM 반도체 BOM(PKG / MODULE / WLP) → SAP BOM 생성 결과 체크. 도출값으로 SAP BOM 찾기(2층), 비교 규칙, 역방향(SAP 에만 있는 부품). 인터페이스·공통코드 구조는 가정 (12_이슈결정). 검사 PASS |
 | `RAP_전환_설계서_양식_빈.xlsx` | 빈 양식 |
 
-두 파일은 `tools/spec-check/build_template.py` 로 생성한다. **엑셀을 직접 고치지 말고 `schema.py` 수정 → 재생성.**
+파일은 `tools/spec-check/build_template.py` 로 생성한다 (예시 2: `--example gscm`, 데이터는 `example_gscm_bom.py`). **엑셀을 직접 고치지 말고 `schema.py` 수정 → 재생성.**
 
 ## 구조
 
@@ -26,6 +27,15 @@
 To-Be 와 1:1 로 대응된다: 행 정의 → `select from` + `where`, 경로 → `association`, 컬럼 → 요소 + `@UI` 주석,
 선택필드 → `@UI.selectionField`/`@Consumption.filter`, OP 섹션 → `@UI.facet`.
 
+### 체크·대사(비교) 프로그램
+
+- **도출값으로 다시 찾아가기**: 경로 '출발'에 테이블 ID(T01) → 조건 유형 COLUMN 으로 도출 컬럼 사용 (예: PRODUCT·PLANT·용도·대체로 `I_MaterialBOMLink`).
+  To-Be 는 1층 CDS(도출) 위 2층 CDS. 이 경로도 키 검사(PATH03)를 받으므로 "어느 용도·어느 대체 BOM 과 비교하나"가 빠지면 FAIL.
+- **결과 행 집계**: 경로 '대상'에 테이블 ID → 그 테이블 결과 행(키=Y 컬럼)으로 감 (예: 불일치 아이템 수).
+- **반대 방향(대상에만 있는 행)**: 대상 소스(SAP BOM 아이템)를 기준으로 한 하위 테이블을 하나 더 정의 → `SAP_ONLY`.
+- **비교 규칙**: 5-2 시트 한 행 = 비교 하나. 상태 색상은 CRITICALITY 로.
+- 테이블 간 컬럼 의존도 순환 검사(COL06)를 받는다 (T01 → T02 → T01).
+
 ## 도출 유형별 필수 요소 (5_컬럼)
 
 | 도출 유형 | 원천 | 필수 요소 |
@@ -38,6 +48,7 @@ To-Be 와 1:1 로 대응된다: 행 정의 → `select from` + `where`, 경로 �
 | CASE / CRITICALITY | - | 5-1 분기 (조건은 컬럼으로, 마지막 ELSE), CRITICALITY 는 0~3 + 색상 대상 |
 | CONVERSION | - | 변환 종류, 변환할 컬럼, 목표, 환율 유형·기준일(통화), NULL, 반올림 |
 | CONSTANT | 리터럴 | - |
+| COMPARE_STATUS | - | 정상값 + 5-2_비교규칙 (순번대로 평가, 처음 실패한 규칙의 오류코드). 규칙마다 비교방식·우변·허용오차·오류코드·심각도 |
 
 공통 필수: 라벨, 타입·길이, CURR/QUAN 참조 컬럼, 키, 표시(SHOW/SHOW_AND_OP/OP_ONLY/HIDDEN)와 위치·섹션, **As-Is 근거**, To-Be 요소명.
 계산·분기·필터에 필요한 값은 **숨김(HIDDEN) 컬럼**으로 만든다. 산식에 필드를 직접 쓰면 FAIL.
@@ -56,6 +67,9 @@ To-Be 와 1:1 로 대응된다: 행 정의 → `select from` + `where`, 경로 �
 | CASE ELSE 누락, CRITICALITY 값 오류 | COL05 |
 | 분기 수/0건 케이스만큼 테스트 없음 | TC01, TC02 |
 | TBD·미정·추후·적절히, OPEN 이슈 | G05, ISS01 |
+| 도출값 경로의 키 조건 누락 (예: BOM 용도), 공통코드 키 누락 | PATH03 |
+| 비교 규칙: 허용오차 누락, 없는 컬럼, 상태 컬럼이 COMPARE_STATUS 아님, 규칙별 테스트 없음 | G08, G07, CMP01, CMP02, TC01 |
+| 테이블 간 순환 의존 | COL06 |
 
 전체 규칙은 엑셀 `0_작성가이드` 또는 `tools/spec-check/schema.py` 의 `RULES`.
 

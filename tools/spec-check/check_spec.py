@@ -20,8 +20,8 @@ from schema import (BANNED_WORDS, CODES, DATA_ROW, DERIVATION_REQUIRED, KEY_ROW,
 
 STR_RE = re.compile(r"'[^']*'")
 NUM_RE = re.compile(r"^-?\d+(\.\d+)?$")
-SRC_REF = re.compile(r"^([A-Z][A-Z0-9_]*)\.([A-Z][A-Z0-9_]*)$")
-PATH_REF = re.compile(r"^(_[A-Z][A-Za-z0-9]*)\.([A-Z][A-Z0-9_]*|\*)$")
+SRC_REF = re.compile(r"^([A-Z][A-Z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*)$")
+PATH_REF = re.compile(r"^(_[A-Z][A-Za-z0-9]*)\.([A-Za-z][A-Za-z0-9_]*|\*)$")
 COLREF_RE = re.compile(r"(?<![\w$.])(T\d{2})\.([A-Z][A-Z0-9_]*)\b")
 DOT_RE = re.compile(r"(?<![\w$.])([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*)\b")
 PARAM_RE = re.compile(r"\$P\.([A-Za-z0-9_]+)")
@@ -170,10 +170,6 @@ class Checker:
             if s not in SYS_FIELDS:
                 self.err("G07", loc, f"$SY.{s} 은(는) 허용 시스템 필드가 아님 ({', '.join(sorted(SYS_FIELDS))})")
 
-    def path_target(self, pid):
-        p = self.paths.get(pid)
-        return p.get("target_alias") if p else None
-
     def src_field(self, ref, loc, base=None, rule="COL01"):
         """ALIAS.FIELD (base 지정 시 그 별칭만 허용)"""
         m = SRC_REF.match(ref)
@@ -190,8 +186,9 @@ class Checker:
         self.used_fields.add((a, f))
         return a, f
 
-    def path_field(self, ref, loc, root, to_many=False, allow_star=False):
-        """_Path.FIELD — root 에서 출발하는 경로인지, to-one/to-many 인지 검사"""
+    def path_field(self, ref, loc, roots, to_many=False, allow_star=False):
+        """_Path.FIELD. roots: 허용 출발점 집합(기준 별칭, 테이블 ID). None 이면 출발 검사 생략.
+        반환 (pid, field, deps) — deps 는 이 값이 의존하는 (테이블, 컬럼) 집합"""
         m = PATH_REF.match(ref)
         if not m:
             self.err("COL01", loc, f"'{ref}' 는 _경로.필드 형식이 아님")
@@ -202,21 +199,28 @@ class Checker:
             self.err("G07", loc, f"경로 {pid} 이(가) 4_경로 에 없음")
             return None
         self.used_paths.add(pid)
-        if root and self.path_root.get(pid) != root:
-            self.err("COL01", loc, f"{pid} 은(는) 기준 소스 {root} 에서 출발하는 경로가 아님 (출발: {self.path_root.get(pid)})")
+        if roots is not None and self.path_root.get(pid) not in roots:
+            self.err("COL01", loc, f"{pid} 출발({self.path_root.get(pid)}) 이 이 테이블의 기준 소스/테이블({', '.join(sorted(roots))})이 아님")
         many = p.get("cardinality") not in TO_ONE
         if many and not to_many:
             self.err("COL02", loc, f"{pid} 은(는) to-many(1:N) → 컬럼에 바로 쓰면 행 중복. AGGREGATE 로")
         if to_many and not many:
             self.err("COL01", loc, f"{pid} 은(는) to-one → 집계 대상이 아님")
+        deps = set(self.path_deps.get(pid, set()))
         if f == "*":
             if not allow_star:
                 self.err("COL01", loc, "* 는 COUNT 에만")
-            return pid, f
+            return pid, f, deps
         t = p.get("target_alias")
-        if t in self.src:
+        if t in self.tables:
+            if f not in self.cols.get(t, {}):
+                self.err("G07", loc, f"{ref}: 대상 테이블 {t} 에 컬럼 {f} 없음")
+            else:
+                self.used_cols.add((t, f))
+                deps.add((t, f))
+        elif t in self.src:
             self.used_fields.add((t, f))
-        return pid, f
+        return pid, f, deps
 
     def cond_value(self, row, op_key, vt_key, keys, loc_row, resolve):
         """연산자/값 유형/값 검사 (행조건, 분기 공용). resolve(v, loc) 로 FIELD/COLUMN 값 검사"""
@@ -334,6 +338,8 @@ class Checker:
 
     def check_src(self):
         for a, r in self.src.items():
+            if re.fullmatch(r"T\d{2}", a):
+                self.err("G04", self.L(r, "alias"), f"별칭 {a} 은(는) 테이블 ID 형식과 겹침")
             if r.get("object_type") in READABLE:
                 self.need(r, "key_fields", "TABLE/DB_VIEW/CDS_VIEW 면 (경로 유일성 검사용)")
             if r.get("cloud_status") in ("NOT_RELEASED", "DEPRECATED"):
@@ -352,7 +358,8 @@ class Checker:
                 self.need(r, "conversion_rule", "값 변환이 NONE 이 아니면")
 
     def check_paths(self):
-        self.path_root = {}
+        """경로: 출발 = 소스 별칭 / 앞 경로 / 테이블(그 테이블 컬럼으로 조건), 대상 = 소스 별칭 / 테이블(그 테이블 결과)"""
+        self.path_root, self.path_deps = {}, {}
         pcs = defaultdict(list)
         for r in self.rows["4-1_경로조건"]:
             pcs[r.get("path_id", "")].append(r)
@@ -361,28 +368,39 @@ class Checker:
         order = list(self.paths)
         for pid, p in self.paths.items():
             fr, loc = p.get("from", ""), self.L(p, "from")
+            deps = set()
             if fr in self.src:
                 if self.src[fr].get("object_type") not in READABLE:
                     self.err("PATH01", loc, f"{fr} 은(는) 읽을 수 있는 소스가 아님")
-                self.path_root[pid] = fr
+                self.path_root[pid], from_kind = fr, "SRC"
+            elif fr in self.tables:
+                self.path_root[pid], from_kind = fr, "TABLE"
             elif fr in self.paths:
                 if order.index(fr) >= order.index(pid):
                     self.err("PATH01", loc, f"{fr} 은(는) 앞에 정의한 경로가 아님 (순서/순환)")
                 elif self.paths[fr].get("cardinality") not in TO_ONE:
                     self.err("PATH01", loc, f"{fr} 은(는) to-many → 그 뒤로 경로를 이을 수 없음")
-                self.path_root[pid] = self.path_root.get(fr)
+                self.path_root[pid], from_kind = self.path_root.get(fr), "PATH"
+                deps |= self.path_deps.get(fr, set())
                 self.used_paths.add(fr)
             else:
-                self.err("PATH01", loc, f"출발 '{fr}' 이(가) 소스 별칭/경로가 아님")
+                self.err("PATH01", loc, f"출발 '{fr}' 이(가) 소스 별칭/경로/테이블 ID 가 아님")
+                from_kind = None
             tgt = p.get("target_alias", "")
-            if tgt not in self.src:
-                self.err("G07", self.L(p, "target_alias"), f"대상 {tgt} 이(가) 2_소스객체 에 없음")
+            if tgt in self.tables:
+                keys = {c for c, r in self.cols.get(tgt, {}).items() if r.get("key_flag") == "Y"}
+                tname = f"테이블 {tgt}"
+            elif tgt in self.src:
+                if self.src[tgt].get("object_type") not in READABLE:
+                    self.err("PATH01", self.L(p, "target_alias"), f"{tgt} 은(는) 읽을 수 있는 소스가 아님")
+                keys = set(split_list(self.src[tgt].get("key_fields", "")))
+                tname = f"{tgt}({self.src[tgt].get('object_name')})"
+            else:
+                self.err("G07", self.L(p, "target_alias"), f"대상 {tgt} 이(가) 소스 별칭/테이블 ID 가 아님")
+                self.path_deps[pid] = deps
                 continue
-            if self.src[tgt].get("object_type") not in READABLE:
-                self.err("PATH01", self.L(p, "target_alias"), f"{tgt} 은(는) 읽을 수 있는 소스가 아님")
             if p.get("asis_method") == "FOR_ALL_ENTRIES":
                 self.need(p, "fae_empty", "As-Is FOR ALL ENTRIES 면 (빈 드라이버 테이블 = 전건 조회)")
-            # 조건
             linked, covered, ranged = False, set(), set()
             for c in pcs.get(pid, []):
                 tf = c.get("target_field", "")
@@ -390,23 +408,43 @@ class Checker:
                 if not m or m.group(1) != tgt:
                     self.err("PATH04", self.L(c, "target_field"), f"대상 필드는 {tgt}.필드 여야 함 ('{tf}')")
                 else:
-                    self.used_fields.add(m.groups())
+                    if tgt in self.tables:
+                        if m.group(2) not in self.cols.get(tgt, {}):
+                            self.err("G07", self.L(c, "target_field"), f"{tf}: 컬럼 없음")
+                        else:
+                            self.used_cols.add((tgt, m.group(2)))
+                            deps.add((tgt, m.group(2)))
+                    else:
+                        self.used_fields.add(m.groups())
                     covered.add(m.group(2))
                     if c.get("operator") != "EQ":
                         ranged.add(m.group(2))
                 st, sv, sloc = c.get("source_type", ""), c.get("source_value", ""), self.L(c, "source_value")
                 if st == "FIELD":
-                    if fr in self.paths:
+                    ok = False
+                    if from_kind == "PATH":
                         ok = sv.startswith(fr + ".")
                         if ok:
-                            self.path_field(sv, sloc, None)
-                    else:
-                        ok = SRC_REF.match(sv) and sv.split(".")[0] == fr
+                            r = self.path_field(sv, sloc, None)
+                            if r:
+                                deps |= r[2]
+                    elif from_kind == "SRC":
+                        ok = bool(SRC_REF.match(sv)) and sv.split(".")[0] == fr
                         if ok:
                             self.src_field(sv, sloc)
                     if not ok:
-                        self.err("PATH04", sloc, f"FIELD 값은 출발({fr}) 쪽 필드여야 함 ('{sv}')")
+                        self.err("PATH04", sloc, f"FIELD 값은 출발({fr}) 쪽 필드여야 함 ('{sv}')"
+                                 + (" — 테이블 출발이면 값 유형 COLUMN" if from_kind == "TABLE" else ""))
                     else:
+                        linked = True
+                elif st == "COLUMN":
+                    if from_kind != "TABLE":
+                        self.err("PATH04", sloc, "값 유형 COLUMN 은 출발이 테이블 ID 일 때만")
+                    elif sv not in self.cols.get(fr, {}):
+                        self.err("G07", sloc, f"컬럼 {sv} 이(가) {fr} 에 없음")
+                    else:
+                        self.used_cols.add((fr, sv))
+                        deps.add((fr, sv))
                         linked = True
                 elif st == "CONST" and not is_literal(sv):
                     self.err("G04", sloc, f"'{sv}' 는 리터럴이 아님")
@@ -414,26 +452,24 @@ class Checker:
                     if not re.fullmatch(r"\$SY\.[A-Z]+", sv):
                         self.err("G04", sloc, f"'{sv}' 는 $SY.필드 형식이 아님")
                     self.sys_ok(sv, sloc)
+            self.path_deps[pid] = deps
             if not linked:
-                self.err("PATH02", self.L(p, "path_id"), f"{pid}: 출발과 대상을 잇는 FIELD 조건이 없음 (4-1)")
+                self.err("PATH02", self.L(p, "path_id"), f"{pid}: 출발과 대상을 잇는 FIELD/COLUMN 조건이 없음 (4-1)")
             if p.get("cardinality") in TO_ONE and self.need(p, "multi_match", "to-one 경로면"):
                 mm = p["multi_match"]
-                keys = set(split_list(self.src[tgt].get("key_fields", "")))
                 if mm == "FULL_KEY":
                     miss = keys - covered
                     if miss:
                         self.err("PATH03", self.L(p, "multi_match"),
-                                 f"{pid}: 대상 {tgt}({self.src[tgt].get('object_name')}) 키 {fmt(miss)} 조건 없음 → 여러 건 일치로 행 중복")
+                                 f"{pid}: 대상 {tname} 키 {fmt(miss)} 조건 없음 → 여러 건 일치로 행 중복")
                     for k in sorted(ranged & keys):
                         self.warn("PATH03", self.L(p, "multi_match"), f"{pid}: 키 {k} 가 = 이 아닌 조건 → 범위로 여러 건 가능한지 확인")
                 elif mm == "PICK_BY":
                     if self.need(p, "pick_order", "PICK_BY 면"):
-                        for s in split_list(p["pick_order"]):
-                            mo = re.fullmatch(r"(\S+)\s+(ASC|DESC)", s)
+                        for s_ in split_list(p["pick_order"]):
+                            mo = re.fullmatch(r"(\S+)\s+(ASC|DESC)", s_)
                             if not mo or not mo.group(1).startswith(tgt + "."):
-                                self.err("G04", self.L(p, "pick_order"), f"'{s}' 는 {tgt}.필드 ASC|DESC")
-                            else:
-                                self.src_field(mo.group(1), self.L(p, "pick_order"))
+                                self.err("G04", self.L(p, "pick_order"), f"'{s_}' 는 {tgt}.필드 ASC|DESC")
                 elif mm == "UNIQUE_BY_RULE":
                     self.need(p, "unique_reason", "UNIQUE_BY_RULE 이면")
 
@@ -492,9 +528,9 @@ class Checker:
                 continue
             base = t.get("base_alias")
 
-            def res(v, loc, base=base):
+            def res(v, loc, base=base, tid=r.get("table_id")):
                 if v.startswith("_"):
-                    self.path_field(v, loc, base)
+                    self.path_field(v, loc, {base, tid})
                 else:
                     self.src_field(v, loc, base)
             if present(r.get("field", "")):
@@ -521,7 +557,9 @@ class Checker:
                 if d == "DIRECT" and present(src):
                     self.src_field(src, sloc, base)
                 elif d in ("LOOKUP", "TEXT") and present(src):
-                    pf = self.path_field(src, sloc, base)
+                    pf = self.path_field(src, sloc, {base, tid})
+                    if pf:
+                        deps[(tid, cname)] |= pf[2]
                     nm = r.get("no_match", "")
                     if pf and nm == "NOT_POSSIBLE":
                         p = pf[0]
@@ -541,7 +579,9 @@ class Checker:
                             self.err("G07", self.L(r, "code_column"), f"코드 컬럼 {cc} 없음")
                 elif d == "AGGREGATE" and present(src):
                     fn = r.get("agg_function", "")
-                    self.path_field(src, sloc, base, to_many=True, allow_star=(fn == "COUNT"))
+                    pf = self.path_field(src, sloc, {base, tid}, to_many=True, allow_star=(fn == "COUNT"))
+                    if pf:
+                        deps[(tid, cname)] |= pf[2]
                     uom = r.get("agg_uom", "")
                     if r.get("data_type") in ("CURR", "QUAN"):
                         if uom == "NOT_APPLICABLE":
@@ -622,6 +662,7 @@ class Checker:
                 self.err("G07", self.L(rows[0], "column"), f"{tid}.{cname} 컬럼 없음")
             elif r.get("derivation") not in ("CASE", "CRITICALITY"):
                 self.err("COL05", self.L(rows[0], "column"), f"{tid}.{cname} 은(는) CASE/CRITICALITY 가 아닌데 분기 있음")
+        self.check_compare(deps)
         # 순환
         state = {}
 
@@ -638,6 +679,59 @@ class Checker:
             state[n] = 2
         for n in list(deps):
             visit(n, [])
+
+    def check_compare(self, deps):
+        self.cmps = self.index("5-2_비교규칙", "cmp_id")
+        by_status = defaultdict(list)
+        for cid, r in self.cmps.items():
+            tid, sc = r.get("table_id", ""), r.get("status_column", "")
+            cols = self.cols.get(tid)
+            if tid not in self.tables or cols is None:
+                self.err("G07", self.L(r, "table_id"), f"테이블 {tid} 없음")
+                continue
+            st = cols.get(sc)
+            if not st or st.get("derivation") != "COMPARE_STATUS":
+                self.err("CMP01", self.L(r, "status_column"), f"{tid}.{sc} 은(는) COMPARE_STATUS 컬럼이 아님")
+            else:
+                by_status[(tid, sc)].append(r)
+            if present(r.get("left_column", "")):
+                self.col_in(tid, r["left_column"], self.L(r, "left_column"), deps, sc)
+            chk, rt, rv = r.get("check", ""), r.get("right_type", ""), r.get("right_value", "")
+            if chk == "NOT_INITIAL":
+                if rt != "NONE":
+                    self.err("CMP01", self.L(r, "right_type"), "NOT_INITIAL 은 오른쪽 유형 NONE")
+            else:
+                if rt == "NONE":
+                    self.err("CMP01", self.L(r, "right_type"), f"{chk} 는 오른쪽 값 필요")
+                elif self.need(r, "right_value", f"통과 조건 {chk}"):
+                    if rt == "COLUMN":
+                        self.col_in(tid, rv, self.L(r, "right_value"), deps, sc)
+                    elif rt == "CONST" and not is_literal(rv):
+                        self.err("G04", self.L(r, "right_value"), "CONST 는 리터럴")
+            if chk in ("TOL_ABS", "TOL_PCT") and self.need(r, "tolerance", f"{chk} 면"):
+                if not NUM_RE.match(r["tolerance"]):
+                    self.err("G04", self.L(r, "tolerance"), "허용오차는 숫자")
+            if present(r.get("error_code", "")) and not is_literal(r["error_code"]):
+                self.err("G04", self.L(r, "error_code"), "오류 코드는 리터럴 ('...')")
+        for (tid, sc), rows in by_status.items():
+            seqs, codes = set(), set()
+            ok = self.cols[tid][sc].get("status_ok_value", "")
+            for r in rows:
+                if r.get("seq") in seqs:
+                    self.err("CMP01", self.L(r, "seq"), f"{tid}.{sc} 순번 {r.get('seq')} 중복")
+                seqs.add(r.get("seq"))
+                if r.get("error_code") in codes or r.get("error_code") == ok:
+                    self.err("CMP01", self.L(r, "error_code"), f"오류 코드 {r.get('error_code')} 중복 또는 OK 값과 같음")
+                codes.add(r.get("error_code"))
+        for tid, cols in self.cols.items():
+            for c, r in cols.items():
+                if r.get("derivation") == "COMPARE_STATUS":
+                    if (tid, c) not in by_status:
+                        self.err("CMP02", self.L(r, "derivation"), f"{tid}.{c} 비교 규칙(5-2)이 없음")
+                    if present(r.get("status_ok_value", "")) and not is_literal(r["status_ok_value"]):
+                        self.err("G04", self.L(r, "status_ok_value"), "OK 값은 리터럴")
+        self.status_codes = {k: {r.get("error_code") for r in v} | {self.cols[k[0]][k[1]].get("status_ok_value")}
+                             for k, v in by_status.items()}
 
     def col_in(self, tid, name, loc, deps, owner):
         if name not in self.cols.get(tid, {}):
@@ -841,7 +935,7 @@ class Checker:
         cov = defaultdict(int)
         for r in self.index("11_테스트케이스", "tc_id").values():
             for t in split_list(r.get("targets", "")):
-                ok = (t in self.tables or t in self.sfs or t in self.br or t in self.wr or
+                ok = (t in self.tables or t in self.sfs or t in self.br or t in self.wr or t in self.cmps or
                       (re.fullmatch(r"T\d{2}\.[A-Z][A-Z0-9_]*", t) and t.split(".")[1] in self.cols.get(t.split(".")[0], {})))
                 if not ok:
                     self.err("G07", self.L(r, "targets"), f"대상 {t} 없음")
@@ -857,6 +951,8 @@ class Checker:
                 n = self.branch_count.get((tid, c), 1) if d in ("CASE", "CRITICALITY") else (2 if d == "AGGREGATE" else 1)
                 why = {"CASE": "분기 수", "CRITICALITY": "분기 수", "AGGREGATE": "값 있음 + 0건"}.get(d, d)
                 need[f"{tid}.{c}"] = (n, why, r)
+        for c, r in self.cmps.items():
+            need[c] = (1, "비교 규칙 실패 케이스", r)
         for s, r in self.sfs.items():
             if present(r.get("value_mapping", "")):
                 need[s] = (1, "값 매핑 선택필드", r)

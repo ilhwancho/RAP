@@ -298,7 +298,7 @@ def add_dv(ws, rng, values):
 GUIDE = [
     ("구조", "화면 = 테이블 × 컬럼. ① 테이블마다 행 정의(3) → ② 다른 소스로 가는 경로(4) → ③ 컬럼마다 도출 유형과 필수 요소(5) → ④ 선택필드(6)·Object Page(7) → ⑤ 이벤트 로직(8)·DB 변경(9) → ⑥ 테스트(11)"),
     ("노란 칸", "입력 영역. 드롭다운 칸은 목록 값만"),
-    ("파란 글씨 행", "작성 예시 (ZSD_ORDER_LIST). 실제 작성 시 삭제"),
+    ("파란 글씨 행", "작성 예시. 실제 작성 시 삭제"),
     ("5행 (연한 파랑)", "검사기가 읽는 컬럼 키. 수정·삭제 금지 (컬럼 순서·헤더 문구는 바꿔도 됨)"),
     ("헤더 * / ◇", "* 항상 필수 (해당 없음이 허용된 칸만 '-'). ◇ 조건부 필수: 도출 유형·연산자 등 조건에 해당하면 반드시 채우고, 해당 없으면 비워 둠 (조건은 헤더 메모)"),
     ("소스 필드", "별칭.필드 (예: I.VBELN). 별칭은 2_소스객체"),
@@ -310,6 +310,11 @@ GUIDE = [
     ("경로 카디널리티", "N:1·1:1 (to-one) 은 컬럼에 바로 쓸 수 있고 '여러 건 일치 방지' 필수. "
                   "FULL_KEY 면 대상 소스의 키 필드를 전부 조건으로 걸어야 함 (텍스트 테이블 언어, 유효기간 등). "
                   "1:N (to-many) 은 AGGREGATE 컬럼에서만"),
+    ("테이블 기준 경로 (2층)", "경로 '출발'에 테이블 ID(T01)를 쓰면 그 테이블의 도출 컬럼으로 조건을 걸 수 있음 (조건 유형 COLUMN). "
+                       "예: 도출한 PRODUCT·PLANT 로 SAP BOM 찾기 → To-Be 는 1층 CDS(도출) 위 2층 CDS(association). "
+                       "'대상'에 테이블 ID 를 쓰면 그 테이블 결과 행(키=Y 컬럼이 키)으로 감"),
+    ("비교·체크 (5-2)", "COMPARE_STATUS 컬럼 = 5-2_비교규칙을 순번대로 평가, 처음 실패한 규칙의 오류코드. 모두 통과하면 정상값. "
+                     "규칙마다 테스트 케이스 1개 이상. 반대 방향(대상에만 있는 행)은 대상 소스를 기준으로 한 하위 테이블로 정의"),
     ("계산·분기에 필요한 값", "숨김 컬럼(HIDDEN)으로 정의해서 이름으로 참조. 필드를 산식에 직접 쓰지 않음"),
     ("선택필드", "대상은 반드시 컬럼. 출력 안 하는 필드로 거르면 HIDDEN 컬럼을 만든다. PARAMETERS 는 비면 초기값 비교가 기본"),
     ("금지 표현", ", ".join(BANNED_WORDS) + " → 정해지지 않은 건 12_이슈결정 에 OPEN (OPEN 있으면 FAIL)"),
@@ -413,12 +418,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out", nargs="?", default=DEFAULT_OUT)
     ap.add_argument("--blank", action="store_true", help="작성 예시 없이")
+    ap.add_argument("--example", choices=["order", "gscm"], default="order",
+                    help="order: 판매오더 리스트 전환 / gscm: GSCM BOM 체크 (신규)")
     a = ap.parse_args()
+    overview, example = EXAMPLE_OVERVIEW, EXAMPLE
+    if a.example == "gscm":
+        import example_gscm_bom as g
+        overview, example = g.OVERVIEW, g.DATA
     wb = Workbook()
     build_guide(wb)
-    build_overview(wb, None if a.blank else EXAMPLE_OVERVIEW)
+    build_overview(wb, None if a.blank else overview)
     for name, spec in SHEETS.items():
-        build_sheet(wb, spec, [] if a.blank else EXAMPLE.get(name, []))
+        build_sheet(wb, spec, [] if a.blank else example.get(name, []))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     wb.save(a.out)
     print("saved", os.path.abspath(a.out))
