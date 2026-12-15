@@ -1,7 +1,8 @@
-"! <p class="shorttext synchronized">Custom entity generic query (OData options via RTTS + dynamic SQL)</p>
+"! <p class="shorttext synchronized">Generic custom entity query (RTTS + dynamic SQL)</p>
 "! 커스텀 엔티티 쿼리 요청(IF_RAP_QUERY_REQUEST)을 OData 쿼리 옵션과 같은 의미로 범용 처리한다.
 "! <ul>
-"! <li>$filter  : get_filter( )->get_as_sql_string( ) → 동적 WHERE</li>
+"! <li>$filter  : get_as_sql_string( ) → 동적 WHERE. 값 매퍼(ZIF_CIH_CE_VALUE_MAPPER)를 주면 get_as_tree( ) 로 직접 만들고
+"!                값은 RTTC 동적 구조(@&lt;LS_PARAMS&gt;-Vn) 호스트 변수로 바인딩</li>
 "! <li>$search  : 문자형 요소 전체(또는 지정 요소)에 대한 UPPER( ) LIKE OR 조건</li>
 "! <li>$orderby : get_sort_elements( ) → 동적 ORDER BY</li>
 "! <li>$top/$skip : get_paging( ) → UP TO n ROWS / OFFSET</li>
@@ -29,16 +30,20 @@ CLASS zcl_cih_ce_query_helper DEFINITION
         "! $top=0 처럼 데이터를 한 건도 돌려주지 않아야 하는 경우
         no_rows    TYPE abap_bool,
         is_grouped TYPE abap_bool,
+        "! WHERE 의 @&lt;LS_PARAMS&gt;-Vn 이 가리키는 값 구조 (트리 방식일 때만)
+        params     TYPE REF TO data,
       END OF ty_sql.
 
     "! 전체 데이터를 담은 내부 테이블에 요청 옵션을 적용해 response 를 채운다.
     "! @parameter it_data            | 필터 전 전체 데이터 (행 타입 = 커스텀 엔티티 타입 권장, string 컴포넌트 불가)
     "! @parameter it_search_elements | $search 대상 요소 (비우면 문자형(C) 요소 전체)
+    "! @parameter io_mapper          | $filter 값 변환 훅 (주면 필터 트리 방식)
     CLASS-METHODS select_from_itab
       IMPORTING io_request         TYPE REF TO if_rap_query_request
                 io_response        TYPE REF TO if_rap_query_response
                 it_data            TYPE ANY TABLE
                 it_search_elements TYPE string_table OPTIONAL
+                io_mapper          TYPE REF TO zif_cih_ce_value_mapper OPTIONAL
       RAISING   cx_rap_query_provider.
 
     "! DB 테이블/CDS 엔티티를 직접 동적 SELECT 한다 (요소 이름이 커스텀 엔티티와 같아야 함).
@@ -48,6 +53,7 @@ CLASS zcl_cih_ce_query_helper DEFINITION
                 io_response        TYPE REF TO if_rap_query_response
                 iv_source          TYPE csequence
                 it_search_elements TYPE string_table OPTIONAL
+                io_mapper          TYPE REF TO zif_cih_ce_value_mapper OPTIONAL
       RAISING   cx_rap_query_provider.
 
     "! 요청을 동적 SQL 조각으로 변환 (요청의 모든 get_* 를 호출하므로 "not fully implemented" 오류가 나지 않음)
@@ -55,10 +61,38 @@ CLASS zcl_cih_ce_query_helper DEFINITION
       IMPORTING io_request         TYPE REF TO if_rap_query_request
                 io_line            TYPE REF TO cl_abap_structdescr
                 it_search_elements TYPE string_table OPTIONAL
+                io_mapper          TYPE REF TO zif_cih_ce_value_mapper OPTIONAL
       RETURNING VALUE(rs_sql)      TYPE ty_sql
       RAISING   cx_rap_query_provider.
 
   PRIVATE SECTION.
+    TYPES:
+      BEGIN OF ty_param,
+        name  TYPE string,
+        value TYPE REF TO data,
+      END OF ty_param,
+      tt_params TYPE STANDARD TABLE OF ty_param WITH EMPTY KEY.
+
+    CLASS-METHODS filter_node_to_sql
+      IMPORTING io_node   TYPE REF TO if_rap_query_filter_tree_node
+                io_line   TYPE REF TO cl_abap_structdescr
+                io_mapper TYPE REF TO zif_cih_ce_value_mapper
+      EXPORTING ev_sql    TYPE string
+      CHANGING  ct_params TYPE tt_params
+      RAISING   cx_rap_query_provider.
+
+    CLASS-METHODS identifier_name
+      IMPORTING io_node        TYPE REF TO if_rap_query_filter_tree_node
+                io_line        TYPE REF TO cl_abap_structdescr
+      RETURNING VALUE(rv_name) TYPE string
+      RAISING   cx_rap_query_provider.
+
+    "! CP 패턴(* + #) → LIKE 패턴(% _ #), CL_SADL_SQL_STATEMENT->map_pattern 과 같은 규칙
+    CLASS-METHODS cp_to_like
+      IMPORTING iv_pattern          TYPE string
+      EXPORTING ev_like             TYPE string
+                ev_case_insensitive TYPE abap_bool.
+
     CLASS-METHODS execute
       IMPORTING io_request         TYPE REF TO if_rap_query_request
                 io_response        TYPE REF TO if_rap_query_response
@@ -66,6 +100,7 @@ CLASS zcl_cih_ce_query_helper DEFINITION
                 iv_from            TYPE string
                 it_search_elements TYPE string_table OPTIONAL
                 it_data            TYPE ANY TABLE OPTIONAL
+                io_mapper          TYPE REF TO zif_cih_ce_value_mapper OPTIONAL
       RAISING   cx_rap_query_provider.
 
     CLASS-METHODS check_element
@@ -96,7 +131,8 @@ CLASS zcl_cih_ce_query_helper IMPLEMENTATION.
              io_line            = lo_line
              iv_from            = `@IT_DATA AS SRC`
              it_search_elements = it_search_elements
-             it_data            = it_data ).
+             it_data            = it_data
+             io_mapper          = io_mapper ).
   ENDMETHOD.
 
 
@@ -115,14 +151,22 @@ CLASS zcl_cih_ce_query_helper IMPLEMENTATION.
              io_response        = io_response
              io_line            = CAST cl_abap_structdescr( lo_descr )
              iv_from            = to_upper( iv_source )
-             it_search_elements = it_search_elements ).
+             it_search_elements = it_search_elements
+             io_mapper          = io_mapper ).
   ENDMETHOD.
 
 
   METHOD execute.
     DATA(ls_sql) = build_sql( io_request         = io_request
                               io_line            = io_line
-                              it_search_elements = it_search_elements ).
+                              it_search_elements = it_search_elements
+                              io_mapper          = io_mapper ).
+
+    " 트리 방식 WHERE 는 @<LS_PARAMS>-Vn 으로 값을 참조 → 동적 SQL 이 이 필드 심볼을 이름으로 찾는다
+    FIELD-SYMBOLS <ls_params> TYPE any.
+    IF ls_sql-params IS BOUND.
+      ASSIGN ls_sql-params->* TO <ls_params>.
+    ENDIF.
 
     " 결과 테이블을 엔티티 행 타입으로 동적 생성 (RTTC)
     DATA lr_result TYPE REF TO data.
@@ -178,8 +222,34 @@ CLASS zcl_cih_ce_query_helper IMPLEMENTATION.
     DATA lt_conditions TYPE string_table.
 
     " ---- $filter -----------------------------------------------------------
-    " 요소 이름(대문자) 기준 ABAP SQL 조건식. 값은 프레임워크가 리터럴로 이스케이프한다.
-    DATA(lv_filter) = io_request->get_filter( )->get_as_sql_string( ).
+    DATA lv_filter TYPE string.
+    IF io_mapper IS NOT BOUND.
+      " 요소 이름(대문자) 기준 ABAP SQL 조건식. 값은 프레임워크가 리터럴로 이스케이프한다.
+      lv_filter = io_request->get_filter( )->get_as_sql_string( ).
+    ELSE.
+      " 필터 트리를 직접 SQL 로: 값마다 매퍼 호출, 값은 호스트 변수 구조로 바인딩
+      DATA(lo_tree) = io_request->get_filter( )->get_as_tree( ).
+      IF lo_tree IS BOUND.
+        DATA lt_params TYPE tt_params.
+        filter_node_to_sql( EXPORTING io_node   = lo_tree->get_root_node( )
+                                      io_line   = io_line
+                                      io_mapper = io_mapper
+                            IMPORTING ev_sql    = lv_filter
+                            CHANGING  ct_params = lt_params ).
+        IF lt_params IS NOT INITIAL.
+          DATA(lo_params_type) = cl_abap_structdescr=>get(
+                                   VALUE #( FOR ls_par IN lt_params
+                                            ( name = ls_par-name
+                                              type = CAST cl_abap_datadescr( cl_abap_typedescr=>describe_by_data_ref( ls_par-value ) ) ) ) ).
+          CREATE DATA rs_sql-params TYPE HANDLE lo_params_type.
+          ASSIGN rs_sql-params->* TO FIELD-SYMBOL(<ls_params>).
+          LOOP AT lt_params INTO DATA(ls_param).
+            ASSIGN COMPONENT ls_param-name OF STRUCTURE <ls_params> TO FIELD-SYMBOL(<lv_param>).
+            <lv_param> = ls_param-value->*.
+          ENDLOOP.
+        ENDIF.
+      ENDIF.
+    ENDIF.
     IF lv_filter IS NOT INITIAL.
       APPEND |( { lv_filter } )| TO lt_conditions.
     ENDIF.
@@ -316,6 +386,185 @@ CLASS zcl_cih_ce_query_helper IMPLEMENTATION.
     " 대상 필드가 하나도 없으면 결과 0건
     rv_cond = COND #( WHEN lt_conds IS INITIAL THEN `1 = 0`
                       ELSE `( ` && concat_lines_of( table = lt_conds sep = ` OR ` ) && ` )` ).
+  ENDMETHOD.
+
+
+  METHOD filter_node_to_sql.
+    FIELD-SYMBOLS <lv_raw> TYPE any.
+    FIELD-SYMBOLS <lv_val> TYPE any.
+    DATA lv_part  TYPE string.
+    DATA lt_parts TYPE string_table.
+    DATA lr_val   TYPE REF TO data.
+
+    CLEAR ev_sql.
+    DATA(lv_type) = io_node->get_type( ).
+    CASE lv_type.
+
+      WHEN if_rap_query_filter_tree_types=>node_types-logical_and
+        OR if_rap_query_filter_tree_types=>node_types-logical_or.
+        LOOP AT io_node->get_children( ) INTO DATA(lo_child).
+          filter_node_to_sql( EXPORTING io_node   = lo_child
+                                        io_line   = io_line
+                                        io_mapper = io_mapper
+                              IMPORTING ev_sql    = lv_part
+                              CHANGING  ct_params = ct_params ).
+          APPEND lv_part TO lt_parts.
+        ENDLOOP.
+        ev_sql = `( ` && concat_lines_of( table = lt_parts
+                                          sep   = COND #( WHEN lv_type = if_rap_query_filter_tree_types=>node_types-logical_and
+                                                          THEN ` AND ` ELSE ` OR ` ) ) && ` )`.
+
+      WHEN if_rap_query_filter_tree_types=>node_types-logical_not.
+        DATA(lt_single) = io_node->get_children( ).
+        filter_node_to_sql( EXPORTING io_node   = lt_single[ 1 ]
+                                      io_line   = io_line
+                                      io_mapper = io_mapper
+                            IMPORTING ev_sql    = lv_part
+                            CHANGING  ct_params = ct_params ).
+        ev_sql = |NOT ( { lv_part } )|.
+
+      WHEN if_rap_query_filter_tree_types=>node_types-is_null.
+        lt_single = io_node->get_children( ).
+        ev_sql = |{ identifier_name( io_node = lt_single[ 1 ] io_line = io_line ) } IS NULL|.
+
+      WHEN if_rap_query_filter_tree_types=>node_types-equals
+        OR if_rap_query_filter_tree_types=>node_types-less_than
+        OR if_rap_query_filter_tree_types=>node_types-greater_than
+        OR if_rap_query_filter_tree_types=>node_types-matches_pattern.
+        DATA(lt_operands) = io_node->get_children( ).
+        DATA(lo_left)  = lt_operands[ 1 ].
+        DATA(lo_right) = lt_operands[ 2 ].
+        DATA(lv_op) = SWITCH string( lv_type
+                        WHEN if_rap_query_filter_tree_types=>node_types-equals       THEN zif_cih_ce_value_mapper=>co_operator-equals
+                        WHEN if_rap_query_filter_tree_types=>node_types-less_than    THEN zif_cih_ce_value_mapper=>co_operator-less_than
+                        WHEN if_rap_query_filter_tree_types=>node_types-greater_than THEN zif_cih_ce_value_mapper=>co_operator-greater_than
+                        ELSE zif_cih_ce_value_mapper=>co_operator-matches_pattern ).
+
+        " 값 op 요소 → 요소 op' 값 (자식 순서는 보장되지 않음)
+        IF lo_left->get_type( ) = if_rap_query_filter_tree_types=>node_types-value
+           AND lo_right->get_type( ) = if_rap_query_filter_tree_types=>node_types-identifier
+           AND lv_type <> if_rap_query_filter_tree_types=>node_types-matches_pattern.
+          DATA(lo_swap) = lo_left.
+          lo_left  = lo_right.
+          lo_right = lo_swap.
+          lv_op = SWITCH #( lv_op WHEN zif_cih_ce_value_mapper=>co_operator-less_than    THEN zif_cih_ce_value_mapper=>co_operator-greater_than
+                                  WHEN zif_cih_ce_value_mapper=>co_operator-greater_than THEN zif_cih_ce_value_mapper=>co_operator-less_than
+                                  ELSE lv_op ).
+        ENDIF.
+
+        DATA(lv_elem) = identifier_name( io_node = lo_left io_line = io_line ).
+        DATA(lv_sql_op) = SWITCH string( lv_op WHEN zif_cih_ce_value_mapper=>co_operator-equals    THEN `=`
+                                               WHEN zif_cih_ce_value_mapper=>co_operator-less_than THEN `<`
+                                               ELSE `>` ).
+
+        " 요소 op 요소
+        IF lo_right->get_type( ) = if_rap_query_filter_tree_types=>node_types-identifier.
+          ev_sql = |{ lv_elem } { lv_sql_op } { identifier_name( io_node = lo_right io_line = io_line ) }|.
+          RETURN.
+        ENDIF.
+        IF lo_right->get_type( ) <> if_rap_query_filter_tree_types=>node_types-value.
+          RAISE EXCEPTION NEW zcx_cih_ce_query( iv_text = |Unsupported filter operand for { lv_elem }| ).
+        ENDIF.
+
+        DATA(lr_raw) = lo_right->get_value( ).
+        ASSIGN lr_raw->* TO <lv_raw>.
+
+        IF lv_type = if_rap_query_filter_tree_types=>node_types-matches_pattern.
+          " 패턴: 매퍼는 CP 패턴 문자열을 받는다
+          DATA(lv_cp) = CONV string( <lv_raw> ).
+          IF io_mapper IS BOUND.
+            io_mapper->map_filter_value( EXPORTING iv_element  = lv_elem
+                                                   iv_operator = lv_op
+                                         CHANGING  cv_value    = lv_cp ).
+          ENDIF.
+          cp_to_like( EXPORTING iv_pattern          = lv_cp
+                      IMPORTING ev_like             = DATA(lv_like)
+                                ev_case_insensitive = DATA(lv_ci) ).
+          " CP 는 대소문자 무시 (managed 쿼리와 같은 동작)
+          DATA(lv_operand) = COND string( WHEN lv_ci = abap_true THEN |UPPER( { lv_elem } )| ELSE lv_elem ).
+          IF lv_ci = abap_true.
+            lv_like = to_upper( lv_like ).
+          ENDIF.
+          " LIKE 패턴은 '필드 길이 + 2' 이하여야 함 → 넘으면 CAST 로 넓힌다
+          DATA(ls_comp) = io_line->components[ name = lv_elem ].
+          IF ls_comp-type_kind = cl_abap_typedescr=>typekind_char
+             AND strlen( lv_like ) > ls_comp-length / cl_abap_char_utilities=>charsize + 2.
+            lv_operand = COND #( WHEN lv_ci = abap_true
+                                 THEN |UPPER( CAST( { lv_elem } AS CHAR( { strlen( lv_like ) } ) ) )|
+                                 ELSE |CAST( { lv_elem } AS CHAR( { strlen( lv_like ) } ) )| ).
+          ENDIF.
+          lr_val = NEW string( lv_like ).
+          APPEND VALUE #( name = |V{ lines( ct_params ) + 1 }| value = lr_val ) TO ct_params.
+          ev_sql = |{ lv_operand } LIKE @<LS_PARAMS>-V{ lines( ct_params ) } ESCAPE '#'|.
+        ELSE.
+          " 값: 요소 타입(RTTS)으로 변환한 뒤 매퍼 적용
+          io_line->get_component_type( EXPORTING  p_name                 = lv_elem
+                                       RECEIVING  p_descr_ref            = DATA(lo_elem_type)
+                                       EXCEPTIONS component_not_found    = 1
+                                                  unsupported_input_type = 2
+                                                  OTHERS                 = 3 ).
+          IF sy-subrc <> 0.
+            RAISE EXCEPTION NEW zcx_cih_ce_query( iv_text = |No type for element { lv_elem }| ).
+          ENDIF.
+          CREATE DATA lr_val TYPE HANDLE lo_elem_type.
+          ASSIGN lr_val->* TO <lv_val>.
+          <lv_val> = <lv_raw>.
+          IF io_mapper IS BOUND.
+            io_mapper->map_filter_value( EXPORTING iv_element  = lv_elem
+                                                   iv_operator = lv_op
+                                         CHANGING  cv_value    = <lv_val> ).
+          ENDIF.
+          APPEND VALUE #( name = |V{ lines( ct_params ) + 1 }| value = lr_val ) TO ct_params.
+          ev_sql = |{ lv_elem } { lv_sql_op } @<LS_PARAMS>-V{ lines( ct_params ) }|.
+        ENDIF.
+
+      WHEN OTHERS.
+        " 노드 종류는 앞으로 늘어날 수 있음 (인터페이스 설명) → 모르는 종류는 거부
+        RAISE EXCEPTION NEW zcx_cih_ce_query( iv_text = `Unsupported filter node type` ).
+    ENDCASE.
+  ENDMETHOD.
+
+
+  METHOD identifier_name.
+    IF io_node->get_type( ) <> if_rap_query_filter_tree_types=>node_types-identifier.
+      RAISE EXCEPTION NEW zcx_cih_ce_query( iv_text = `Filter operand is not an element` ).
+    ENDIF.
+    DATA(lr_name) = io_node->get_value( ).
+    ASSIGN lr_name->* TO FIELD-SYMBOL(<lv_name>).
+    rv_name = check_element( io_line = io_line iv_name = CONV string( <lv_name> ) ).
+  ENDMETHOD.
+
+
+  METHOD cp_to_like.
+    CLEAR: ev_like, ev_case_insensitive.
+    DATA(lv_len) = strlen( iv_pattern ).
+    DATA lv_off TYPE i.
+    WHILE lv_off < lv_len.
+      DATA(lv_c) = substring( val = iv_pattern off = lv_off len = 1 ).
+      IF lv_c = `#` AND lv_off + 1 < lv_len.
+        " 이스케이프된 문자는 그대로 (LIKE 특수문자면 # 로 이스케이프)
+        lv_off += 1.
+        lv_c = substring( val = iv_pattern off = lv_off len = 1 ).
+        ev_like &&= COND string( WHEN lv_c = `%` OR lv_c = `_` OR lv_c = `#` THEN `#` && lv_c ELSE lv_c ).
+      ELSE.
+        CASE lv_c.
+          WHEN `*`.
+            ev_like &&= `%`.
+          WHEN `+`.
+            ev_like &&= `_`.
+          WHEN `%` OR `_`.
+            ev_like &&= `#` && lv_c.
+          WHEN `#`.                          " 끝의 # = 후행 공백
+            ev_like &&= ` `.
+          WHEN OTHERS.
+            ev_like &&= lv_c.
+            IF to_upper( lv_c ) <> to_lower( lv_c ).
+              ev_case_insensitive = abap_true.
+            ENDIF.
+        ENDCASE.
+      ENDIF.
+      lv_off += 1.
+    ENDWHILE.
   ENDMETHOD.
 
 

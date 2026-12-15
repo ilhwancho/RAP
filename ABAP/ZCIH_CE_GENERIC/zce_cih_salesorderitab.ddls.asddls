@@ -9,11 +9,11 @@ define root custom entity ZCE_CIH_SalesOrderItab
       @UI.lineItem: [{ position: 10 }]
       @UI.selectionField: [{ position: 10 }]
       @Search.defaultSearchElement: true
-      SalesOrderID   : abap.char(10);
+      SalesOrderID   : vbeln_va;
       @UI.lineItem: [{ position: 20 }]
       @UI.selectionField: [{ position: 20 }]
       @Search.defaultSearchElement: true
-      CustomerID     : abap.char(10);
+      CustomerID     : kunnr;
       @UI.lineItem: [{ position: 30 }]
       @Search.defaultSearchElement: true
       Description    : abap.char(80);

@@ -67,3 +67,27 @@
   (`Context element CURRENCYCODE for element TOTALAMOUNT not in result`).
 - `$filter=... in (...)` 는 이 Gateway 에서 `Invalid token` (or 로 풀어서 사용).
 - `$search` 값에 `'` 가 있으면 `Invalid token ... as search value`.
+
+## 4. 필터 값 변환 (ALPHA, 코드 매핑 등) ✅ 실측 2026-12-15
+
+### 4-1. DDIC 변환 루틴은 RAP 가 먼저 처리한다
+커스텀 엔티티 요소를 변환 루틴이 있는 데이터 요소로 타이핑하면 (예: `vbeln_va`, `kunnr` → `==ALPHA`)
+- `$filter=SalesOrderID eq '1'` → 쿼리 클래스에는 `'0000000001'` 로 들어온다 (`get_as_sql_string`·트리 모두).
+- 응답도 ALPHA OUT 되어 `"1"` 로 나간다.
+- 반대로 `abap.char(10)` 이면 변환 없음 → `'1'` 로는 안 찾아진다 (managed `ZUI_CIH_SALESORDER_O4` 도 같음).
+- 변환 루틴은 RTTS `cl_abap_elemdescr->edit_mask` 로 확인 가능 (`==ALPHA`, `MATNR`=`==MATN1`, `MEINS`=`==CUNIT`).
+  Cloud 에서 `CONVERSION_EXIT_*` FM 은 쓸 수 없지만 `|{ v ALPHA = IN WIDTH = n }|` 는 가능.
+- 통화 금액(`TotalAmount gt 7000`, KRW 소수 0자리)도 내부값(70.00)으로 바뀌어 들어온다 (트리 값·SQL 문자열 모두).
+
+### 4-2. 프레임워크가 모르는 변환 → 필터 트리 + 값 매퍼
+`get_as_sql_string` 은 값이 리터럴로 박힌 문자열이라 값만 바꾸기 어렵다. `get_as_tree( )` 를 직접 순회하면 값 노드마다 개입할 수 있다.
+- 노드 종류(`IF_RAP_QUERY_FILTER_TREE_TYPES=>node_types`): identifier, value, is_null, equals, matches_pattern, less_than, greater_than, logical_not/and/or.
+  `ne`/`ge`/`le` 는 `not` + `equals`/`less_than`/`greater_than` 로 온다. 비교 자식 순서는 보장 안 됨 (값 op 요소 → 뒤집기).
+- 값 노드 `get_value( )` 는 요소와 같은 내장 타입의 참조 (길이 등은 다를 수 있음, "convertible but not compatible") → RTTS 요소 타입으로 `CREATE DATA` 후 대입.
+- **값 바인딩**: 동적 WHERE 에서 `@lr->*` 는 되지만 `@lt[ 1 ]->*` 같은 테이블 식은 파서 오류.
+  RTTC 로 `V1..Vn` 컴포넌트 구조를 만들고 `@<LS_PARAMS>-Vn` 으로 참조하면 개수 제한 없이 타입 그대로 바인딩된다 (DB·내부 테이블 소스 모두 확인).
+- **패턴(CP)**: `contains`/`startswith`/`endswith` 는 CP 패턴(`*`,`+`,`#`)으로 온다. `CL_SADL_SQL_STATEMENT->map_pattern` 규칙으로 LIKE 변환.
+  - `get_as_sql_string`(필터 렌더링 모드)은 `ELEM LIKE '...'` **대소문자 구분**, managed 쿼리는 **대소문자 무시** (실측: `contains(Description,'eml')` managed 3건 / sql_string 0건).
+    트리 방식에서 `UPPER( ELEM ) LIKE UPPER(패턴)` 로 만들어 managed 와 맞췄다.
+- 구현: `ZIF_CIH_CE_VALUE_MAPPER~map_filter_value( iv_element, iv_operator, CHANGING cv_value )` 를 헬퍼에 넘기면 트리 방식으로 전환
+  (`ABAP/ZCIH_CE_GENERIC`, 비교 스크립트 `compare_filter_test.py`: managed / sql_string / 트리+매퍼 17개 필터 비교).

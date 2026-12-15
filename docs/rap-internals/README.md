@@ -50,3 +50,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-11-09 | draft 세이버(`CL_ABAP_BEHV_SAVER_MNGD_DSP`)는 DVM 미상속 → PATCH 시 on save validation 미실행, 트리거는 `draftfieldchanges` 에 저장, Prepare(`exec_determine_action is_draft`) 내부 → 09 문서 |
 | 2026-11-09 | 07: 방식 A / A' / fixture 4개를 ZCIH_SO_BO 에 적용해 실측 (13 테스트 PASS), 확인된 사실·전체 코드 수록 |
 | 2026-12-15 | 커스텀 엔티티 쿼리 계약 (`CL_RAP_QUERY_REQUEST->ensure_relevant_methods_called`, `CL_RAP_QUERY_FILTER->get_as_sql_string`), RTTS+동적 SQL 범용 구현·LIKE 패턴 길이 규칙 실측 → 10 문서, `ABAP/ZCIH_CE_GENERIC` |
+| 2026-12-15 | 10-4: 필터 값 변환 — DDIC 변환 루틴(ALPHA)·통화 자릿수는 RAP 가 먼저 적용, `get_as_tree` 순회 + 값 매퍼, `@<LS_PARAMS>-Vn` 바인딩, CP→LIKE 대소문자(`CL_SADL_SQL_STATEMENT->map_pattern`) |
