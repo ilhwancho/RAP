@@ -39,4 +39,5 @@ RAP 런타임·EML·세이브 시퀀스·draft·OData/Gateway 요청 처리 등 
 - 사용자 SAP ID: `CB9980000051` (패키지/객체 responsible)
 - Application Job 예시(카탈로그·템플릿·실행 클래스·스케줄): `ABAP/ZCIH_APJ_DEMO/`
 - Application Log 쓰기·읽기(CL_BALI_*)·테이블(BALHDR/BALDAT 조인키, Cloud 사용 불가): `docs/application-log.md`
+- 커스텀 엔티티 범용 쿼리(filter/search/sort/paging/count/select/groupby 를 RTTS+동적 SQL 로): `ABAP/ZCIH_CE_GENERIC/` (헬퍼 `ZCL_CIH_CE_QUERY_HELPER`, 서비스 `ZUI_CIH_CE_SO_O4`), 계약·주의점 `docs/rap-internals/10-custom-entity-query.md`
 - 예시 BO: `ABAP/ZCIH_SO_BO/` (패키지 `ZCIH_SO_BO`, 판매오더 헤더/아이템 managed + draft, 서비스 `ZUI_CIH_SALESORDER_O4`)

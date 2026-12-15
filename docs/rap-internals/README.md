@@ -19,6 +19,7 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | [07-unit-testing.md](07-unit-testing.md) | RAP BO 유닛 테스트 (ABAP Unit, test double, handler 단위 vs EML 통합) | BO 테스트 클래스를 어디에 어떻게 만드나, 키워드 문서는 뭐라 하나 |
 | [08-odata-messages.md](08-odata-messages.md) | 성공 응답의 메시지 (`sap-messages` 헤더 vs `SAP__Messages`, state/transition) | `reported` 메시지가 응답의 어디로 가나 |
 | [09-draft-validation-prepare.md](09-draft-validation-prepare.md) | draft 에서 validation 시점, Prepare 내부, `draftfieldchanges` | draft PATCH 때 validation 이 왜 안 도나, Prepare 는 무엇인가 |
+| [10-custom-entity-query.md](10-custom-entity-query.md) | 커스텀 엔티티 쿼리 계약(필수 호출·page size 초과), 범용 filter/sort/paging 구현 | 커스텀 엔티티에서 OData 옵션을 표준처럼 처리하려면, 무엇을 꼭 호출해야 하나 |
 
 ## 표기 규칙
 
@@ -48,3 +49,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-11-09 | 08 HTTP 실측: 헤더 `Sap-Messages` vs 본문 `SAP__Messages`(이동), state 메시지 동작, `sap-messages=transientOnly` 무효과 (`acceptOrder` 에 시험용 success 메시지 추가) |
 | 2026-11-09 | draft 세이버(`CL_ABAP_BEHV_SAVER_MNGD_DSP`)는 DVM 미상속 → PATCH 시 on save validation 미실행, 트리거는 `draftfieldchanges` 에 저장, Prepare(`exec_determine_action is_draft`) 내부 → 09 문서 |
 | 2026-11-09 | 07: 방식 A / A' / fixture 4개를 ZCIH_SO_BO 에 적용해 실측 (13 테스트 PASS), 확인된 사실·전체 코드 수록 |
+| 2026-12-15 | 커스텀 엔티티 쿼리 계약 (`CL_RAP_QUERY_REQUEST->ensure_relevant_methods_called`, `CL_RAP_QUERY_FILTER->get_as_sql_string`), RTTS+동적 SQL 범용 구현·LIKE 패턴 길이 규칙 실측 → 10 문서, `ABAP/ZCIH_CE_GENERIC` |

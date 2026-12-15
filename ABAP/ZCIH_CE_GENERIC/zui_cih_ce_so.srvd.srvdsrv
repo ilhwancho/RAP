@@ -1,0 +1,5 @@
+@EndUserText.label: 'Generic custom entity query demo'
+define service ZUI_CIH_CE_SO {
+  expose ZCE_CIH_SalesOrderItab as SalesOrderItab;
+  expose ZCE_CIH_SalesOrderDb   as SalesOrderDb;
+}
