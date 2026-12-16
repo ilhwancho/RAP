@@ -31,6 +31,9 @@ CLASS lhc_salesorder DEFINITION INHERITING FROM cl_abap_behavior_handler FRIENDS
     METHODS testDeepParam FOR MODIFY
       IMPORTING keys FOR ACTION SalesOrder~testDeepParam.
 
+    METHODS processByFilter FOR MODIFY
+      IMPORTING keys FOR ACTION SalesOrder~processByFilter RESULT result.
+
     METHODS setSalesOrderID FOR DETERMINE ON SAVE
       IMPORTING keys FOR SalesOrder~setSalesOrderID.
 
@@ -54,7 +57,8 @@ CLASS lhc_salesorder IMPLEMENTATION.
                       %action-rejectOrder = if_abap_behv=>auth-allowed
                       %action-Edit        = if_abap_behv=>auth-allowed
                       %action-testFlatParam = if_abap_behv=>auth-allowed
-                      %action-testDeepParam = if_abap_behv=>auth-allowed ).
+                      %action-testDeepParam = if_abap_behv=>auth-allowed
+                      %action-processByFilter = if_abap_behv=>auth-allowed ).
   ENDMETHOD.
 
   METHOD get_instance_features.
@@ -180,6 +184,47 @@ CLASS lhc_salesorder IMPLEMENTATION.
                                severity = if_abap_behv_message=>severity-information
                                text     = |deep: Quantity={ key-%param-Quantity } Remark={ key-%param-Remark }| ) )
              TO reported-salesorder.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD processByFilter.
+    " FE 커스텀 액션이 테이블 바인딩 필터를 range JSON 으로 보낸다 (페이징 밖 전체 대상).
+    " 1) JSON → range (모르는 필드·연산자·값은 에러)  2) 화면과 같은 ZC_ 뷰에서 활성 인스턴스 조회
+    " 3) 화면 OData $count 와 건수 비교  4) 처리
+    LOOP AT keys INTO DATA(key).
+      zcl_cih_so_filter=>parse( EXPORTING iv_json   = key-%param-FilterJson
+                                IMPORTING es_ranges = DATA(ls_ranges)
+                                          ev_error  = DATA(lv_error) ).
+      DATA(lt_target) = VALUE zcl_cih_so_filter=>tt_key( ).
+      IF lv_error IS INITIAL.
+        lt_target = zcl_cih_so_filter=>select_keys( ls_ranges ).
+        IF lines( lt_target ) <> key-%param-ExpectedCount.
+          " 화면과 다른 대상을 처리하지 않도록 중단 (메시지는 50자에서 잘리므로 짧게)
+          lv_error = |건수 불일치(화면 { key-%param-ExpectedCount }/백엔드 { lines( lt_target ) }) - 처리 안 함|.
+        ENDIF.
+      ENDIF.
+
+      IF lv_error IS NOT INITIAL.
+        APPEND VALUE #( %cid = key-%cid %fail-cause = if_abap_behv=>cause-unspecific ) TO failed-salesorder.
+        APPEND VALUE #( %cid = key-%cid
+                        %msg = new_message_with_text( severity = if_abap_behv_message=>severity-error
+                                                      text     = lv_error ) ) TO reported-salesorder.
+        CONTINUE.
+      ENDIF.
+
+      " ▼ 실제 일괄 처리 자리 (예시는 대상 확인만 한다).
+      "   lt_target 의 키로 MODIFY ENTITIES IN LOCAL MODE ... 하거나,
+      "   대량이면 ls_ranges(또는 FilterJson)를 넘겨 Application Job 을 예약한다 (ABAP/ZCIH_APJ_DEMO).
+      DATA(lv_ids) = ``.
+      LOOP AT lt_target INTO DATA(ls_target) TO 20.
+        lv_ids = COND #( WHEN lv_ids IS INITIAL THEN |{ ls_target-salesorderid }| ELSE |{ lv_ids }, { ls_target-salesorderid }| ).
+      ENDLOOP.
+
+      APPEND VALUE #( %cid   = key-%cid
+                      %param = VALUE #( MatchedCount = lines( lt_target ) SalesOrderIDs = lv_ids ) ) TO result.
+      APPEND VALUE #( %cid = key-%cid
+                      %msg = new_message_with_text( severity = if_abap_behv_message=>severity-success
+                                                    text     = |필터 대상 { lines( lt_target ) }건 확인| ) ) TO reported-salesorder.
     ENDLOOP.
   ENDMETHOD.
 
