@@ -14,6 +14,7 @@ use etag
   use action rejectOrder;
   use action testFlatParam;
   use action testDeepParam;
+  use action processByFilter;
 
   use action Resume;
   use action Edit;
