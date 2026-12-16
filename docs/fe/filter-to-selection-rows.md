@@ -8,6 +8,7 @@
    - 테이블 row binding 의 `getFilters("Application")` + `("Control")` → 행 변환 (`toSelectionRows`, 규칙은 위 문서와 동일)
    - 같은 조건 + `IsActiveEntity eq true` 로 `$count` → `ExpectedCount`
    - `bindContext("/SalesOrder/<NS>.selectByFilter(...)")` → `setParameter("ExpectedCount")`, `setParameter("_Selection", rows)` → `execute()`
+   - draft 엔티티면 `$count` 에 `IsActiveEntity eq true` 추가, 아니면 그대로 (아래 "draft 없는 엔티티")
 2. 백엔드 `selectByFilter` (행위 풀 `ZBP_R_CIH_SALESORDER`)
    - `key-%param-_Selection` 을 그대로 `ZCL_CIH_RANGE_TO_WHERE=>convert( it_selection = ... iv_entity = 'ZC_CIH_SALESORDER' )`
    - `SELECT ... FROM zc_cih_salesorder WHERE (lv_where)`, 건수 ≠ `ExpectedCount` 면 실패
@@ -21,6 +22,17 @@
   {"Field":"CustomerID","Sign":"I","Opt":"EQ","Low":"ZCIHNOLIM","High":""},
   {"Field":"SalesOrderID","Sign":"I","Opt":"GT","Low":"0000000002","High":""}]}
 ```
+
+## draft 없는 엔티티 ✅ (2026-12-16)
+- draft 없는 엔티티는 `IsActiveEntity` 가 없다 (키도 UUID 하나). 그런데 `$count` 에 `IsActiveEntity eq true` 를 붙이면
+  **400** `Invalid token 'IsA...'` (실측) → `SelectionAction.js` 는 메타데이터 `ENTITY/IsActiveEntity` 가 있을 때만 붙인다 (`isDraftEntity`).
+- 액션 네임스페이스도 서비스마다 다르므로 상수 대신 `/$EntityContainer` 이름에서 `.Container` 를 떼어 쓴다 (`serviceNamespace`).
+- 테이블 binding 필터에는 draft OR 그룹이 아예 없다 (`$filter` 에 필드 조건만). 그 외 변환 규칙은 동일.
+- 실측: 같은 BO 위에 `use draft` 없는 projection(`ZC_CIH_SalesOrderND`, BDEF `projection; strict ( 2 );` + `use action selectByFilter`)·
+  서비스 `ZUI_CIH_SO_ND_O4` 를 임시로 만들어 E2E 4케이스(조건 없음 6 / EQ×2+NOTLE 2 / LASTDAYS+Contains+NE 2 / 금액 BT+KRW 3) 성공,
+  같은 케이스를 draft 서비스로 다시 돌려도 동일. 임시 객체는 삭제, 소스는 `tools/ui5-fe-filter-action/nd-fixture/` (`deploy_nd.py ddls|bdef|srv|meta`).
+  - draft BO 에 `use draft` 없는 projection 을 붙이는 것은 활성화 가능했다 (경고만).
+- 백엔드는 draft 와 무관하게 projection 을 SELECT 하므로 그대로 동작 (draft BO 면 활성 데이터만, draft 없는 BO 면 전체).
 
 ## 파라미터 정의: `deep table parameter` 는 OData 노출 불가 ✅
 - 처음 `static action selectByFilter deep table parameter ZD_CIH_SOSelection` (행 abstract 엔티티 = 루트) 로 만들었더니 활성화는 되지만

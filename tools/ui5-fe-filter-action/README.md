@@ -5,6 +5,7 @@
 
 - `app/ext/FilterAction.js` : **실제 구현** (필터 → range 변환, 활성 인스턴스 `$count`, 액션 호출). 다른 앱에 옮길 때 `NS`·`ENTITY`·`TABLE_ID` 만 바꾼다.
 - `app/ext/SelectionAction.js` : 같은 변환을 **FIELD/SIGN/OPT/LOW/HIGH 행**으로 만들어 `selectByFilter` 바디(`_Selection`)에 넣는 버전. 버튼 "필터 행 전송", E2E `run_sel.js` (`RUN=run_sel.js go.sh ...`). 정리 `docs/fe/filter-to-selection-rows.md`
+- `app/manifest_nd.json` + `nd-fixture/` : draft 없는 엔티티 시험용 (`MAN=manifest_nd.json RUN=run_sel.js go.sh ...`). 서비스 `ZUI_CIH_SO_ND_O4` 는 시험 후 삭제했으므로 먼저 `python nd-fixture/deploy_nd.py ddls|bdef|srv|meta` 로 재배포
 - `app/manifest.json` : `controlConfiguration > @UI.LineItem > actions > ProcessByFilter` (press = `zlrtest.ext.FilterAction.onProcessByFilter`)
 - `fwd.py` : 127.0.0.1:**8767** 로컬 서버 (`/sap/*` 는 `adt_login` 세션으로 SAP 중계, `UI5V` 로 UI5 버전 고정)
 - `run.js` : 케이스별로 필터바 조건(+검색어) 적용 → 버튼 클릭 → 보낸 `FilterJson`/`ExpectedCount` 와 결과 메시지 출력

@@ -12,13 +12,14 @@
  *   - 형태(UI5 1.148 실측): AND[ 필드별 (OR 그룹 = 포함 조건 | 개별 조건 = 각각 만족해야 함) ..., draft OR 그룹 ]
  *     예) NOTLE 5 → "GT 5" 가 AND 로 붙는다 → 첫 포함 조건 외의 AND 조건은 "여집합의 E 행"으로 만든다.
  * 원칙: 해석할 수 없는 조건은 무시하지 않고 에러 (조건이 빠지면 처리 대상이 늘어난다).
+ * draft 유무: 메타데이터에 IsActiveEntity 속성이 있으면 draft 엔티티로 보고 활성 인스턴스만 센다.
+ *   draft 없는 엔티티는 IsActiveEntity 가 없으므로 그 조건을 붙이면 $count 요청이 400 이 된다.
  *
- * 다른 앱에 옮길 때: NS / ENTITY / TABLE_ID / ACTION 만 바꾼다.
+ * 다른 앱에 옮길 때: ENTITY / TABLE_ID / ACTION 만 바꾼다 (액션 네임스페이스는 메타데이터에서 읽음).
  */
 sap.ui.define(["sap/m/MessageBox", "sap/ui/model/Filter", "sap/ui/model/FilterOperator"], function (MessageBox, Filter, FilterOperator) {
   "use strict";
 
-  const NS = "com.sap.gateway.srvd.zui_cih_salesorder.v0001";   // $metadata 의 Schema Namespace
   const ENTITY = "/SalesOrder";                                   // List Report contextPath
   const ACTION = "selectByFilter";
   // FE 안정 API(TableAPI) ID: fe::table::<EntitySet>::LineItem::Table  ("...::LineItem" 은 내부 컨트롤이라 byId 거부)
@@ -148,10 +149,24 @@ sap.ui.define(["sap/m/MessageBox", "sap/ui/model/Filter", "sap/ui/model/FilterOp
     return oBinding;
   }
 
-  // 같은 조건 + 활성 인스턴스만 OData 로 센 건수 → ExpectedCount (백엔드 조회 건수와 다르면 백엔드가 거부)
-  async function countActive(oModel, aFieldFilters) {
-    const aF = aFieldFilters.concat([new Filter("IsActiveEntity", FilterOperator.EQ, true)]);
-    const oList = oModel.bindList(ENTITY, null, [], [new Filter({ filters: aF, and: true })], { $count: true, $$groupId: "$direct" });
+  // 서비스 스키마 네임스페이스 (예: com.sap.gateway.srvd.zui_cih_salesorder.v0001) = EntityContainer 이름에서 ".Container" 제거
+  function serviceNamespace(oMeta) {
+    const sContainer = oMeta.getObject("/$EntityContainer");
+    return sContainer.slice(0, sContainer.lastIndexOf("."));
+  }
+
+  // draft 엔티티인지: 엔티티 타입에 IsActiveEntity 속성이 있는지로 판단
+  function isDraftEntity(oMeta) {
+    return !!oMeta.getObject(ENTITY + "/IsActiveEntity");
+  }
+
+  // 같은 조건(+ draft 면 활성 인스턴스만)으로 OData 가 센 건수 → ExpectedCount (백엔드 조회 건수와 다르면 백엔드가 거부)
+  async function countTarget(oModel, aFieldFilters) {
+    const aF = isDraftEntity(oModel.getMetaModel())
+      ? aFieldFilters.concat([new Filter("IsActiveEntity", FilterOperator.EQ, true)])
+      : aFieldFilters;
+    const aApp = aF.length ? [new Filter({ filters: aF, and: true })] : [];   // 조건 없음 = 전체
+    const oList = oModel.bindList(ENTITY, null, [], aApp, { $count: true, $$groupId: "$direct" });
     await oList.requestContexts(0, 1);
     return oList.getHeaderContext().getProperty("$count");
   }
@@ -167,10 +182,10 @@ sap.ui.define(["sap/m/MessageBox", "sap/ui/model/Filter", "sap/ui/model/FilterOp
         const oBinding = getRowBinding(oApi);
         if (/[?&]\$search=/.test(oBinding.getDownloadUrl())) { fail("검색어($search) 조건은 지원하지 않습니다. 검색창을 비우세요"); }
         const r = toSelectionRows(oBinding.getFilters("Application").concat(oBinding.getFilters("Control")), oModel.getMetaModel());
-        const iCount = await countActive(oModel, r.fieldFilters);
+        const iCount = await countTarget(oModel, r.fieldFilters);
 
-        // static action = 컬렉션 바운드: /SalesOrder/<NS>.<ACTION>(...)
-        const oOp = oModel.bindContext(ENTITY + "/" + NS + "." + ACTION + "(...)");
+        // static action = 컬렉션 바운드: /SalesOrder/<네임스페이스>.<ACTION>(...)
+        const oOp = oModel.bindContext(ENTITY + "/" + serviceNamespace(oModel.getMetaModel()) + "." + ACTION + "(...)");
         oOp.setParameter("ExpectedCount", iCount);
         oOp.setParameter("_Selection", r.rows);        // ← FIELD/SIGN/OPT/LOW/HIGH 행
         await oOp.execute();

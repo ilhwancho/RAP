@@ -1,0 +1,4 @@
+@EndUserText.label: 'Sales Order - non-draft (test)'
+define service ZUI_CIH_SO_ND {
+  expose ZC_CIH_SalesOrderND as SalesOrder;
+}
