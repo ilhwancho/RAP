@@ -16,7 +16,7 @@ SELECT * FROM i_product WHERE (w) INTO TABLE @DATA(result).
   - 소수 리터럴을 그대로 쓰면(`GROSSWEIGHT GT 0.500`) 런타임 파싱 오류 `"." is invalid here` (✅ 실측).
 - `CP`/`NP` → `LIKE ... ESCAPE '#'` (`*`→`%`, `+`→`_`, 값 안의 `%`·`_` 이스케이프, CP 의 `#x` → 리터럴 x).
 
-### 실측 ✅ (2026-12-16, `ZCL_CIH_RANGE_TO_WHERE_DEMO`, I_Product 333건)
+### 실측 ✅ (2026-12-16, 데모 클래스 `ZCL_CIH_RANGE_TO_WHERE_DEMO` — 실측 후 삭제, 소스는 git 이력에 있음, I_Product 333건)
 동적 WHERE 건수 = `IN @range` 건수, 11개 케이스 전부 일치:
 CP+E EQ, EQ OR EQ, 날짜 BT, packed GT + E BT, 음수 NB/LE, NP·와일드카드 없는 CP·`+`, `'`·`%`·`_`·`#*`, E 만, 빈 레인지, combine, 비레인지 예외.
 - ⚠️ 정수·FLTP·DECFLOAT 필드는 I_Product 에 없어 실행 미검증 (문법 체크만).
