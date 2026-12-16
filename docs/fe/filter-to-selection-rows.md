@@ -38,6 +38,19 @@
 | 백엔드 오류 (KRW 5000.5) | 400 `금액이 KRW 소수 자릿수를 넘습니다` | FE 오류 **MessageBox** 에 백엔드 문구 그대로 (프론트 접두어 없음, 1개만) |
 | 프론트 사전 검사 (검색어) | 요청 안 나감 | 프론트 MessageBox "실행 불가: 검색어($search) ..." |
 
+## 초기 화면·Go 안 누른 상태 ✅ (2026-12-16, UI5 1.148.12)
+처음 구현에서 실측한 문제 (`run_initial.js`):
+| 상황 | 고치기 전 | 고친 뒤 |
+|---|---|---|
+| `initialLoad: Disabled` 에서 Go 전 클릭 | 테이블 binding 객체는 **있는데** 요청 전이라 `getDownloadUrl()` 이 `Result pending` 예외 → "실행 불가: Result pending" | "테이블이 아직 조회되지 않았습니다. 먼저 이동(Go)으로 조회하세요" |
+| `initialLoad: Enabled` 초기 화면 (조건 없음) | `_Selection: []` 로 **전체 6건 처리** | 확인 창 "필터 조건이 없습니다. 전체 6건을 대상으로 실행할까요?" (취소 → 요청 안 나감, OK → 실행) |
+| 필터바만 바꾸고 Go 안 누름 | 테이블은 이전 조건 그대로 → 필터바엔 `CustomerID=ZCIHNOLIM` 인데 **전체 6건 처리** | "필터 조건이 바뀌었습니다. 이동(Go)을 눌러 테이블에 적용한 뒤 실행하세요" |
+| Go 누른 뒤 | — | `CustomerID I EQ ZCIHNOLIM` → 1건 |
+
+- 필터바 현재 조건은 `ExtensionAPI.getFilters()` (공개 API, `{filters, search}`), 테이블 적용 조건은 row binding `getFilters("Application")`.
+  둘 다 같은 `toSelectionRows` 로 행을 만들어 비교 (검색어도 비교). TODAY·LASTDAYS 도 양쪽이 같은 날짜로 풀려 일치 (회귀 E2E 5케이스 통과).
+- 테이블 개인화 필터(`Control`)는 필터바에 없으므로 비교에서 뺀다 (전송 행에는 포함).
+
 ## draft 없는 엔티티 ✅ (2026-12-16)
 - draft 없는 엔티티는 `IsActiveEntity` 가 없다 (키도 UUID 하나). 그런데 `$count` 에 `IsActiveEntity eq true` 를 붙이면
   **400** `Invalid token 'IsA...'` (실측) → `SelectionAction.js` 는 메타데이터 `ENTITY/IsActiveEntity` 가 있을 때만 붙인다 (`isDraftEntity`).

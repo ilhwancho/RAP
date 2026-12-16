@@ -145,8 +145,33 @@ sap.ui.define(["sap/m/MessageBox", "sap/ui/model/Filter", "sap/ui/model/FilterOp
     let oTable = oApi.byId(TABLE_ID);
     if (oTable && !oTable.getRowBinding && oTable.getContent) { oTable = oTable.getContent(); }
     const oBinding = oTable && oTable.getRowBinding && oTable.getRowBinding();
-    if (!oBinding) { fail("테이블이 아직 조회되지 않았습니다 (Go 를 먼저 누르세요)"); }
-    return oBinding;
+    // 초기 화면(initialLoad 꺼짐)에서는 binding 객체는 있지만 아직 요청 전이라 getDownloadUrl 이 "Result pending" 예외 (실측)
+    let sUrl;
+    try { sUrl = oBinding && oBinding.getDownloadUrl(); } catch (e) { sUrl = undefined; }
+    if (!sUrl) { fail("테이블이 아직 조회되지 않았습니다. 먼저 이동(Go)으로 조회하세요"); }
+    return { binding: oBinding, url: sUrl };
+  }
+
+  // 필터바 조건을 바꾸고 이동(Go)을 안 누르면 테이블은 이전 조건 그대로 → 화면 필터와 처리 대상이 달라진다.
+  // 필터바 현재 조건(ExtensionAPI.getFilters)과 테이블에 적용된 조건을 같은 규칙으로 행으로 바꿔 비교한다.
+  function checkApplied(oApi, oBinding, sUrl, aAppliedRows, oMeta) {
+    const oFb = oApi.getFilters && oApi.getFilters();
+    if (!oFb) { return; }                                                 // 필터바 없음
+    const sAppliedSearch = (sUrl.match(/[?&]\$search=([^&]*)/) || [])[1];
+    let aFbRows;
+    try { aFbRows = toSelectionRows(oFb.filters || [], oMeta).rows; } catch (e) { aFbRows = null; }
+    const key = (a) => JSON.stringify(a.map((x) => [x.Field, x.Sign, x.Opt, x.Low, x.High]).sort());
+    if ((oFb.search || "") !== decodeURIComponent(sAppliedSearch || "") || !aFbRows || key(aFbRows) !== key(aAppliedRows)) {
+      fail("필터 조건이 바뀌었습니다. 이동(Go)을 눌러 테이블에 적용한 뒤 실행하세요");
+    }
+  }
+
+  function confirmAll(iCount) {
+    return new Promise((resolve) => {
+      MessageBox.confirm("필터 조건이 없습니다. 전체 " + iCount + "건을 대상으로 실행할까요?", {
+        onClose: (sAction) => resolve(sAction === MessageBox.Action.OK)
+      });
+    });
   }
 
   // 서비스 스키마 네임스페이스 (예: com.sap.gateway.srvd.zui_cih_salesorder.v0001) = EntityContainer 이름에서 ".Container" 제거
@@ -181,13 +206,20 @@ sap.ui.define(["sap/m/MessageBox", "sap/ui/model/Filter", "sap/ui/model/FilterOp
       let oBinding, r, iCount;
       try {
         // 1) 보내기 전 준비: 여기서 난 오류는 FE 가 모르므로 직접 보여 준다
-        oBinding = getRowBinding(oApi);
-        if (/[?&]\$search=/.test(oBinding.getDownloadUrl())) { fail("검색어($search) 조건은 지원하지 않습니다. 검색창을 비우세요"); }
-        r = toSelectionRows(oBinding.getFilters("Application").concat(oBinding.getFilters("Control")), oModel.getMetaModel());
+        const oRow = getRowBinding(oApi);
+        oBinding = oRow.binding;
+        if (/[?&]\$search=/.test(oRow.url)) { fail("검색어($search) 조건은 지원하지 않습니다. 검색창을 비우세요"); }
+        const oMeta = oModel.getMetaModel();
+        r = toSelectionRows(oBinding.getFilters("Application").concat(oBinding.getFilters("Control")), oMeta);
+        checkApplied(oApi, oBinding, oRow.url, toSelectionRows(oBinding.getFilters("Application"), oMeta).rows, oMeta);
         iCount = await countTarget(oModel, r.fieldFilters);
       } catch (e) {
         MessageBox.error("실행 불가: " + (e && e.message || String(e)));
         return { error: e && e.message || String(e) };
+      }
+      // 조건이 하나도 없으면 전체가 대상 → 한 번 더 확인
+      if (r.rows.length === 0 && !(await confirmAll(iCount))) {
+        return { cancelled: true };
       }
       try {
         // 2) 호출은 FE editFlow.invokeAction: 백엔드 메시지(reported)를 FE 가 표준 방식으로 보여 준다
