@@ -1,4 +1,4 @@
-// 초기 화면 버튼 동작 (SelectionAction): Go 전 / 조건 없음(확인 창 취소·확인) / 필터바만 바꾸고 Go 안 누름 / Go 후
+// 초기 화면 버튼 동작 (SelectionAction): Go 전 / 조건 없음 / 필터바만 바꾸고 Go 안 누름 / Go 후 / 0건
 // 사용: MAN=manifest.json|manifest_noload.json 로 fwd.py 를 띄운 뒤 NODE_PATH=$(npm root -g) node run_initial.js
 const { chromium } = require('playwright');
 (async () => {
@@ -22,8 +22,7 @@ const { chromium } = require('playwright');
         else { await p.keyboard.press('Escape'); } } catch (e) {} await p.waitForTimeout(3500); }
     console.log('===', label); console.log('  table   :', JSON.stringify(st), 'button enabled:', en); sent.forEach(s => console.log('  sent    :', s)); console.log('  result  :', txt);
   };
-  await show('초기 화면 (조건 없음) → 확인 창 취소', 'ESC');
-  await show('초기 화면 (조건 없음) → 확인 창 OK', 'OK');
+  await show('초기 화면 (조건 없음)');
   await p.evaluate(() => { const fb = sap.ui.require("sap/ui/core/Element").registry.filter(x => x.isA("sap.ui.mdc.FilterBar"))[0];
     const c = fb.getFilterConditions(); c.CustomerID = [{ operator: "EQ", values: ["ZCIHNOLIM"], validated: "NotValidated" }]; fb.setFilterConditions(c); });
   await p.waitForTimeout(1500);
@@ -31,5 +30,9 @@ const { chromium } = require('playwright');
   await p.evaluate(async () => { await sap.ui.require("sap/ui/core/Element").registry.filter(x => x.isA("sap.ui.mdc.FilterBar"))[0].triggerSearch(); });
   await p.waitForTimeout(4000);
   await show('Go 누른 뒤');
+  await p.evaluate(async () => { const fb = sap.ui.require("sap/ui/core/Element").registry.filter(x => x.isA("sap.ui.mdc.FilterBar"))[0];
+    const c = fb.getFilterConditions(); c.CustomerID = [{ operator: "EQ", values: ["NOPE"], validated: "NotValidated" }]; fb.setFilterConditions(c); await fb.triggerSearch(); });
+  await p.waitForTimeout(4000);
+  await show('조회 결과 0건');
   await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
