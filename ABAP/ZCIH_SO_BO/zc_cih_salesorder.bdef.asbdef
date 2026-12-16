@@ -15,6 +15,7 @@ use etag
   use action testFlatParam;
   use action testDeepParam;
   use action processByFilter;
+  use action selectByFilter;
 
   use action Resume;
   use action Edit;

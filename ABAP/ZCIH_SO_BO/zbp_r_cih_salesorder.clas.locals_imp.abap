@@ -34,6 +34,9 @@ CLASS lhc_salesorder DEFINITION INHERITING FROM cl_abap_behavior_handler FRIENDS
     METHODS processByFilter FOR MODIFY
       IMPORTING keys FOR ACTION SalesOrder~processByFilter RESULT result.
 
+    METHODS selectByFilter FOR MODIFY
+      IMPORTING keys FOR ACTION SalesOrder~selectByFilter RESULT result.
+
     METHODS setSalesOrderID FOR DETERMINE ON SAVE
       IMPORTING keys FOR SalesOrder~setSalesOrderID.
 
@@ -58,7 +61,8 @@ CLASS lhc_salesorder IMPLEMENTATION.
                       %action-Edit        = if_abap_behv=>auth-allowed
                       %action-testFlatParam = if_abap_behv=>auth-allowed
                       %action-testDeepParam = if_abap_behv=>auth-allowed
-                      %action-processByFilter = if_abap_behv=>auth-allowed ).
+                      %action-processByFilter = if_abap_behv=>auth-allowed
+                      %action-selectByFilter = if_abap_behv=>auth-allowed ).
   ENDMETHOD.
 
   METHOD get_instance_features.
@@ -225,6 +229,102 @@ CLASS lhc_salesorder IMPLEMENTATION.
       APPEND VALUE #( %cid = key-%cid
                       %msg = new_message_with_text( severity = if_abap_behv_message=>severity-success
                                                     text     = |필터 대상 { lines( lt_target ) }건 확인| ) ) TO reported-salesorder.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD selectByFilter.
+    " FE 커스텀 액션(SelectionAction.js)이 테이블 필터를 FIELD/SIGN/OPT/LOW/HIGH 행으로 보낸다.
+    " 행 테이블(%param)을 그대로 ZCL_CIH_RANGE_TO_WHERE 로 WHERE 문자열로 바꿔 화면과 같은 ZC_ 뷰를 조회.
+    LOOP AT keys INTO DATA(key).
+      DATA(lt_sel) = key-%param-_Selection.
+      DATA(lv_error) = ``.
+      DATA lt_ids TYPE STANDARD TABLE OF zc_cih_salesorder-salesorderid WITH EMPTY KEY.
+      CLEAR lt_ids.
+
+      " 금액(curr)은 통화 소수점에 따라 DB 내부값이 다르다 (KRW 6000 → 60.00).
+      " 통화 조건이 I EQ 1건일 때만 변환하고, 아니면 에러 (docs/fe/filterbar-to-range-action.md)
+      DATA lv_has_amount TYPE abap_bool.
+      DATA lv_currency TYPE zc_cih_salesorder-currencycode.
+      DATA lv_cur_rows TYPE i.
+      CLEAR: lv_has_amount, lv_currency, lv_cur_rows.
+      LOOP AT lt_sel INTO DATA(ls_sel).
+        CASE to_upper( ls_sel-Field ).
+          WHEN 'TOTALAMOUNT'.
+            lv_has_amount = abap_true.
+          WHEN 'CURRENCYCODE'.
+            lv_cur_rows += 1.
+            IF ls_sel-Sign = 'I' AND ls_sel-Opt = 'EQ'.
+              lv_currency = ls_sel-Low.
+            ENDIF.
+        ENDCASE.
+      ENDLOOP.
+      IF lv_has_amount = abap_true.
+        IF lv_cur_rows <> 1 OR lv_currency IS INITIAL.
+          lv_error = |금액 조건에는 통화 EQ 1건이 필요합니다|.
+        ELSE.
+          SELECT SINGLE Decimals FROM I_Currency WHERE Currency = @lv_currency INTO @DATA(lv_decimals).
+          IF sy-subrc <> 0.
+            lv_error = |알 수 없는 통화 { lv_currency }|.
+          ELSE.
+            DATA(lv_factor) = ipow( base = CONV decfloat34( 10 ) exp = 2 - lv_decimals ).
+            LOOP AT lt_sel ASSIGNING FIELD-SYMBOL(<ls_amt>) WHERE Field CS 'AMOUNT'.
+              CHECK to_upper( <ls_amt>-Field ) = 'TOTALAMOUNT'.
+              TRY.
+                  DATA(lv_low)  = CONV decfloat34( condense( <ls_amt>-Low ) ) / lv_factor.
+                  DATA(lv_high) = COND decfloat34( WHEN <ls_amt>-High IS NOT INITIAL
+                                                   THEN CONV decfloat34( condense( <ls_amt>-High ) ) / lv_factor ).
+                CATCH cx_sy_conversion_error.
+                  lv_error = |금액 값이 숫자가 아닙니다|.
+                  EXIT.
+              ENDTRY.
+              " 내부값은 소수 2자리: 넘치면 반올림되어 조건이 바뀌므로 에러
+              IF frac( lv_low * 100 ) <> 0 OR frac( lv_high * 100 ) <> 0.
+                lv_error = |금액이 { lv_currency } 소수 자릿수를 넘습니다|.
+                EXIT.
+              ENDIF.
+              <ls_amt>-Low  = |{ lv_low }|.
+              <ls_amt>-High = COND #( WHEN <ls_amt>-High IS NOT INITIAL THEN |{ lv_high }| ).
+            ENDLOOP.
+          ENDIF.
+        ENDIF.
+      ENDIF.
+
+      IF lv_error IS INITIAL.
+        TRY.
+            DATA(lv_where) = zcl_cih_range_to_where=>convert( it_selection = lt_sel
+                                                              iv_entity    = 'ZC_CIH_SALESORDER' ).
+            SELECT salesorderid FROM zc_cih_salesorder
+              WHERE (lv_where)
+              ORDER BY salesorderid
+              INTO TABLE @lt_ids.
+            " 화면($count)과 다른 대상을 처리하지 않도록 중단 (메시지는 50자에서 잘리므로 짧게)
+            IF lines( lt_ids ) <> key-%param-ExpectedCount.
+              lv_error = |건수 불일치(화면 { key-%param-ExpectedCount }/백엔드 { lines( lt_ids ) })|.
+            ENDIF.
+          CATCH cx_sy_create_data_error.
+            lv_error = |지원하지 않는 필드/형식의 조건입니다|.
+          CATCH cx_sy_conversion_error.
+            lv_error = |조건 값을 필드 타입으로 바꿀 수 없습니다|.
+          CATCH cx_sy_dynamic_osql_error INTO DATA(lx_sql).
+            lv_error = |WHERE 오류: { lx_sql->get_text( ) }|.
+        ENDTRY.
+      ENDIF.
+
+      IF lv_error IS NOT INITIAL.
+        APPEND VALUE #( %cid = key-%cid %fail-cause = if_abap_behv=>cause-unspecific ) TO failed-salesorder.
+        APPEND VALUE #( %cid = key-%cid
+                        %msg = new_message_with_text( severity = if_abap_behv_message=>severity-error
+                                                      text     = lv_error ) ) TO reported-salesorder.
+        CONTINUE.
+      ENDIF.
+
+      " ▼ 실제 처리 자리 (예시는 대상 확인만: 건수 + 앞 20건 ID)
+      DATA(lv_list) = ``.
+      LOOP AT lt_ids INTO DATA(lv_id) TO 20.
+        lv_list = COND #( WHEN lv_list IS INITIAL THEN |{ lv_id }| ELSE |{ lv_list }, { lv_id }| ).
+      ENDLOOP.
+      APPEND VALUE #( %cid   = key-%cid
+                      %param = VALUE #( MatchedCount = lines( lt_ids ) SalesOrderIDs = lv_list ) ) TO result.
     ENDLOOP.
   ENDMETHOD.
 

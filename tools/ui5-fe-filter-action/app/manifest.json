@@ -63,6 +63,12 @@
            "text": "필터 대상 전체 처리",
            "requiresSelection": false,
            "enabled": true
+          },
+          "SelectByFilter": {
+           "press": "zlrtest.ext.SelectionAction.onSelectByFilter",
+           "text": "필터 행 전송",
+           "requiresSelection": false,
+           "enabled": true
           }
          }
         }

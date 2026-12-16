@@ -3,6 +3,8 @@
 > 상태: **구현·실측 완료 (2026-12-16, Z5U, UI5 1.148.9)**. 예시 BO `ZCIH_SO_BO` 에 static action `processByFilter` 로 구현,
 > 하네스 `tools/ui5-fe-filter-action/` 로 브라우저 E2E·단위 테스트, OData `$filter` 결과와 대조.
 
+> 행 테이블(FIELD/SIGN/OPT/LOW/HIGH)을 액션 바디에 그대로 보내고 `ZCL_CIH_RANGE_TO_WHERE` 로 조회하는 버전: `docs/fe/filter-to-selection-rows.md` (`selectByFilter`).
+
 ## 목적
 List Report 에서 "필터에 걸린 **전체** 목록"(페이징으로 화면에 다 안 올라온 행 포함)을 일괄 처리.
 FE 는 페이징(`$skip/$top`)을 하므로 화면 컨텍스트로는 전체를 못 잡음 → 필터를 백엔드로 보내 다시 SELECT.

@@ -31,6 +31,10 @@ authorization master ( global )
   // FE 테이블 필터(range JSON) 에 걸리는 활성 인스턴스 전체 일괄 처리 (docs/fe/filterbar-to-range-action.md)
   static action processByFilter parameter ZD_CIH_SOFilterParam result [1] ZD_CIH_SOFilterResult;
 
+  // FE 테이블 필터를 FIELD/SIGN/OPT/LOW/HIGH 행(_Selection)으로 받아 ZCL_CIH_RANGE_TO_WHERE 로 조회 (docs/fe/filter-to-selection-rows.md)
+  // deep table parameter 는 OData 노출 불가(SADL_EXPOSURE/315) → 루트 1건 + composition 행
+  static action selectByFilter deep parameter ZD_CIH_SOSelParam result [1] ZD_CIH_SOFilterResult;
+
   determination setSalesOrderID on save { create; }
   determination setInitialValues on modify { create; }
 
