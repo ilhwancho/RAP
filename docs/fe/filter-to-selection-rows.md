@@ -7,13 +7,15 @@
 1. FE 커스텀 액션 `tools/ui5-fe-filter-action/app/ext/SelectionAction.js` (`onSelectByFilter`, this = ExtensionAPI)
    - 테이블 row binding 의 `getFilters("Application")` + `("Control")` → 행 변환 (`toSelectionRows`, 규칙은 위 문서와 동일)
    - 같은 조건 + `IsActiveEntity eq true` 로 `$count` → `ExpectedCount`
-   - `bindContext("/SalesOrder/<NS>.selectByFilter(...)")` → `setParameter("ExpectedCount")`, `setParameter("_Selection", rows)` → `execute()`
+   - `editFlow.invokeAction("<네임스페이스>.selectByFilter", { contexts: 테이블 row binding 의 header context, parameterValues: [ExpectedCount, _Selection], skipParameterDialog: true })`
+     → 메시지 표시는 FE 표준 처리에 맡긴다 (아래 "메시지 처리")
    - draft 엔티티면 `$count` 에 `IsActiveEntity eq true` 추가, 아니면 그대로 (아래 "draft 없는 엔티티")
 2. 백엔드 `selectByFilter` (행위 풀 `ZBP_R_CIH_SALESORDER`)
    - `key-%param-_Selection` 을 그대로 `ZCL_CIH_RANGE_TO_WHERE=>convert( it_selection = ... iv_entity = 'ZC_CIH_SALESORDER' )`
    - `SELECT ... FROM zc_cih_salesorder WHERE (lv_where)`, 건수 ≠ `ExpectedCount` 면 실패
    - 금액(`TotalAmount`)은 convert 전에 통화 소수점으로 내부값 변환 (`CurrencyCode I EQ` 1건 필요, 소수 넘치면 에러)
-   - 결과 `ZD_CIH_SOFilterResult` (MatchedCount, 앞 20건 SalesOrderIDs). 실제 처리는 "▼ 실제 처리 자리" 주석 위치
+   - 결과 `ZD_CIH_SOFilterResult` (MatchedCount, 앞 20건 SalesOrderIDs) + **success 메시지** `필터 대상 N건 처리했습니다` (`reported`).
+     실제 처리는 "▼ 실제 처리 자리" 주석 위치
 
 요청 바디 (실측):
 ```json
@@ -22,6 +24,19 @@
   {"Field":"CustomerID","Sign":"I","Opt":"EQ","Low":"ZCIHNOLIM","High":""},
   {"Field":"SalesOrderID","Sign":"I","Opt":"GT","Low":"0000000002","High":""}]}
 ```
+
+## 메시지 처리: 백엔드 `reported` 를 FE 가 표시 ✅ (2026-12-16)
+처음엔 `bindContext().execute()` 후 프론트가 `MessageBox` 로 결과·오류를 직접 띄웠다 → 백엔드 메시지를 무시하고 문구를 프론트에서 만드는 구조.
+바꾼 뒤: 사용자에게 보여 줄 결과·오류는 **백엔드 `reported`** 로 만들고, 호출은 FE 공개 API `editFlow.invokeAction` (UI5 1.90+) 으로.
+- static action: `contexts` 에 테이블 row binding 의 **header context** (FE 내부도 static action 에 같은 것을 쓴다, `EditFlow.invokeAction` 소스).
+  `parameterValues` 에 컬렉션(`_Selection`) 값도 그대로 들어가고 `skipParameterDialog: true` 면 다이얼로그 없이 바로 호출된다 (실측).
+- 프론트가 직접 띄우는 것은 **백엔드로 보내기 전에 막은 경우**만 (검색어, 변환 불가 조건, `$count` 요청 실패 등). invokeAction 의 reject 는 FE 가 이미 표시했으므로 다시 띄우지 않는다.
+
+| 경우 | 응답 | 화면 (UI5 1.148.12 실측) |
+|---|---|---|
+| 성공 | 200, 헤더 `sap-messages: [{"message":"필터 대상 6건 처리했습니다","numericSeverity":1}]` | FE **토스트** "필터 대상 6건 처리했습니다" |
+| 백엔드 오류 (KRW 5000.5) | 400 `금액이 KRW 소수 자릿수를 넘습니다` | FE 오류 **MessageBox** 에 백엔드 문구 그대로 (프론트 접두어 없음, 1개만) |
+| 프론트 사전 검사 (검색어) | 요청 안 나감 | 프론트 MessageBox "실행 불가: 검색어($search) ..." |
 
 ## draft 없는 엔티티 ✅ (2026-12-16)
 - draft 없는 엔티티는 `IsActiveEntity` 가 없다 (키도 UUID 하나). 그런데 `$count` 에 `IsActiveEntity eq true` 를 붙이면

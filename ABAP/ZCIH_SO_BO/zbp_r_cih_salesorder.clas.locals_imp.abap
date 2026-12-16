@@ -325,6 +325,10 @@ CLASS lhc_salesorder IMPLEMENTATION.
       ENDLOOP.
       APPEND VALUE #( %cid   = key-%cid
                       %param = VALUE #( MatchedCount = lines( lt_ids ) SalesOrderIDs = lv_list ) ) TO result.
+      " 사용자에게 보여줄 결과는 백엔드 메시지로 (FE 가 표준 방식으로 표시). 50자에서 잘리므로 짧게
+      APPEND VALUE #( %cid = key-%cid
+                      %msg = new_message_with_text( severity = if_abap_behv_message=>severity-success
+                                                    text     = |필터 대상 { lines( lt_ids ) }건 처리했습니다| ) ) TO reported-salesorder.
     ENDLOOP.
   ENDMETHOD.
 

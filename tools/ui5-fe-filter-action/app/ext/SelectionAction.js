@@ -178,23 +178,31 @@ sap.ui.define(["sap/m/MessageBox", "sap/ui/model/Filter", "sap/ui/model/FilterOp
     onSelectByFilter: async function () {
       const oApi = this;                 // FE 커스텀 액션 핸들러의 this = ExtensionAPI
       const oModel = oApi.getModel();
+      let oBinding, r, iCount;
       try {
-        const oBinding = getRowBinding(oApi);
+        // 1) 보내기 전 준비: 여기서 난 오류는 FE 가 모르므로 직접 보여 준다
+        oBinding = getRowBinding(oApi);
         if (/[?&]\$search=/.test(oBinding.getDownloadUrl())) { fail("검색어($search) 조건은 지원하지 않습니다. 검색창을 비우세요"); }
-        const r = toSelectionRows(oBinding.getFilters("Application").concat(oBinding.getFilters("Control")), oModel.getMetaModel());
-        const iCount = await countTarget(oModel, r.fieldFilters);
-
-        // static action = 컬렉션 바운드: /SalesOrder/<네임스페이스>.<ACTION>(...)
-        const oOp = oModel.bindContext(ENTITY + "/" + serviceNamespace(oModel.getMetaModel()) + "." + ACTION + "(...)");
-        oOp.setParameter("ExpectedCount", iCount);
-        oOp.setParameter("_Selection", r.rows);        // ← FIELD/SIGN/OPT/LOW/HIGH 행
-        await oOp.execute();
-        const o = oOp.getBoundContext().getObject();
-        MessageBox.success("필터 대상 " + o.MatchedCount + "건\n" + (o.SalesOrderIDs || ""));
-        return o;
+        r = toSelectionRows(oBinding.getFilters("Application").concat(oBinding.getFilters("Control")), oModel.getMetaModel());
+        iCount = await countTarget(oModel, r.fieldFilters);
       } catch (e) {
-        MessageBox.error(e instanceof SelectionError ? "실행 불가: " + e.message : (e.message || String(e)));
-        return { error: e.message || String(e) };
+        MessageBox.error("실행 불가: " + (e && e.message || String(e)));
+        return { error: e && e.message || String(e) };
+      }
+      try {
+        // 2) 호출은 FE editFlow.invokeAction: 백엔드 메시지(reported)를 FE 가 표준 방식으로 보여 준다
+        //    (성공 메시지 → 토스트, 실패 → 에러 다이얼로그). static action 은 테이블 header context 에 바운드.
+        return await oApi.editFlow.invokeAction(serviceNamespace(oModel.getMetaModel()) + "." + ACTION, {
+          contexts: oBinding.getHeaderContext(),
+          parameterValues: [
+            { name: "ExpectedCount", value: iCount },
+            { name: "_Selection", value: r.rows }      // ← FIELD/SIGN/OPT/LOW/HIGH 행
+          ],
+          skipParameterDialog: true
+        });
+      } catch (e) {
+        // 백엔드 오류 메시지는 FE 가 이미 다이얼로그로 보여 줬다 → 여기서 또 띄우지 않는다
+        return { error: e && e.message || String(e) };
       }
     }
   };
