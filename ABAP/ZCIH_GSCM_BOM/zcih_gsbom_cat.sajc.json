@@ -1,0 +1,21 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "GSCM BOM to SAP BOM creation",
+    "originalLanguage": "en",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "generalInformation": {
+    "className": "ZCL_CIH_GSBOM_CREATE"
+  },
+  "sections": [
+    { "name": "1", "title": "Selection" }
+  ],
+  "groups": [
+    { "name": "1", "title": "Inbound BOM", "section": "1" }
+  ],
+  "parameters": [
+    { "name": "IF_ID", "group": "1" },
+    { "name": "TEST_RUN", "group": "1", "screenElement": "checkbox" }
+  ]
+}

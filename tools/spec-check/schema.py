@@ -30,6 +30,7 @@ CODES = {
     "PROCESS_TYPE": [("READ_ONLY", "조회만"), ("CREATE_CHANGE", "생성·변경·삭제"), ("MIXED", "조회 + 일부 변경")],
     "BO_TYPE": [
         ("QUERY_ONLY_CDS", "BDEF 없는 조회 전용 CDS"), ("CUSTOM_ENTITY", "Custom Entity + Query Provider"),
+        ("QUERY_CDS_PLUS_JOB", "조회 전용 CDS + 배치 클래스(쓰기는 9_DB변경 *_IN_JOB)"),
         ("MANAGED", "managed BO"), ("MANAGED_UNMANAGED_SAVE", "managed + unmanaged save"),
         ("MANAGED_ADDITIONAL_SAVE", "managed + additional save"), ("UNMANAGED", "unmanaged BO"),
     ],
@@ -149,13 +150,14 @@ CODES = {
     "BR_TRIGGER": [
         ("SELECTION_SCREEN", "선택화면"), ("ON_MODIFY_CREATE", "생성 시 즉시"), ("ON_MODIFY_UPDATE", "변경 시 즉시 (트리거 컬럼 필수)"),
         ("ON_SAVE_CREATE", "저장 (생성)"), ("ON_SAVE_UPDATE", "저장 (변경, 트리거 컬럼 필수)"), ("ON_DELETE", "삭제"),
-        ("USER_ACTION", "사용자 클릭"), ("ALWAYS", "항상 (조회 시)"),
+        ("USER_ACTION", "사용자 클릭"), ("ALWAYS", "항상 (조회 시)"), ("JOB_RUN", "배치 실행 (처리 단위마다)"),
     ],
     "BR_TOBE": [
         ("UI_ANNOTATION", "UI 주석"), ("BDEF_VALIDATION", "validation"), ("BDEF_DETERMINATION", "determination"),
         ("BDEF_ACTION", "action"), ("BDEF_FEATURE_CONTROL", "features"), ("BDEF_AUTHORIZATION", "authorization master"),
         ("DCL", "CDS 접근 제어"), ("BDEF_NUMBERING", "numbering"), ("BDEF_LOCK", "lock master"),
-        ("QUERY_PROVIDER_CHECK", "Custom Entity 쿼리에서 체크"), ("REMOVED", "제거 (ISS 결정 필수)"),
+        ("QUERY_PROVIDER_CHECK", "Custom Entity 쿼리에서 체크"), ("JOB_CLASS", "Application Job 클래스"),
+        ("REMOVED", "제거 (ISS 결정 필수)"),
     ],
     "WR_OPERATION": [
         ("INSERT", "INSERT"), ("UPDATE", "UPDATE"), ("MODIFY", "MODIFY"), ("DELETE", "DELETE"),
@@ -164,6 +166,7 @@ CODES = {
     "WR_TOBE": [
         ("MANAGED_SAVE", "managed 저장"), ("UNMANAGED_SAVE", "save_modified 구현"), ("ADDITIONAL_SAVE", "additional save"),
         ("EML_RELEASED_BO", "릴리스 BO 에 EML"), ("RELEASED_API_IN_SAVE", "save 단계 릴리스 API"),
+        ("EML_IN_JOB", "배치 클래스에서 EML + COMMIT ENTITIES (처리 단위별 커밋)"), ("SQL_IN_JOB", "배치 클래스에서 Z 테이블 UPDATE + COMMIT WORK"),
     ],
     "WFM_SOURCE": [("COLUMN", "테이블 컬럼"), ("CONST", "리터럴"), ("SYSTEM", "$SY.xxx"), ("UI_INPUT", "사용자 입력")],
     "MSG_TYPE": [("E", "에러"), ("W", "경고"), ("I", "정보"), ("S", "성공"), ("A", "중단 (RAP 없음)")],
@@ -174,6 +177,7 @@ CODES = {
     "TEST_METHOD": [
         ("ABAP_UNIT_CDS_TEST_ENV", "ABAP Unit + CDS test double"), ("ABAP_UNIT_EML", "ABAP Unit + EML"),
         ("ODATA_CALL", "OData 호출 비교"), ("MANUAL_UI", "수동 UI"),
+        ("E2E_SYSTEM", "실시스템 E2E (수신 데이터 → 배치 → 결과 조회)"),
     ],
     "ISS_KIND": [("QUESTION", "질문"), ("DECISION", "결정"), ("RISK", "위험"), ("ASSUMPTION", "가정")],
     "ISS_STATUS": [("OPEN", "미결 → FAIL"), ("CLOSED", "종결 (결과 필수)")],

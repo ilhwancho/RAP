@@ -1,0 +1,6 @@
+@EndUserText.label: 'GSCM BOM check'
+define service ZUI_CIH_GSBOMCHK {
+  expose ZC_CIH_GSBOMCHK     as GsBomCheck;
+  expose ZC_CIH_GSBOMCHKITEM as GsBomCheckItem;
+  expose ZC_CIH_GSBOMCHKSAP  as GsBomCheckSapItem;
+}

@@ -1,0 +1,18 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'SAP BOM Item', typeNamePlural: 'SAP BOM Items', title: { value: 'Component' } }
+@UI.presentationVariant: [{ sortOrder: [{ by: 'ItemNo', direction: #ASC }] }]
+annotate entity ZC_CIH_GSBOMCHKSAP with
+{
+  @UI.lineItem: [{ position: 10 }]
+  ItemNo;
+  @UI.lineItem: [{ position: 20 }]
+  Component;
+  @UI.lineItem: [{ position: 30 }]
+  SapQty;
+  @UI.lineItem: [{ position: 40 }]
+  GscmMatchCnt;
+  @UI.lineItem: [{ position: 50, criticality: 'ItemCrit', criticalityRepresentation: #WITH_ICON }]
+  ItemStatus;
+  @UI.hidden: true
+  ItemCrit;
+}

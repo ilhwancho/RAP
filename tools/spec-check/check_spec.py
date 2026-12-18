@@ -27,7 +27,7 @@ DOT_RE = re.compile(r"(?<![\w$.])([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]
 PARAM_RE = re.compile(r"\$P\.([A-Za-z0-9_]+)")
 SYS_RE = re.compile(r"\$SY\.([A-Za-z0-9_]+)")
 TOKEN_RE = re.compile(r"\s*(?:('[^']*')|(\d+(?:\.\d+)?)|([A-Z][A-Z0-9_]*)|([-+*/()]))")
-QUERY_BO = {"QUERY_ONLY_CDS", "CUSTOM_ENTITY"}
+QUERY_BO = {"QUERY_ONLY_CDS", "CUSTOM_ENTITY", "QUERY_CDS_PLUS_JOB"}
 READABLE = {"TABLE", "DB_VIEW", "CDS_VIEW"}
 TO_ONE = {"N:1", "1:1"}
 
@@ -320,8 +320,14 @@ class Checker:
         bo, bo_loc = bo
         if pt == "READ_ONLY" and self.rows["9_DB변경"]:
             self.err("OV01", bo_loc, "처리 유형 READ_ONLY 인데 9_DB변경 에 행이 있음")
-        if pt in ("CREATE_CHANGE", "MIXED") and bo in QUERY_BO:
+        if pt in ("CREATE_CHANGE", "MIXED") and bo in QUERY_BO and bo != "QUERY_CDS_PLUS_JOB":
             self.err("OV01", bo_loc, f"처리 유형 {pt} 인데 조회 전용 구현 유형 {bo}")
+        if bo == "QUERY_CDS_PLUS_JOB":
+            bad = [w for w in self.rows["9_DB변경"] if not w.get("tobe_impl", "").endswith("_IN_JOB")]
+            for w in bad:
+                self.err("OV01", self.L(w, "tobe_impl"), f"구현 유형 {bo} 의 쓰기는 배치 클래스(*_IN_JOB)만")
+            if not self.rows["9_DB변경"]:
+                self.err("OV01", bo_loc, f"구현 유형 {bo} 인데 9_DB변경 이 없음 → QUERY_ONLY_CDS")
         if bo in QUERY_BO and draft == "Y":
             self.err("OV02", d_loc, "조회 전용 구현 유형에서 Draft=Y 불가")
         op, op_loc = self.ov_get("object_page")
@@ -794,6 +800,8 @@ class Checker:
                 if d == "CRITICALITY":
                     if v not in ("0", "1", "2", "3"):
                         self.err("COL05", loc, "CRITICALITY 결과는 0(중립) 1(빨강) 2(노랑) 3(녹색)")
+                elif v.startswith("$SY."):
+                    self.sys_ok(v, loc)
                 elif not is_literal(v):
                     res(v, loc)
             for x in by[k]:

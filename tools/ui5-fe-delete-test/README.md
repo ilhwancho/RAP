@@ -16,3 +16,8 @@
 - `app/expop.json` + `expop_anno.xml` : OP 아이템 테이블(`_Item`) 커스텀 열. `expop_pv.json`(PresentationVariant RequestAtLeast), `expop_fix.json`(프래그먼트에 숨김 바인딩). `run_export_op.js`
 - 실행 예: `pkill -f "python fwd.py"; (cd tools/ui5-fe-delete-test; MAN=expop.json UI5V=1.148.12 python fwd.py &) ; NODE_PATH=$(npm root -g) node tools/ui5-fe-delete-test/run_export_op.js`
 - 출력: Export 열 설정(`property`), 테이블 row binding `getDownloadUrl()` 의 `$select`, 그 URL 로 받은 첫 행.
+
+## GSCM BOM 체크 앱 화면 확인 (2026-12-18)
+- `app/gsbom.json` : `ZUI_CIH_GSBOMCHK_O4` 의 List Report(`/GsBomCheck`) + Object Page 라우트.
+- `run_gsbom.js <출력폴더>` : LR 스크린샷(`gsbom_lr.png`) → `GsBomCheck('GS0011')` OP 스크린샷(`gsbom_op.png`) + 화면 텍스트 출력.
+- 실행: `(cd tools/ui5-fe-delete-test; MAN=gsbom.json python fwd.py &) ; NODE_PATH=$(npm root -g) node tools/ui5-fe-delete-test/run_gsbom.js /tmp/out`

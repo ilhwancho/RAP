@@ -1,0 +1,16 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "GSCM BOM creation - all pending",
+    "originalLanguage": "en",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "generalInformation": {
+    "catalogName": "ZCIH_GSBOM_CAT"
+  },
+  "parameters": {
+    "singleValueParameters": [
+      { "name": "TEST_RUN", "value": "" }
+    ]
+  }
+}

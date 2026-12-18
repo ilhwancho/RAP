@@ -20,6 +20,7 @@
 | Application Log Object | `/sap/bc/adt/applicationlog/objects` | `application/vnd.sap.adt.blues.v1+xml` | `blue:blueSource` `APLO/TYP`, 소스는 JSON |
 | Application Job Catalog Entry | `/sap/bc/adt/applicationjob/catalogs` | **`application/vnd.sap.adt.blues.v2+xml`** (v1 은 415) | `blue:blueSource` `SAJC`, 소스는 JSON |
 | Application Job Template | `/sap/bc/adt/applicationjob/templates` | **`application/vnd.sap.adt.blues.v2+xml`** | `blue:blueSource` `SAJT`, 소스는 JSON |
+| 메시지 클래스 | `/sap/bc/adt/messageclass` | `application/vnd.sap.adt.mc.messageclass+xml` | `mc:messageClass` `MSAG/N` (ns `http://www.sap.com/adt/MessageClass`). ⚠️ 아래 참고 |
 
 패키지 본문 예:
 ```xml
@@ -39,6 +40,16 @@ JSON 소스 객체(APLO/SAJC/SAJT, abap-file-formats 형식)는 `adtcore:abapLan
 소스는 `PUT .../source/main` 에 `Content-Type: application/json` 으로 쓴다. 스키마는 `{컬렉션}/$schema`.
 SAJC 의 `className` 은 생성 후 읽기 전용이지만 PUT JSON 으로 넣고 활성화하면 반영됨 (첫 활성화는 "Report or class is invalid" 로 실패, 재활성화 시 성공 — 2026-12-08 `ZCIH_APJ_DEMO`).
 예시: `ABAP/ZCIH_APJ_DEMO/*.json`.
+2026-12-18 `ZCIH_GSCM_BOM` 에서도 같은 SAJC 현상 재현 (JSON 재-PUT 후 활성화하면 성공).
+
+**메시지 클래스 (2026-12-18)**: 생성 POST 본문의 `<mc:messages mc:msgno mc:msgtext/>` 는 **무시되고 헤더만 생긴다**
+(이후 `MESSAGE … INTO` 가 `S:ZCIH_GSBOM:003 v1 v2` 같은 코드 문자열을 돌려줘서 알게 됨). 메시지는 객체 URI 에
+lock → `PUT` (같은 Content-Type, 메시지 포함 전체 본문) → unlock → activate 로 넣는다.
+또 stateful 세션에서 생성 POST 를 한 뒤 그 세션을 그냥 닫으면 객체가 "User … is currently editing" 으로 한동안 잠긴다
+→ **생성과 메시지 PUT 을 같은 세션에서** 하거나, 세션 종료 전에 unlock.
+
+**도구**: `tools/adt/adt_deploy.py` — `Adt().deploy(kind, name, desc, package, source)`(없으면 생성 후 쓰기), `write`, `activate([(kind, name)])`,
+`classrun(cls)`, CLI `python tools/adt/adt_deploy.py deploy|activate|run ...`. kind: tabl ddls ddlx bdef clas srvd aplo sajc sajt.
 
 ## 2. 소스 쓰기
 > ⚠️ **PUT 전에 시스템의 현재 소스(active/inactive)를 받아 레포 파일과 비교한다.** 다른 세션이 시스템에서 직접 고친 내용이 레포에 아직 없을 수 있고, PUT 은 include 전체를 덮어쓴다.
@@ -85,6 +96,8 @@ SAJC 의 `className` 은 생성 후 읽기 전용이지만 PUT JSON 으로 넣�
 
 ## 주의
 - 패키지가 없는 상태에서 객체 생성 시 `S_ABPLNGVS` 권한 오류로 보임 → 실제 원인은 패키지 미존재.
+- 런타임 덤프 목록: `GET /sap/bc/adt/runtime/dumps?$query=and( equals( user, CB9980000051 ) )` (Accept `application/atom+xml;type=feed`).
+  각 entry 의 summary 에 HTML 요약(예외·위치), 상세는 entry 의 self 링크.
 - 기타 조회: 현재 사용자 `GET /sap/bc/adt/core/http/systeminformation`, 이름 검색 `GET /sap/bc/adt/repository/informationsystem/search?operation=quickSearch&query=Z*`
 
 ## 4. 저장 없이 문법 체크 (check run)

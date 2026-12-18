@@ -1,0 +1,28 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: 'GSCM Item', typeNamePlural: 'GSCM Items', title: { value: 'CompProductId' } }
+@UI.presentationVariant: [{ sortOrder: [{ by: 'ItemSeq', direction: #ASC }] }]
+annotate entity ZC_CIH_GSBOMCHKITEM with
+{
+  @UI.lineItem: [{ position: 10 }]
+  ItemSeq;
+  @UI.lineItem: [{ position: 20 }]
+  CompProductId;
+  @UI.lineItem: [{ position: 30 }]
+  CompStatus;
+  @UI.lineItem: [{ position: 40 }]
+  CompProduct;
+  @UI.lineItem: [{ position: 50 }]
+  BomItemNo;
+  @UI.lineItem: [{ position: 60 }]
+  GscmQty;
+  @UI.lineItem: [{ position: 70 }]
+  SapItemCnt;
+  @UI.lineItem: [{ position: 80 }]
+  SapQty;
+  @UI.lineItem: [{ position: 90 }]
+  QtyDiff;
+  @UI.lineItem: [{ position: 100, criticality: 'ItemCrit', criticalityRepresentation: #WITH_ICON }]
+  ItemStatus;
+  @UI.hidden: true
+  ItemCrit;
+}
