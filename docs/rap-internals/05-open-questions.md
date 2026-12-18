@@ -22,4 +22,4 @@
 - Gateway `/IWBEP/*` (ADT 404): batch 분해, changeset 경계, HTTP 응답 조립
 - 커널 (`by kernel module ab_km_behv_*`, EML 문장 컴파일/디스패치)
 
-- (10) `longtextUrl`(`/default/iwbep/common/0001/T100Longtexts`) 직접 GET 시 403 원인, Fiori "자세히" 링크 동작. Z 메시지 클래스 긴 텍스트 작성 방법(ADT PUT 405).
+- (10) Z 메시지 클래스 긴 텍스트 작성 방법 (ADT `PUT …/longtext` 405). FE 화면에서 긴 텍스트 표시 실화면 확인.

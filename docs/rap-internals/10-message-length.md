@@ -41,9 +41,18 @@ v1~v4 는 각 60자(`V1:` + 57자), 메시지 클래스 `ZCIH_MSGLEN3`: 001 = `&
 
 - 결론: **한 메시지의 화면 텍스트 최대 = T100 텍스트 73자 안의 고정부 + 변수 4×50 ≈ 265자.**
   Gateway 는 오류 응답에서도 T100 키 + 변수로 텍스트를 다시 만든다 (`iv_msg_text`/`get_text` 재정의로 늘릴 수 없음).
-- 긴 텍스트: 메시지에 문서(long text)가 있으면 Gateway 가 자동으로
-  `longtextUrl = ../../../../../default/iwbep/common/0001/T100Longtexts(MessageClass='…',MessageNumber='…',Variable1..4)/Documentation` 를 붙인다.
-  ⚠️ 이 URL 을 직접 GET 하면 403 (공통 서비스 `/default/iwbep/common` 이 UCON/게시 상태로 막힌 것으로 추정, 미확인). Fiori 에서 "자세히" 링크 동작은 미확인.
+- 긴 텍스트: 메시지에 문서(long text)가 있으면 Gateway 가 자동으로 상대 URL
+  `longtextUrl = ../../../../../default/iwbep/common/0001/T100Longtexts(MessageClass='…',MessageNumber='…',Variable1..4)/Documentation` 를 붙인다
+  (성공: 헤더/`SAP__Messages` 의 `longtextUrl`, 오류: `error.@SAP__common.longtextUrl`).
+  - ✅ **요청 URL 기준**으로 풀어야 한다: `…/0001/SalesOrder/<ns>.testFlatParam` 기준 →
+    `/sap/opu/odata4/sap/zui_cih_salesorder_o4/default/iwbep/common/0001/T100Longtexts(…)/Documentation` = **200, HTML 긴 텍스트** (변수 치환됨).
+    서비스 루트 기준(`/sap/opu/odata4/sap/default/iwbep/…`)으로 풀면 403.
+  - ✅ UI5 1.154 소스: `ODataModel.createUI5Message` → `_Helper.makeAbsolute(longtextUrl, sServiceUrl + sResourcePath)`,
+    오류는 `_Helper.createError` 에서 `@…longtextUrl` 을 `oError.requestUrl` 기준으로 절대화 → `Message.descriptionUrl`.
+  - ✅ FE V4 (`sap.fe.core` library-preload): 메시지 다이얼로그의 `MessageItem` 이 `longtextUrl:"{descriptionUrl}"` 로 바인딩,
+    `sap.m.MessageView` 기본 `asyncDescriptionHandler` 가 그 URL 을 GET 해 설명(description)으로 표시.
+    메시지 1건이어도 `descriptionUrl` 이 있으면 MessageBox 대신 Dialog 로 띄움. 단 **성공 1건은 Toast** 라 긴 텍스트가 안 보임.
+  - → 앱 쪽 코드는 필요 없다. 메시지 클래스에 긴 텍스트만 있으면 FE 가 "상세" 화면에 보여 준다. ⚠️ 실제 브라우저 화면 확인은 안 함.
 - ⚠️ 이 시스템에서는 **Z 메시지 클래스에 긴 텍스트를 만들 수 없었다**: ADT `PUT /sap/bc/adt/messageclass/{mc}/messages/{no}/longtext` → 405 (읽기 전용 HTML), `vit/docu` 경로 404.
   → 실무에서 265자를 넘기려면 **메시지를 여러 개로 나눈다.**
 
