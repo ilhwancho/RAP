@@ -44,7 +44,7 @@ SAJC 의 `className` 은 생성 후 읽기 전용이지만 PUT JSON 으로 넣�
 
 **메시지 클래스 (2026-12-18)**: 생성 POST 본문의 `<mc:messages mc:msgno mc:msgtext/>` 는 **무시되고 헤더만 생긴다**
 (이후 `MESSAGE … INTO` 가 `S:ZCIH_GSBOM:003 v1 v2` 같은 코드 문자열을 돌려줘서 알게 됨). 메시지는 객체 URI 에
-lock → `PUT` (같은 Content-Type, 메시지 포함 전체 본문) → unlock → activate 로 넣는다.
+lock → `PUT` (같은 Content-Type, 메시지 포함 전체 본문) → unlock 으로 넣는다 (바로 런타임 반영, activate 호출은 403 이지만 불필요).
 또 stateful 세션에서 생성 POST 를 한 뒤 그 세션을 그냥 닫으면 객체가 "User … is currently editing" 으로 한동안 잠긴다
 → **생성과 메시지 PUT 을 같은 세션에서** 하거나, 세션 종료 전에 unlock.
 
