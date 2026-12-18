@@ -54,3 +54,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-12-18 | 10 HTTP 실측: 메시지 최대 ≈265자(73 고정 + 4×50), 오류 응답도 `get_text` 재정의 무시, 긴 텍스트 있으면 `longtextUrl` 자동 (`ZCIH_MSGLEN3`, `ZCX_CIH_LONG_MSG`) |
 | 2026-12-18 | 10: `longtextUrl` 은 요청 URL 기준으로 풀림(200 HTML), UI5 `createUI5Message`/`createError` → `descriptionUrl`, FE MessageItem `longtextUrl` 바인딩으로 자동 표시 |
 | 2026-12-18 | 10: `ZCL_CIH_BEHV_MSG`(문자열→v1~v4, 최대 200자, 메시지 `ZCIH_MSG/000`) 추가, ABAP Unit 7/7 |
+| 2026-12-18 | 10: `ZCL_CIH_BEHV_MSG=>split` 단어 경계 분할로 변경 (`recipi ent` 사례, OData 응답 자체는 정상), ABAP Unit 9/9 |

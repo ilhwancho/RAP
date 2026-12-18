@@ -4,6 +4,8 @@ CLASS ltc_behv_msg DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS split_120            FOR TESTING.
     METHODS split_too_long       FOR TESTING.
     METHODS space_at_boundary    FOR TESTING.
+    METHODS word_not_cut         FOR TESTING.
+    METHODS long_word_hard_cut   FOR TESTING.
     METHODS text_roundtrip       FOR TESTING.
     METHODS korean_roundtrip     FOR TESTING.
     METHODS severity_and_key     FOR TESTING.
@@ -37,6 +39,22 @@ CLASS ltc_behv_msg IMPLEMENTATION.
     DATA(ls) = zcl_cih_behv_msg=>split( lv_text ).
     cl_abap_unit_assert=>assert_equals( act = strlen( ls-v1 ) exp = 49 ).
     cl_abap_unit_assert=>assert_equals( act = ls-v2 exp = | { repeat( val = `b` occ = 10 ) }| ).
+  ENDMETHOD.
+
+  METHOD word_not_cut.
+    " 50자 경계가 단어 중간(recipi|ent) → 앞 공백에서 자른다
+    DATA(lv_text) = `Partially sent (6 recipients). Pkg/e004: no recipient`.
+    DATA(ls) = zcl_cih_behv_msg=>split( lv_text ).
+    cl_abap_unit_assert=>assert_equals( act = ls-v1 exp = 'Partially sent (6 recipients). Pkg/e004: no' ).
+    cl_abap_unit_assert=>assert_equals( act = ls-v2 exp = ` recipient` ).
+    cl_abap_unit_assert=>assert_equals( act = zcl_cih_behv_msg=>new_message( lv_text )->if_message~get_text( ) exp = lv_text ).
+  ENDMETHOD.
+
+  METHOD long_word_hard_cut.
+    " 50자 안에 공백이 없으면 50자에서 자른다
+    DATA(ls) = zcl_cih_behv_msg=>split( |a { repeat( val = `x` occ = 60 ) }| ).
+    cl_abap_unit_assert=>assert_equals( act = ls-v1 exp = 'a' ).
+    cl_abap_unit_assert=>assert_equals( act = strlen( ls-v2 ) exp = 50 ).
   ENDMETHOD.
 
   METHOD text_roundtrip.

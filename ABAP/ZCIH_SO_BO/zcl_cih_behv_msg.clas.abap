@@ -23,8 +23,10 @@ CLASS zcl_cih_behv_msg DEFINITION
     CONSTANTS c_default_msgid TYPE symsgid VALUE 'ZCIH_MSG'.
     CONSTANTS c_default_msgno TYPE symsgno VALUE '000'.
 
-    "! 문자열을 50자씩 v1~v4 로 나눈다.
-    "! - 조각 끝 공백은 메시지 치환 때 사라지므로, 끝이 공백이면 그 앞에서 잘라 공백을 다음 조각 앞으로 보낸다.
+    "! 문자열을 최대 50자씩 v1~v4 로 나눈다.
+    "! - 단어 중간에서 자르지 않는다: 50자 안의 마지막 공백 앞에서 자르고, 공백은 다음 조각 앞에 둔다
+    "!   (조각 끝 공백은 메시지 치환 때 사라지지만 앞 공백은 남는다). 50자 안에 공백이 없으면 50자에서 자른다.
+    "!   변수 사이에 공백을 넣어 보여 주는 화면이 있어도 단어가 쪼개지지 않게 하기 위함.
     "! - 200자(4조각)에 다 못 담으면 마지막 글자를 '…' 로 바꾼다.
     CLASS-METHODS split
       IMPORTING iv_text        TYPE csequence
@@ -53,7 +55,15 @@ CLASS zcl_cih_behv_msg IMPLEMENTATION.
 
     WHILE lv_off < lv_total AND lines( lt_parts ) < 4.
       DATA(lv_len) = nmin( val1 = c_var_length val2 = lv_total - lv_off ).
-      " 다음 조각이 있으면 끝 공백이 사라지지 않도록 공백 앞에서 자른다
+      " 다음 조각이 있으면 단어 경계에서 자른다: 다음 글자가 공백이 아니면 50자 안의 마지막 공백 앞에서 자름
+      IF lv_off + lv_len < lv_total
+         AND substring( val = lv_text off = lv_off + lv_len len = 1 ) <> ` `.
+        DATA(lv_space) = find( val = substring( val = lv_text off = lv_off len = lv_len ) sub = ` ` occ = -1 ).
+        IF lv_space > 0.
+          lv_len = lv_space.
+        ENDIF.
+      ENDIF.
+      " 그래도 조각 끝이 공백이면(공백 연속 등) 그 앞에서 잘라 공백을 다음 조각 앞으로 보낸다
       IF lv_off + lv_len < lv_total.
         WHILE lv_len > 1 AND substring( val = lv_text off = lv_off + lv_len - 1 len = 1 ) = ` `.
           lv_len -= 1.
