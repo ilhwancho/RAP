@@ -39,4 +39,5 @@ RAP 런타임·EML·세이브 시퀀스·draft·OData/Gateway 요청 처리 등 
 - 사용자 SAP ID: `CB9980000051` (패키지/객체 responsible)
 - Application Job 예시(카탈로그·템플릿·실행 클래스·스케줄): `ABAP/ZCIH_APJ_DEMO/`
 - Application Log 쓰기·읽기(CL_BALI_*)·테이블(BALHDR/BALDAT 조인키, Cloud 사용 불가): `docs/application-log.md`
+- 긴 RAP 메시지(최대 200자, v1~v4 분할): `ZCL_CIH_BEHV_MSG=>new_message( iv_text = … )` — 한도·실측은 `docs/rap-internals/10-message-length.md`
 - 예시 BO: `ABAP/ZCIH_SO_BO/` (패키지 `ZCIH_SO_BO`, 판매오더 헤더/아이템 managed + draft, 서비스 `ZUI_CIH_SALESORDER_O4`)

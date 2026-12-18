@@ -20,6 +20,22 @@
 - `CL_ABAP_BEHV->NEW_MESSAGE_WITH_TEXT`: `new_message( id = 'SABP_BEHV' number = 100 severity = severity v1 = text )`.
 - 메시지 클래스 `SABP_BEHV` 100 텍스트 = `&1` (ADT `/sap/bc/adt/messageclass/sabp_behv`).
 
+## 실무용: `ZCL_CIH_BEHV_MSG` — 문자열 하나를 v1~v4 로 (✅ 2026-12-18)
+
+```abap
+APPEND VALUE #( %tky = order-%tky
+                %msg = zcl_cih_behv_msg=>new_message( iv_text     = lv_long_text          " 최대 200자
+                                                      iv_severity = if_abap_behv_message=>severity-error ) )
+       TO reported-salesorder.
+```
+- 기본 메시지 `ZCIH_MSG/000` = `&1&2&3&4`. 고정 문구가 필요하면 `iv_msgid`/`iv_msgno` 로 다른 메시지(텍스트가 `…&1&2&3&4` 꼴)를 넘긴다.
+- static 메서드에서는 `CL_ABAP_BEHV->new_message`(protected 인스턴스 메서드)를 못 부르므로, SAP 의 `lcl_abap_behv_msg` 와 같은 방식으로
+  로컬 클래스 `lcl_msg`(`cx_no_check` + `IF_ABAP_BEHV_MESSAGE`, attr = `IF_T100_DYN_MSG~MSGV1..4`)를 만들어 돌려준다.
+- `split`: 50자씩 자르되, 조각 끝이 공백이면 그 앞에서 잘라 공백을 다음 조각 앞으로 보낸다 (끝 공백은 치환 때 사라지고 앞 공백은 남음 — 단위 테스트로 확인).
+  200자를 넘으면 마지막 글자를 `…` 로.
+- ABAP Unit 7/7 PASS (`ABAP/ZCIH_SO_BO/zcl_cih_behv_msg.clas.testclasses.abap`): 경계 공백·한글 원문이 `get_text( )` 와 같음.
+  Gateway 도 T100 + 변수로 같은 방식으로 텍스트를 만든다 (위 실측). ⚠️ 이 클래스로 만든 메시지의 OData 응답은 따로 찍어 보지 않음.
+
 ## 200자 이상 — OData 로 나가는 경로 (✅ 소스 + HTTP 실측 2026-12-18)
 
 ### 소스
