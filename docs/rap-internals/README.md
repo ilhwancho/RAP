@@ -51,3 +51,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-11-09 | 07: 방식 A / A' / fixture 4개를 ZCIH_SO_BO 에 적용해 실측 (13 테스트 PASS), 확인된 사실·전체 코드 수록 |
 | 2026-12-18 | 메시지 길이 한도: `new_message` 변수 CHAR 50 (`IF_T100_DYN_MSG`), `new_message_with_text` 는 `SABP_BEHV`/100 `&1` → 50자 (`CL_ABAP_BEHV`) → 10 문서 |
 | 2026-12-18 | 10: 200자 초과 경로 — 성공 메시지는 `TY_S_MESSAGE`(텍스트 없음, 변수 SYMSGV), 오류는 `add_t100( iv_msg_text = get_text( ) )` (`CL_SADL_GW_V4_DPC_ADAPTER`, `CL_SADL_ENTITY_UTIL`) |
+| 2026-12-18 | 10 HTTP 실측: 메시지 최대 ≈265자(73 고정 + 4×50), 오류 응답도 `get_text` 재정의 무시, 긴 텍스트 있으면 `longtextUrl` 자동 (`ZCIH_MSGLEN3`, `ZCX_CIH_LONG_MSG`) |

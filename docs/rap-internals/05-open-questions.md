@@ -22,4 +22,4 @@
 - Gateway `/IWBEP/*` (ADT 404): batch 분해, changeset 경계, HTTP 응답 조립
 - 커널 (`by kernel module ab_km_behv_*`, EML 문장 컴파일/디스패치)
 
-- (10) 오류 응답에서 Gateway 가 `add_t100` 의 `iv_msg_text`(get_text, string)를 그대로 쓰는지, RAP 메시지에 `longtextUrl` 이 붙는지 — 실측 필요.
+- (10) `longtextUrl`(`/default/iwbep/common/0001/T100Longtexts`) 직접 GET 시 403 원인, Fiori "자세히" 링크 동작. Z 메시지 클래스 긴 텍스트 작성 방법(ADT PUT 405).

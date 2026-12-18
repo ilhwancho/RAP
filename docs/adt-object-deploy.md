@@ -104,3 +104,10 @@ Accept: application/vnd.sap.adt.checkmessages+xml
 ```
 - 응답 `<chkrun:checkMessage chkrun:type="E|W" chkrun:shortText=... chkrun:code="SDDL_PARSER_MSG(061)">`, 위치는 `chkrun:uri` 의 `#start=행,열`.
 - 장문: 메시지 안 `atom:link rel="http://www.sap.com/adt/relations/longtext"` 의 href 를 GET (HTML).
+
+## 메시지 클래스 (MSAG) — 2026-12-18
+- 생성: `POST /sap/bc/adt/messageclass`, Content-Type `application/vnd.sap.adt.mc.messageclass+xml`, 루트 `mc:messageClass` (ns `http://www.sap.com/adt/MessageClass`), type `MSAG/N`.
+  - ⚠️ **생성 POST 에 `X-sap-adt-sessiontype: stateful` 을 붙이지 말 것.** 붙이면 생성 세션이 편집 락을 쥔 채 끝나 30분 넘게 "currently editing" 으로 잠긴다 (`ZCIH_MSGLEN`, `ZCIH_MSGLEN2` 가 이렇게 남음). LOCK 후에는 반드시 `finally` 로 UNLOCK.
+- 메시지 추가/수정: LOCK → `PUT {uri}?lockHandle=…` 에 전체 XML (`<mc:messages mc:msgno="001" mc:msgtext="&amp;1…" mc:selfexplainatory="true" mc:documented="false"/>` 들) → UNLOCK. 활성화 불필요.
+- 긴 텍스트: `GET {uri}/messages/{no}/longtext?language=E` (Accept `*/*`, HTML) 는 읽기만 됨. PUT 은 405.
+

@@ -20,16 +20,45 @@
 - `CL_ABAP_BEHV->NEW_MESSAGE_WITH_TEXT`: `new_message( id = 'SABP_BEHV' number = 100 severity = severity v1 = text )`.
 - 메시지 클래스 `SABP_BEHV` 100 텍스트 = `&1` (ADT `/sap/bc/adt/messageclass/sabp_behv`).
 
-## 200자 이상 — OData 로 나가는 경로별 한도 (✅ 2026-12-18)
+## 200자 이상 — OData 로 나가는 경로 (✅ 소스 + HTTP 실측 2026-12-18)
 
-`CL_SADL_GW_V4_DPC_ADAPTER` 에서 RAP 메시지를 Gateway 메시지로 바꾸는 방식이 경로마다 다르다.
+### 소스
+- 성공 응답(헤더 `sap-messages` / `SAP__Messages`): `CL_SADL_GW_V4_DPC_ADAPTER->map_message_to_gw_message` →
+  `/IWBEP/IF_V4_RUNTIME_TYPES=>TY_S_MESSAGE` (class, number, variable_1~4 `SYMSGV`) — **텍스트 필드가 없다**.
+- 오류 응답: `_write_msg_into_msg_container` → `add_t100( iv_msg_text = get_text( ) … iv_msg_v1..4 )`.
+- 변수 추출: `CL_SADL_ENTITY_UTIL=>extract_converted_t100_msgvs` → `CL_MESSAGE_HELPER=>set_msg_vars_for_if_t100_msg` → `sy-msgv1..4` (CHAR 50).
+- 기본 `get_text( )` (`CX_ROOT` → `CL_MESSAGE_HELPER=>get_t100_text_for`) 도 속성을 `sy-msgv1..4` 로 옮겨 치환 → STRING 속성도 50자에서 잘림.
 
-| 경로 | 변환 메서드 | 넘기는 값 | 실질 한도 |
+### HTTP 실측 (UI `ZUI_CIH_SALESORDER_O4`, static action `testFlatParam` 에 임시 분기)
+v1~v4 는 각 60자(`V1:` + 57자), 메시지 클래스 `ZCIH_MSGLEN3`: 001 = `&1&2&3&4` + 고정 65자(총 73), 003 = `&1&2&3&4`.
+
+| 시험 | 메시지 | 성공(204, 헤더) | 오류(400, `error`) |
 |---|---|---|---|
-| 성공 응답 (헤더 `sap-messages` / `SAP__Messages`) | `map_message_to_gw_message` | `/IWBEP/IF_V4_RUNTIME_TYPES=>TY_S_MESSAGE`: class, number, variable_1~4(`SYMSGV`) — **텍스트 필드 없음** | T100 텍스트(73) 안에서 고정부 + 변수 4×50. 예: `&1&2&3&4` + 고정 65자 ≈ 265자 |
-| 오류 응답 (failed → `_raise`) | `_write_msg_into_msg_container` → `add_t100( iv_msg_text = get_text( ) … )` | 메시지 ID/번호/변수 + **`if_message~get_text( )` 결과(string)** | ⚠️ Gateway 가 `iv_msg_text` 를 그대로 쓰는지(T100 재조립 안 하는지)는 `/IWBEP/*` 구현 미확인 |
+| `new_message( ZCIH_MSGLEN3/001 v1..v4 )` | 고정 65 + 변수 4×60 | **265자** (변수 각 50자로 잘림) | **265자** |
+| `ZCX_CIH_LONG_MSG`, `get_text( )` 재정의로 508자 반환 | 003 + STRING 속성 4×60 | **200자** | **200자** — 재정의한 `get_text` **무시됨** |
+| 같은 클래스, 재정의 없이 STRING 속성만 | 003 | 200자 | 200자 |
+| `new_message( SABP_BEHV/041 )` (긴 텍스트 있는 SAP 메시지) | 69자 | `longtextUrl` 있음 | `@SAP__common.longtextUrl` 있음 |
 
-- 변수 추출: `CL_SADL_ENTITY_UTIL=>extract_converted_t100_msgvs` → `cl_message_helper=>set_msg_vars_for_if_t100_msg` → `sy-msgv1..4` (CHAR 50).
-  → 자체 메시지 클래스(`IF_ABAP_BEHV_MESSAGE` 구현)에서 STRING 속성을 placeholder 에 연결해도 **성공 경로에서는 50자씩 잘린다**.
-- 더 긴 설명이 필요하면 표준 방식은 (1) 메시지를 여러 개로 나누기, (2) 메시지 클래스 **긴 텍스트(long text, 문서화)** 를 쓰는 것.
-  ⚠️ RAP/Gateway V4 가 긴 텍스트용 `longtextUrl` 을 채우는지는 미확인.
+- 결론: **한 메시지의 화면 텍스트 최대 = T100 텍스트 73자 안의 고정부 + 변수 4×50 ≈ 265자.**
+  Gateway 는 오류 응답에서도 T100 키 + 변수로 텍스트를 다시 만든다 (`iv_msg_text`/`get_text` 재정의로 늘릴 수 없음).
+- 긴 텍스트: 메시지에 문서(long text)가 있으면 Gateway 가 자동으로
+  `longtextUrl = ../../../../../default/iwbep/common/0001/T100Longtexts(MessageClass='…',MessageNumber='…',Variable1..4)/Documentation` 를 붙인다.
+  ⚠️ 이 URL 을 직접 GET 하면 403 (공통 서비스 `/default/iwbep/common` 이 UCON/게시 상태로 막힌 것으로 추정, 미확인). Fiori 에서 "자세히" 링크 동작은 미확인.
+- ⚠️ 이 시스템에서는 **Z 메시지 클래스에 긴 텍스트를 만들 수 없었다**: ADT `PUT /sap/bc/adt/messageclass/{mc}/messages/{no}/longtext` → 405 (읽기 전용 HTML), `vit/docu` 경로 404.
+  → 실무에서 265자를 넘기려면 **메시지를 여러 개로 나눈다.**
+
+시험 코드(`testFlatParam` 앞부분에 넣었다가 원복함, `Remark` 로 분기: `I`/`E` + `265`/`CX`/`CXP`/`LT`):
+```abap
+DATA(v1) = |V1:{ repeat( val = 'a' occ = 57 ) }|.   " v2~v4 동일
+DATA(full) = |FULL:{ repeat( val = '0123456789' occ = 50 ) }:END|.
+CASE key-%param-Remark+1.
+  WHEN '265'. lo_msg = new_message( id = 'ZCIH_MSGLEN3' number = '001' severity = sev v1 = v1 v2 = v2 v3 = v3 v4 = v4 ).
+  WHEN 'CX'.  lo_msg = NEW zcx_cih_long_msg( severity = sev p1 = v1 p2 = v2 p3 = v3 p4 = v4 full_text = full ).
+  WHEN 'LT'.  lo_msg = new_message( id = 'SABP_BEHV' number = '041' severity = sev v1 = 'ROOT' v2 = 'UPDATE' v3 = '1' ).
+ENDCASE.
+IF sev = if_abap_behv_message=>severity-error.
+  APPEND VALUE #( %cid = key-%cid %fail-cause = if_abap_behv=>cause-unspecific ) TO failed-salesorder.
+ENDIF.
+APPEND VALUE #( %cid = key-%cid %msg = lo_msg ) TO reported-salesorder.
+```
+시험 객체(시스템에 남김): 메시지 클래스 `ZCIH_MSGLEN3`, 클래스 `ZCX_CIH_LONG_MSG` (`ABAP/ZCIH_SO_BO/zcx_cih_long_msg.clas.abap`).
