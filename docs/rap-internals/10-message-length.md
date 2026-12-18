@@ -28,14 +28,15 @@ APPEND VALUE #( %tky = order-%tky
                                                       iv_severity = if_abap_behv_message=>severity-error ) )
        TO reported-salesorder.
 ```
-- 기본 메시지 `ZCIH_MSG/000` = `&1&2&3&4`. 고정 문구가 필요하면 `iv_msgid`/`iv_msgno` 로 다른 메시지(텍스트가 `…&1&2&3&4` 꼴)를 넘긴다.
+- 기본 메시지 `ZCIH_MSG/000` = `&1&2&3&4`. ⚠️ 직접 만든 메시지를 쓸 때도 `& & & &` 처럼 공백을 넣으면 조각 사이에 공백이 생긴다. 고정 문구가 필요하면 `iv_msgid`/`iv_msgno` 로 다른 메시지(텍스트가 `…&1&2&3&4` 꼴)를 넘긴다.
 - static 메서드에서는 `CL_ABAP_BEHV->new_message`(protected 인스턴스 메서드)를 못 부르므로, SAP 의 `lcl_abap_behv_msg` 와 같은 방식으로
   로컬 클래스 `lcl_msg`(`cx_no_check` + `IF_ABAP_BEHV_MESSAGE`, attr = `IF_T100_DYN_MSG~MSGV1..4`)를 만들어 돌려준다.
 - `split`: 최대 50자씩, **단어 중간에서 자르지 않는다** — 50자 안의 마지막 공백 앞에서 자르고 공백은 다음 조각 앞에 둔다
   (끝 공백은 치환 때 사라지고 앞 공백은 남음). 공백이 없으면 50자에서 자른다. 200자를 넘으면 마지막 글자를 `…` 로.
-  - 이유 (2026-12-18): `Partially sent (6 recipients). Pkg/e004: no recipi|ent` 가 사용자 화면에서 `recipi ent` 로 보였다.
-    같은 문자열의 OData 응답(성공 헤더·오류 본문)은 `no recipient` 로 정상 → 화면 쪽(소비자)이 변수 사이에 공백을 넣어 이어 붙인 것으로 보인다 (⚠️ 어느 화면/경로인지 미확인).
-    단어 경계에서 자르면 그런 화면에서도 단어가 쪼개지지 않는다 (공백이 두 칸이 될 수는 있음). 용량은 200자보다 조금 줄 수 있다.
+  - 계기 (2026-12-18): `… no recipi|ent` 가 네트워크 응답에서도 `recipi ent` 로 나왔다.
+    ✅ 원인은 사용자가 쓴 메시지 클래스 텍스트가 `& & & &` (자리표시자 사이 **공백**) 였기 때문. 그 공백이 그대로 변수 사이에 들어간다.
+    → **메시지 텍스트는 반드시 `&1&2&3&4` (공백 없이, 번호 붙여)**. `&&` 는 리터럴 `&` 이스케이프라 `&&&&` 는 안 된다.
+    단어 경계 분할은 그대로 둠 (올바른 메시지 텍스트에서도 결과 동일, 공백 있는 텍스트에서는 공백이 두 칸이 되는 정도).
 - ABAP Unit 9/9 PASS (`ABAP/ZCIH_SO_BO/zcl_cih_behv_msg.clas.testclasses.abap`): 경계 공백·한글 원문이 `get_text( )` 와 같음.
   Gateway 도 T100 + 변수로 같은 방식으로 텍스트를 만든다 (위 실측). ⚠️ 이 클래스로 만든 메시지의 OData 응답은 따로 찍어 보지 않음.
 
