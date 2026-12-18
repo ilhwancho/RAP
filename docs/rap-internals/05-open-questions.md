@@ -21,3 +21,5 @@
 ## 소스로 확인 불가
 - Gateway `/IWBEP/*` (ADT 404): batch 분해, changeset 경계, HTTP 응답 조립
 - 커널 (`by kernel module ab_km_behv_*`, EML 문장 컴파일/디스패치)
+
+- (10) 오류 응답에서 Gateway 가 `add_t100` 의 `iv_msg_text`(get_text, string)를 그대로 쓰는지, RAP 메시지에 `longtextUrl` 이 붙는지 — 실측 필요.
