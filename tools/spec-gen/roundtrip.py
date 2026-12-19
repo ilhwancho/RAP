@@ -21,6 +21,7 @@
   RT12 E  NAVIGATION 업무규칙 주석이 요소에 없음
   RT13 W  select from 대상이 생성기 최종 뷰가 아님 (--manifest 줄 때)
 """
+import tobe_map
 import argparse, json, re, sys, os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "adt"))
@@ -149,7 +150,7 @@ def main():
     ap.add_argument("--report")
     a = ap.parse_args()
     from adt_login import login, HOST
-    spec = json.load(open(a.spec, encoding="utf-8"))
+    spec = tobe_map.load(a.spec)
     m = json.load(open(a.manifest, encoding="utf-8")) if a.manifest else None
     f = RT(spec, m, login(), HOST).run()
     e = sum(1 for x in f if x[1] == "E"); w = sum(1 for x in f if x[1] == "W")

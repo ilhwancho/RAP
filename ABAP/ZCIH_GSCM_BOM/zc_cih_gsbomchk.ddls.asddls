@@ -49,6 +49,10 @@ define view entity ZC_CIH_GSBOMCHK
       BillOfMaterialVariantUsage,
       @EndUserText.label: '대체 BOM'
       BillOfMaterialVariant,
+      @EndUserText.label: '최신본'
+      IsLatest,
+      @EndUserText.label: '같은 키 최신본 수'
+      SameKeyLatestCount,
       @EndUserText.label: 'SAP BOM'
       @Consumption.semanticObject: 'MaterialBOM'
       BillOfMaterial,

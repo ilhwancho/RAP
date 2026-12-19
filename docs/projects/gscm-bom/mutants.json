@@ -47,5 +47,26 @@
   "old": "when p.BillOfMaterial = '' then 'NO_SAP_BOM' when p.SAPItemCount < 1 then 'SAP_ITEM_MISSING'",
   "new": "when p.SAPItemCount < 1 then 'SAP_ITEM_MISSING' when p.BillOfMaterial = '' then 'NO_SAP_BOM'",
   "why": "아이템 규칙 순서 바꿈"
+ },
+ {
+  "id": "M8",
+  "view": "zi_cih_gbt01l9",
+  "old": "when p.SameKeyLatestCount > 1 then",
+  "new": "when p.SameKeyLatestCount > 2 then",
+  "why": "최신본 중복 기준 off-by-one (> 1 → > 2)"
+ },
+ {
+  "id": "M9",
+  "view": "zi_cih_gbt02l5",
+  "old": "when p.GSCMQuantity <= 0 then",
+  "new": "when p.GSCMQuantity < 0 then",
+  "why": "수량 0 허용 (<= → <)"
+ },
+ {
+  "id": "M10",
+  "view": "zi_cih_gbt02l5",
+  "old": "when p.GSCMUnit <> p.ComponentBaseUnit then",
+  "new": "when p.GSCMUnit <> p.GSCMUnit then",
+  "why": "단위 검사가 자기 자신과 비교 (검사 무력화)"
  }
 ]

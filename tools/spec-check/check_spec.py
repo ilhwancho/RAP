@@ -64,6 +64,7 @@ class Checker:
         self.wb = load_workbook(path, data_only=True)
         self.findings, self.ov, self.rows = [], {}, {}
         self.used_fields = set()     # (src alias, field)
+        self.field_locs = defaultdict(list)  # (src alias, field) → 쓰인 셀 위치
         self.used_paths = set()
         self.used_cols = set()       # (table, column)
         self.used_msgs = set()
@@ -201,6 +202,7 @@ class Checker:
             self.err(rule, loc, f"{ref}: 기준 소스({base}) 필드만 가능. 다른 소스는 4_경로 를 만들어 _경로.필드 로")
             return None
         self.used_fields.add((a, f))
+        self.field_locs[(a, f)].append(loc)
         return a, f
 
     def path_field(self, ref, loc, roots, to_many=False, allow_star=False):
@@ -237,6 +239,7 @@ class Checker:
                 deps.add((t, f))
         elif t in self.src:
             self.used_fields.add((t, f))
+            self.field_locs[(t, f)].append(loc)
         return pid, f, deps
 
     def cond_value(self, row, op_key, vt_key, keys, loc_row, resolve):
@@ -439,6 +442,7 @@ class Checker:
                             deps.add((tgt, m.group(2)))
                     else:
                         self.used_fields.add(m.groups())
+                        self.field_locs[m.groups()].append(self.L(c, "target_field"))
                     covered.add(m.group(2))
                     if c.get("operator") != "EQ":
                         ranged.add(m.group(2))
@@ -1016,6 +1020,16 @@ class Checker:
             s = self.src.get(a)
             if s and s.get("cloud_status") in ("NOT_RELEASED", "DEPRECATED") and (a, f) not in self.sfm:
                 self.err("SRC02", "2-1_필드매핑", f"{a}.{f} ({s.get('object_name')}-{f}) 의 To-Be 필드 매핑 없음")
+        for (a, f), r in self.sfm.items():
+            cv = r.get("conversion", "")
+            if cv == "IMPLIED":
+                if r.get("tobe_field", "-") not in ("-", ""):
+                    self.err("SRC04", self.L(r, "tobe_field"), f"{a}.{f} IMPLIED: To-Be 필드는 '-' (To-Be 소스가 이미 보장 → 조건 생략)")
+                bad = [l for l in self.field_locs.get((a, f), []) if "3-1_행조건" not in str(l)]
+                if bad:
+                    self.err("SRC04", self.L(r, "conversion"), f"{a}.{f} IMPLIED 인데 행 조건 밖에서 씀: {', '.join(map(str, bad[:3]))}")
+            elif cv in ("NONE", "SEMANTIC", "TYPE_CAST") and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", r.get("tobe_field", "")):
+                self.err("SRC04", self.L(r, "tobe_field"), f"{a}.{f}: To-Be 필드 '{r.get('tobe_field')}' 는 필드명이 아님")
         for p, r in self.paths.items():
             if p not in self.used_paths:
                 self.warn("PATH05", r["_row"], f"경로 {p} 를 쓰는 컬럼/조건이 없음")

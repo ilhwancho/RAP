@@ -15,6 +15,7 @@
     · COMPARE_STATUS: 규칙마다 '앞 규칙은 통과, 이 규칙은 실패' 1행 + 전부 통과 1행
     끝까지 못 찾은 분기·규칙 = 도달 불가 (앞 분기에 가려짐) → WARN 으로 보고 (설계서 결함 후보)
 """
+import tobe_map
 import argparse, itertools, json, os, re, sys
 from collections import defaultdict
 from decimal import Decimal
@@ -233,6 +234,29 @@ class AUnit:
             if key not in found:
                 found[key] = (row, val)
                 if all(w in found for w in wanted):
+                    break
+        # 전수 탐색은 앞 입력 컬럼이 가장 느리게 바뀐다 → 입력이 많으면 앞 컬럼의 값이 예산 안에 안 나옴
+        # (v1.4 CM19 실측). 못 찾은 분기·규칙은 이미 찾은 행에서 그 분기·규칙의 컬럼만 바꿔 다시 찾는다
+        for w in [w for w in wanted if w not in found]:
+            if self.cols[t][c]["derivation"] == "COMPARE_STATUS":
+                x = next((x for x in self.cmps[(t, c)] if x["cmp_id"] == w), None)
+                cw = self.rule_cols(x) if x else []
+            else:
+                cw = self.branch_cols(self.branches[(t, c)].get(w, []))
+            cw = [x for x in dict.fromkeys(cw) if x in ins]
+            for base, _ in list(found.values()):
+                hit = None
+                for combo in itertools.product(*[self.candidates(t, c, x) for x in cw]):
+                    row = dict(base, **dict(zip(cw, combo)))
+                    try:
+                        key, val = outcome_fn(t, c, row)
+                    except (ValueError, ArithmeticError, TypeError):
+                        continue
+                    if key == w:
+                        hit = (row, val)
+                        break
+                if hit:
+                    found[w] = hit
                     break
         return ins, found
 
@@ -483,7 +507,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--report")
     a = ap.parse_args()
-    spec = json.load(open(a.spec, encoding="utf-8"))
+    spec = tobe_map.load(a.spec)
     if spec.get("result") != "PASS":
         sys.exit("설계서 검사 결과가 PASS 가 아님 — 생성하지 않음")
     g = AUnit(spec, json.load(open(a.manifest, encoding="utf-8")))

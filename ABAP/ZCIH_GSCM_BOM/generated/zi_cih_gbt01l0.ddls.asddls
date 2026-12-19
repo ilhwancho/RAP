@@ -32,6 +32,7 @@ define view entity ZI_CIH_GBT01L0
       coalesce( jUsageMap.VALUE1, '' ) as BillOfMaterialVariantUsage,
       coalesce( jUsageMap.VALUE2, '' ) as BillOfMaterialVariant,
       GH.proc_date as ProcessDate,
+      GH.latest_flag as IsLatest,
       GH.plan_product_id as b_plan_product_id,
       GH.facid as b_facid,
       GH.bom_type as b_bom_type

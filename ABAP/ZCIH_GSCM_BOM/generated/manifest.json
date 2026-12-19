@@ -10,6 +10,8 @@
   "ZI_CIH_GBP01A",
   "ZI_CIH_GBP02R",
   "ZI_CIH_GBP02A",
+  "ZI_CIH_GBP18R",
+  "ZI_CIH_GBP18A",
   "ZI_CIH_GBT01L1",
   "ZI_CIH_GBT01L2",
   "ZI_CIH_GBT01L3",
@@ -79,6 +81,8 @@
   "T01.SAP_BASE_QTY": 5,
   "T01.SAP_BASE_UNIT": 5,
   "T01.SAP_BOM_STATE": 5,
+  "T01.LATEST_FLAG": 0,
+  "T01.SAME_LATEST_CNT": 1,
   "T02.IF_ID": 0,
   "T02.ITEM_SEQ": 0,
   "T02.COMP_PRODUCT_ID": 0,
@@ -147,6 +151,8 @@
   "T01.SAP_BASE_QTY": "SAPBaseQuantity",
   "T01.SAP_BASE_UNIT": "SAPBaseUnit",
   "T01.SAP_BOM_STATE": "SAPBOMState",
+  "T01.LATEST_FLAG": "IsLatest",
+  "T01.SAME_LATEST_CNT": "SameKeyLatestCount",
   "T02.IF_ID": "InterfaceID",
   "T02.ITEM_SEQ": "ItemSequence",
   "T02.COMP_PRODUCT_ID": "ComponentPlanProductID",
@@ -279,6 +285,26 @@
     7
    ]
   ]
+ },
+ "path_numbers": {
+  "_ProdByOld": 1,
+  "_ProdByCode": 2,
+  "_PlantMap": 3,
+  "_UsageMap": 4,
+  "_SapBom": 5,
+  "_ErrItems": 6,
+  "_CompErrItems": 7,
+  "_SapOnly": 8,
+  "_SameLatest": 18,
+  "_SapHdr": 9,
+  "_CompByOld": 10,
+  "_CompByCode": 11,
+  "_Hdr": 12,
+  "_SapItems": 13,
+  "_SameComp": 14,
+  "_CompMat": 15,
+  "_T03Hdr": 16,
+  "_GscmItems": 17
  },
  "consumption": {
   "T01": "ZC_CIH_GSBOMCHK",

@@ -38,6 +38,8 @@ define view entity ZI_CIH_GBT01L5
       jSapHdr.BOMHeaderQuantityInBaseUnit as SAPBaseQuantity,
       jSapHdr.BOMHeaderBaseUnit as SAPBaseUnit,
       cast( case when p.BillOfMaterial <> '' then 'EXISTS' when p.ProcessStatus = 'C' then 'DELETED' else 'NONE' end as abap.char(10) ) as SAPBOMState,
+      p.IsLatest as IsLatest,
+      p.SameKeyLatestCount as SameKeyLatestCount,
       p.b_plan_product_id as b_plan_product_id,
       p.b_facid as b_facid,
       p.b_bom_type as b_bom_type

@@ -193,11 +193,12 @@ CLASS ltc_03 IMPLEMENTATION.
     DATA inp TYPE STANDARD TABLE OF zi_cih_gbt01l8 WITH EMPTY KEY.
     inp = VALUE #(
       ( interfaceid = 'UT01'
-        prodstatus = 'NOT_FOUND'
+        samekeylatestcount = 2
+        prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -205,11 +206,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT02'
-        prodstatus = 'AMBIGUOUS'
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -217,11 +219,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT03'
-        prodstatus = 'V14'
-        plant = ''
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
+        plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -229,11 +232,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT04'
+        samekeylatestcount = 1
         prodstatus = 'V14'
-        plant = 'V16'
-        billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        plant = ''
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -241,11 +245,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT05'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -253,11 +258,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT06'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = ''
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -265,83 +271,90 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT07'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = ''
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT08'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'KG'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT08'
+      ( interfaceid = 'UT09'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '0'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT09'
+      ( interfaceid = 'UT10'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT10'
+      ( interfaceid = 'UT11'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 0
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT11'
+      ( interfaceid = 'UT12'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 0
         saponlyitemcount = 0 )
-      ( interfaceid = 'UT12'
-        prodstatus = 'NOT_FOUND'
-        plant = ''
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
-        sapbaseunit = 'ST'
-        baseunit = 'ST'
-        sapbasequantity = '1.000'
-        basequantity = '1.000'
-        mismatchitemcount = 1
-        saponlyitemcount = 1 )
       ( interfaceid = 'UT13'
+        samekeylatestcount = 2
         prodstatus = 'NOT_FOUND'
         plant = 'V16'
-        billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -349,11 +362,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT14'
-        prodstatus = 'NOT_FOUND'
+        samekeylatestcount = 2
+        prodstatus = 'AMBIGUOUS'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -361,11 +375,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT15'
-        prodstatus = 'NOT_FOUND'
-        plant = 'V16'
+        samekeylatestcount = 2
+        prodstatus = 'V14'
+        plant = ''
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -373,35 +388,38 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT16'
-        prodstatus = 'NOT_FOUND'
+        samekeylatestcount = 2
+        prodstatus = 'V14'
         plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
-        baseunit = 'KG'
+        baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT17'
-        prodstatus = 'NOT_FOUND'
+        samekeylatestcount = 2
+        prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
-        basequantity = '0'
+        basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT18'
-        prodstatus = 'NOT_FOUND'
+        samekeylatestcount = 2
+        prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = ''
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -409,35 +427,38 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT19'
-        prodstatus = 'NOT_FOUND'
+        samekeylatestcount = 2
+        prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
-        baseunit = 'ST'
+        baseunit = 'KG'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT20'
-        prodstatus = 'AMBIGUOUS'
-        plant = ''
+        samekeylatestcount = 2
+        prodstatus = 'V14'
+        plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
-        basequantity = '1.000'
+        basequantity = '0'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT21'
-        prodstatus = 'AMBIGUOUS'
+        samekeylatestcount = 2
+        prodstatus = 'V14'
         plant = 'V16'
-        billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -445,11 +466,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT22'
-        prodstatus = 'AMBIGUOUS'
+        samekeylatestcount = 2
+        prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -457,11 +479,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT23'
-        prodstatus = 'AMBIGUOUS'
-        plant = 'V16'
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
+        plant = ''
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -469,35 +492,38 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT24'
-        prodstatus = 'AMBIGUOUS'
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
         plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
-        baseunit = 'KG'
+        baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT25'
-        prodstatus = 'AMBIGUOUS'
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
-        basequantity = '0'
+        basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT26'
-        prodstatus = 'AMBIGUOUS'
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = ''
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -505,35 +531,38 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT27'
-        prodstatus = 'AMBIGUOUS'
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
-        baseunit = 'ST'
+        baseunit = 'KG'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT28'
-        prodstatus = 'V14'
-        plant = ''
-        billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
-        basequantity = '1.000'
+        basequantity = '0'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT29'
-        prodstatus = 'V14'
-        plant = ''
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
+        plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -541,11 +570,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT30'
-        prodstatus = 'V14'
-        plant = ''
+        samekeylatestcount = 1
+        prodstatus = 'NOT_FOUND'
+        plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -553,35 +583,38 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT31'
-        prodstatus = 'V14'
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
         plant = ''
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
-        baseunit = 'KG'
+        baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT32'
-        prodstatus = 'V14'
-        plant = ''
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
+        plant = 'V16'
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
-        basequantity = '0'
+        basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT33'
-        prodstatus = 'V14'
-        plant = ''
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
+        plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -589,34 +622,11 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT34'
-        prodstatus = 'V14'
-        plant = ''
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
+        plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
-        sapbaseunit = 'ST'
-        baseunit = 'ST'
-        sapbasequantity = '1.000'
-        basequantity = '1.000'
-        mismatchitemcount = 1
-        saponlyitemcount = 1 )
-      ( interfaceid = 'UT35'
-        prodstatus = 'V14'
-        plant = 'V16'
-        billofmaterialvariantusage = ''
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
-        sapbaseunit = 'ST'
-        baseunit = 'ST'
-        sapbasequantity = '1.000'
-        basequantity = '1.000'
-        mismatchitemcount = 1
-        saponlyitemcount = 1 )
-      ( interfaceid = 'UT36'
-        prodstatus = 'V14'
-        plant = 'V16'
-        billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
+        sapbomstate = 'V31'
         billofmaterial = ''
         sapbaseunit = 'ST'
         baseunit = 'ST'
@@ -624,36 +634,65 @@ CLASS ltc_03 IMPLEMENTATION.
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT37'
-        prodstatus = 'V14'
+      ( interfaceid = 'UT35'
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
         plant = 'V16'
-        billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'KG'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT38'
-        prodstatus = 'V14'
+      ( interfaceid = 'UT36'
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
         plant = 'V16'
-        billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '0'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT39'
-        prodstatus = 'V14'
+      ( interfaceid = 'UT37'
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
         plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT38'
+        samekeylatestcount = 1
+        prodstatus = 'AMBIGUOUS'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT39'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = ''
         billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -661,11 +700,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT40'
+        samekeylatestcount = 1
         prodstatus = 'V14'
-        plant = 'V16'
-        billofmaterialvariantusage = ''
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        plant = ''
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -673,10 +713,11 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT41'
+        samekeylatestcount = 1
         prodstatus = 'V14'
-        plant = 'V16'
+        plant = ''
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
+        sapbomstate = 'V31'
         billofmaterial = ''
         sapbaseunit = 'ST'
         baseunit = 'ST'
@@ -685,11 +726,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT42'
+        samekeylatestcount = 1
         prodstatus = 'V14'
-        plant = 'V16'
+        plant = ''
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'KG'
         sapbasequantity = '1.000'
@@ -697,11 +739,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT43'
+        samekeylatestcount = 1
         prodstatus = 'V14'
-        plant = 'V16'
+        plant = ''
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -709,11 +752,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT44'
+        samekeylatestcount = 1
         prodstatus = 'V14'
-        plant = 'V16'
+        plant = ''
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -721,11 +765,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT45'
+        samekeylatestcount = 1
         prodstatus = 'V14'
-        plant = 'V16'
+        plant = ''
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'DELETED'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -733,46 +778,89 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT46'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = ''
+        billofmaterialvariantusage = ''
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
-        baseunit = 'KG'
+        baseunit = 'ST'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT47'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
         billofmaterial = ''
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
-        basequantity = '0'
+        basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT48'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = ''
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
-        baseunit = 'ST'
+        baseunit = 'KG'
         sapbasequantity = '1.000'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT49'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '0'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT50'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT51'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = ''
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT52'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
+        sapbomstate = 'DELETED'
         billofmaterial = ''
         sapbaseunit = 'ST'
         baseunit = 'ST'
@@ -780,60 +868,26 @@ CLASS ltc_03 IMPLEMENTATION.
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT50'
-        prodstatus = 'V14'
-        plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
-        sapbaseunit = 'ST'
-        baseunit = 'KG'
-        sapbasequantity = '1.000'
-        basequantity = '0'
-        mismatchitemcount = 1
-        saponlyitemcount = 1 )
-      ( interfaceid = 'UT51'
-        prodstatus = 'V14'
-        plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
-        sapbaseunit = 'ST'
-        baseunit = 'KG'
-        sapbasequantity = '1.000'
-        basequantity = '1.000'
-        mismatchitemcount = 1
-        saponlyitemcount = 1 )
-      ( interfaceid = 'UT52'
-        prodstatus = 'V14'
-        plant = 'V16'
-        billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
-        sapbaseunit = 'ST'
-        baseunit = 'KG'
-        sapbasequantity = '1.000'
-        basequantity = '1.000'
-        mismatchitemcount = 1
-        saponlyitemcount = 1 )
       ( interfaceid = 'UT53'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
-        baseunit = 'ST'
+        baseunit = 'KG'
         sapbasequantity = '1.000'
-        basequantity = '0'
+        basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT54'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -841,11 +895,12 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT55'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.000'
@@ -853,23 +908,168 @@ CLASS ltc_03 IMPLEMENTATION.
         mismatchitemcount = 1
         saponlyitemcount = 1 )
       ( interfaceid = 'UT56'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'DELETED'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT57'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = ''
+        sapbaseunit = 'ST'
+        baseunit = 'KG'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT58'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = ''
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '0'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT59'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = ''
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT60'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = ''
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT61'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'KG'
+        sapbasequantity = '1.000'
+        basequantity = '0'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT62'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'KG'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT63'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'KG'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT64'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '0'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT65'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '0'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT66'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
+        sapbaseunit = 'ST'
+        baseunit = 'ST'
+        sapbasequantity = '1.000'
+        basequantity = '1.000'
+        mismatchitemcount = 1
+        saponlyitemcount = 1 )
+      ( interfaceid = 'UT67'
+        samekeylatestcount = 1
+        prodstatus = 'V14'
+        plant = 'V16'
+        billofmaterialvariantusage = 'Z'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.001'
         basequantity = '1.000'
         mismatchitemcount = 1
         saponlyitemcount = 1 )
-      ( interfaceid = 'UT57'
+      ( interfaceid = 'UT68'
+        samekeylatestcount = 1
         prodstatus = 'V14'
         plant = 'V16'
         billofmaterialvariantusage = 'Z'
-        sapbomstate = 'V29'
-        billofmaterial = 'V19'
+        sapbomstate = 'V31'
+        billofmaterial = 'V21'
         sapbaseunit = 'ST'
         baseunit = 'ST'
         sapbasequantity = '1.002'
@@ -879,176 +1079,209 @@ CLASS ltc_03 IMPLEMENTATION.
     env->insert_test_data( inp ).
     SELECT * FROM zi_cih_gbt01l9 INTO TABLE @DATA(res).
     READ TABLE res INTO DATA(r1) WITH KEY interfaceid = 'UT01'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM01: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r1-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS CM01' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM19: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r1-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS CM19' ).
     READ TABLE res INTO DATA(r2) WITH KEY interfaceid = 'UT02'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM02: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r2-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS CM02' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM01: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r2-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS CM01' ).
     READ TABLE res INTO DATA(r3) WITH KEY interfaceid = 'UT03'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM03: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r3-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS CM03' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM02: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r3-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS CM02' ).
     READ TABLE res INTO DATA(r4) WITH KEY interfaceid = 'UT04'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM04: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r4-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS CM04' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM03: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r4-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS CM03' ).
     READ TABLE res INTO DATA(r5) WITH KEY interfaceid = 'UT05'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM08: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r5-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS CM08' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM04: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r5-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS CM04' ).
     READ TABLE res INTO DATA(r6) WITH KEY interfaceid = 'UT06'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM05: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r6-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS CM05' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM08: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r6-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS CM08' ).
     READ TABLE res INTO DATA(r7) WITH KEY interfaceid = 'UT07'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM09: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r7-checkstatus ) ) exp = condense( `BASE_UNIT_DIFF` ) msg = 'T01.CHECK_STATUS CM09' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM05: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r7-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS CM05' ).
     READ TABLE res INTO DATA(r8) WITH KEY interfaceid = 'UT08'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM10: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r8-checkstatus ) ) exp = condense( `BASE_QTY_DIFF` ) msg = 'T01.CHECK_STATUS CM10' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM09: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r8-checkstatus ) ) exp = condense( `BASE_UNIT_DIFF` ) msg = 'T01.CHECK_STATUS CM09' ).
     READ TABLE res INTO DATA(r9) WITH KEY interfaceid = 'UT09'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r9-checkstatus ) ) exp = condense( `ITEM_MISMATCH` ) msg = 'T01.CHECK_STATUS CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r9-checkstatus ) ) exp = condense( `BASE_QTY_DIFF` ) msg = 'T01.CHECK_STATUS CM10' ).
     READ TABLE res INTO DATA(r10) WITH KEY interfaceid = 'UT10'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r10-checkstatus ) ) exp = condense( `SAP_EXTRA_ITEM` ) msg = 'T01.CHECK_STATUS CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r10-checkstatus ) ) exp = condense( `ITEM_MISMATCH` ) msg = 'T01.CHECK_STATUS CM06' ).
     READ TABLE res INTO DATA(r11) WITH KEY interfaceid = 'UT11'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS OK: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r11-checkstatus ) ) exp = condense( `OK` ) msg = 'T01.CHECK_STATUS OK' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r11-checkstatus ) ) exp = condense( `SAP_EXTRA_ITEM` ) msg = 'T01.CHECK_STATUS CM07' ).
     READ TABLE res INTO DATA(r12) WITH KEY interfaceid = 'UT12'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM03: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r12-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM03' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS OK: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r12-checkstatus ) ) exp = condense( `OK` ) msg = 'T01.CHECK_STATUS OK' ).
     READ TABLE res INTO DATA(r13) WITH KEY interfaceid = 'UT13'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM04: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r13-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM04' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM01: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r13-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM01' ).
     READ TABLE res INTO DATA(r14) WITH KEY interfaceid = 'UT14'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM08: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r14-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM08' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM02: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r14-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM02' ).
     READ TABLE res INTO DATA(r15) WITH KEY interfaceid = 'UT15'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM05: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r15-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM05' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM03: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r15-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM03' ).
     READ TABLE res INTO DATA(r16) WITH KEY interfaceid = 'UT16'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM09: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r16-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM09' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM04: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r16-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM04' ).
     READ TABLE res INTO DATA(r17) WITH KEY interfaceid = 'UT17'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM10: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r17-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM10' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM08: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r17-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM08' ).
     READ TABLE res INTO DATA(r18) WITH KEY interfaceid = 'UT18'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r18-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM05: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r18-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM05' ).
     READ TABLE res INTO DATA(r19) WITH KEY interfaceid = 'UT19'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r19-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM09: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r19-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM09' ).
     READ TABLE res INTO DATA(r20) WITH KEY interfaceid = 'UT20'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM03: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r20-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM03' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r20-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM10' ).
     READ TABLE res INTO DATA(r21) WITH KEY interfaceid = 'UT21'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM04: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r21-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM04' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r21-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM06' ).
     READ TABLE res INTO DATA(r22) WITH KEY interfaceid = 'UT22'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM08: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r22-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM08' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM19>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r22-checkstatus ) ) exp = condense( `DUPLICATE_LATEST` ) msg = 'T01.CHECK_STATUS 우선 CM19>CM07' ).
     READ TABLE res INTO DATA(r23) WITH KEY interfaceid = 'UT23'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM05: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r23-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM05' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM03: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r23-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM03' ).
     READ TABLE res INTO DATA(r24) WITH KEY interfaceid = 'UT24'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM09: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r24-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM09' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM04: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r24-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM04' ).
     READ TABLE res INTO DATA(r25) WITH KEY interfaceid = 'UT25'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM10: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r25-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM10' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM08: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r25-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM08' ).
     READ TABLE res INTO DATA(r26) WITH KEY interfaceid = 'UT26'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r26-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM05: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r26-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM05' ).
     READ TABLE res INTO DATA(r27) WITH KEY interfaceid = 'UT27'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r27-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM09: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r27-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM09' ).
     READ TABLE res INTO DATA(r28) WITH KEY interfaceid = 'UT28'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM04: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r28-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM04' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r28-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM10' ).
     READ TABLE res INTO DATA(r29) WITH KEY interfaceid = 'UT29'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM08: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r29-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM08' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r29-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM06' ).
     READ TABLE res INTO DATA(r30) WITH KEY interfaceid = 'UT30'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM05: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r30-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM05' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM01>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r30-checkstatus ) ) exp = condense( `PRODUCT_NOT_FOUND` ) msg = 'T01.CHECK_STATUS 우선 CM01>CM07' ).
     READ TABLE res INTO DATA(r31) WITH KEY interfaceid = 'UT31'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM09: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r31-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM09' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM03: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r31-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM03' ).
     READ TABLE res INTO DATA(r32) WITH KEY interfaceid = 'UT32'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM10: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r32-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM10' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM04: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r32-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM04' ).
     READ TABLE res INTO DATA(r33) WITH KEY interfaceid = 'UT33'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r33-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM08: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r33-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM08' ).
     READ TABLE res INTO DATA(r34) WITH KEY interfaceid = 'UT34'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r34-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM05: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r34-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM05' ).
     READ TABLE res INTO DATA(r35) WITH KEY interfaceid = 'UT35'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM08: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r35-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM08' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM09: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r35-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM09' ).
     READ TABLE res INTO DATA(r36) WITH KEY interfaceid = 'UT36'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM05: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r36-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM05' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r36-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM10' ).
     READ TABLE res INTO DATA(r37) WITH KEY interfaceid = 'UT37'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM09: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r37-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM09' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r37-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM06' ).
     READ TABLE res INTO DATA(r38) WITH KEY interfaceid = 'UT38'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM10: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r38-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM10' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM02>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r38-checkstatus ) ) exp = condense( `PRODUCT_AMBIGUOUS` ) msg = 'T01.CHECK_STATUS 우선 CM02>CM07' ).
     READ TABLE res INTO DATA(r39) WITH KEY interfaceid = 'UT39'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r39-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM04: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r39-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM04' ).
     READ TABLE res INTO DATA(r40) WITH KEY interfaceid = 'UT40'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r40-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM08: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r40-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM08' ).
     READ TABLE res INTO DATA(r41) WITH KEY interfaceid = 'UT41'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM05: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r41-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM05' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM05: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r41-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM05' ).
     READ TABLE res INTO DATA(r42) WITH KEY interfaceid = 'UT42'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM09: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r42-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM09' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM09: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r42-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM09' ).
     READ TABLE res INTO DATA(r43) WITH KEY interfaceid = 'UT43'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM10: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r43-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM10' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r43-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM10' ).
     READ TABLE res INTO DATA(r44) WITH KEY interfaceid = 'UT44'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r44-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r44-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM06' ).
     READ TABLE res INTO DATA(r45) WITH KEY interfaceid = 'UT45'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r45-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM03>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r45-checkstatus ) ) exp = condense( `PLANT_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM03>CM07' ).
     READ TABLE res INTO DATA(r46) WITH KEY interfaceid = 'UT46'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM05>CM09: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r46-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS 우선 CM05>CM09' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM08: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r46-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM08' ).
     READ TABLE res INTO DATA(r47) WITH KEY interfaceid = 'UT47'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM05>CM10: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r47-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS 우선 CM05>CM10' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM05: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r47-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM05' ).
     READ TABLE res INTO DATA(r48) WITH KEY interfaceid = 'UT48'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM05>CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r48-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS 우선 CM05>CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM09: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r48-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM09' ).
     READ TABLE res INTO DATA(r49) WITH KEY interfaceid = 'UT49'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM05>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r49-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS 우선 CM05>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r49-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM10' ).
     READ TABLE res INTO DATA(r50) WITH KEY interfaceid = 'UT50'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM09>CM10: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r50-checkstatus ) ) exp = condense( `BASE_UNIT_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM09>CM10' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r50-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM06' ).
     READ TABLE res INTO DATA(r51) WITH KEY interfaceid = 'UT51'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM09>CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r51-checkstatus ) ) exp = condense( `BASE_UNIT_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM09>CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM04>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r51-checkstatus ) ) exp = condense( `USAGE_NOT_MAPPED` ) msg = 'T01.CHECK_STATUS 우선 CM04>CM07' ).
     READ TABLE res INTO DATA(r52) WITH KEY interfaceid = 'UT52'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM09>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r52-checkstatus ) ) exp = condense( `BASE_UNIT_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM09>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM05: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r52-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM05' ).
     READ TABLE res INTO DATA(r53) WITH KEY interfaceid = 'UT53'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM10>CM06: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r53-checkstatus ) ) exp = condense( `BASE_QTY_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM10>CM06' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM09: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r53-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM09' ).
     READ TABLE res INTO DATA(r54) WITH KEY interfaceid = 'UT54'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM10>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r54-checkstatus ) ) exp = condense( `BASE_QTY_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM10>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r54-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM10' ).
     READ TABLE res INTO DATA(r55) WITH KEY interfaceid = 'UT55'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM06>CM07: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r55-checkstatus ) ) exp = condense( `ITEM_MISMATCH` ) msg = 'T01.CHECK_STATUS 우선 CM06>CM07' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r55-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM06' ).
     READ TABLE res INTO DATA(r56) WITH KEY interfaceid = 'UT56'.
-    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM10 경계=: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r56-checkstatus ) ) exp = condense( `ITEM_MISMATCH` ) msg = 'T01.CHECK_STATUS CM10 경계=' ).
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM08>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r56-checkstatus ) ) exp = condense( `SAP_BOM_DELETED` ) msg = 'T01.CHECK_STATUS 우선 CM08>CM07' ).
     READ TABLE res INTO DATA(r57) WITH KEY interfaceid = 'UT57'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM05>CM09: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r57-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS 우선 CM05>CM09' ).
+    READ TABLE res INTO DATA(r58) WITH KEY interfaceid = 'UT58'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM05>CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r58-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS 우선 CM05>CM10' ).
+    READ TABLE res INTO DATA(r59) WITH KEY interfaceid = 'UT59'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM05>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r59-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS 우선 CM05>CM06' ).
+    READ TABLE res INTO DATA(r60) WITH KEY interfaceid = 'UT60'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM05>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r60-checkstatus ) ) exp = condense( `SAP_BOM_MISSING` ) msg = 'T01.CHECK_STATUS 우선 CM05>CM07' ).
+    READ TABLE res INTO DATA(r61) WITH KEY interfaceid = 'UT61'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM09>CM10: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r61-checkstatus ) ) exp = condense( `BASE_UNIT_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM09>CM10' ).
+    READ TABLE res INTO DATA(r62) WITH KEY interfaceid = 'UT62'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM09>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r62-checkstatus ) ) exp = condense( `BASE_UNIT_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM09>CM06' ).
+    READ TABLE res INTO DATA(r63) WITH KEY interfaceid = 'UT63'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM09>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r63-checkstatus ) ) exp = condense( `BASE_UNIT_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM09>CM07' ).
+    READ TABLE res INTO DATA(r64) WITH KEY interfaceid = 'UT64'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM10>CM06: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r64-checkstatus ) ) exp = condense( `BASE_QTY_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM10>CM06' ).
+    READ TABLE res INTO DATA(r65) WITH KEY interfaceid = 'UT65'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM10>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r65-checkstatus ) ) exp = condense( `BASE_QTY_DIFF` ) msg = 'T01.CHECK_STATUS 우선 CM10>CM07' ).
+    READ TABLE res INTO DATA(r66) WITH KEY interfaceid = 'UT66'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS 우선 CM06>CM07: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r66-checkstatus ) ) exp = condense( `ITEM_MISMATCH` ) msg = 'T01.CHECK_STATUS 우선 CM06>CM07' ).
+    READ TABLE res INTO DATA(r67) WITH KEY interfaceid = 'UT67'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM10 경계=: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r67-checkstatus ) ) exp = condense( `ITEM_MISMATCH` ) msg = 'T01.CHECK_STATUS CM10 경계=' ).
+    READ TABLE res INTO DATA(r68) WITH KEY interfaceid = 'UT68'.
     cl_abap_unit_assert=>assert_subrc( msg = 'T01.CHECK_STATUS CM10 경계+: 행 없음' ).
-    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r57-checkstatus ) ) exp = condense( `BASE_QTY_DIFF` ) msg = 'T01.CHECK_STATUS CM10 경계+' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r68-checkstatus ) ) exp = condense( `BASE_QTY_DIFF` ) msg = 'T01.CHECK_STATUS CM10 경계+' ).
   ENDMETHOD.
 ENDCLASS.
 
@@ -1086,7 +1319,7 @@ CLASS ltc_04 IMPLEMENTATION.
       ( interfaceid = 'UT02'
         checkstatus = 'SAP_EXTRA_ITEM' )
       ( interfaceid = 'UT03'
-        checkstatus = 'V23' ) ).
+        checkstatus = 'V25' ) ).
     env->insert_test_data( inp ).
     SELECT * FROM zi_cih_gsbomchk INTO TABLE @DATA(res).
     READ TABLE res INTO DATA(r1) WITH KEY interfaceid = 'UT01'.
@@ -1180,7 +1413,7 @@ CLASS ltc_06 IMPLEMENTATION.
     DATA inp TYPE STANDARD TABLE OF zi_cih_gbt01l4 WITH EMPTY KEY.
     inp = VALUE #(
       ( interfaceid = 'UT01'
-        billofmaterial = 'V19'
+        billofmaterial = 'V21'
         processstatus = 'Z' )
       ( interfaceid = 'UT02'
         billofmaterial = ''
@@ -1189,7 +1422,7 @@ CLASS ltc_06 IMPLEMENTATION.
         billofmaterial = ''
         processstatus = 'Z' )
       ( interfaceid = 'UT04'
-        billofmaterial = 'V19'
+        billofmaterial = 'V21'
         processstatus = 'C' ) ).
     env->insert_test_data( inp ).
     SELECT * FROM zi_cih_gbt01l5 INTO TABLE @DATA(res).

@@ -19,6 +19,7 @@ key_flag, ref_column, tobe_element, CRITICALITY), 6_선택필드, 7_OP레이아�
     - 6_선택필드 → @UI.selectionField position = 설계서 순서 × 10
     - 7_OP레이아웃 → @UI.facet (HEADER_FIELD_GROUP = purpose #HEADER)
 """
+import tobe_map
 import argparse, json, os, re, sys
 
 
@@ -182,7 +183,7 @@ def main():
     ap.add_argument("--manifest", required=True, help="gen_cds.py 의 manifest.json")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    spec = json.load(open(a.spec, encoding="utf-8"))
+    spec = tobe_map.load(a.spec)
     if spec.get("result") != "PASS":
         sys.exit("설계서 검사 결과가 PASS 가 아님 — 생성하지 않음")
     m = json.load(open(a.manifest, encoding="utf-8"))

@@ -64,9 +64,13 @@ def run(a, m, adt):
         r = adt.s.get(f"{HOST}/sap/bc/adt/repository/informationsystem/search",
                       params={"operation": "quickSearch", "query": a.obsolete_prefix + "*", "maxResults": "500",
                               "objectType": "DDLS/DF"})
-        found = re.findall(r'adtcore:name="([^"]+)" adtcore:packageName="([^"]*)"', r.text)
-        for name, pkg in found:
-            if pkg == a.package and name.upper() not in keep:
+        # quickSearch 결과에는 패키지가 없음 → 남는 후보만 객체 메타데이터로 패키지 확인 (v1.4: 예전엔 한 번도 안 지워졌음)
+        for name in re.findall(r'adtcore:name="([^"]+)"', r.text):
+            if name.upper() in keep:
+                continue
+            meta = adt.s.get(HOST + adt.uri("ddls", name), headers={"Accept": "application/vnd.sap.adt.ddlSource+xml"}).text
+            pkg = re.search(r'<adtcore:packageRef [^>]*adtcore:name="([^"]+)"', meta)
+            if pkg and pkg.group(1) == a.package:
                 print("delete obsolete", name, adt.delete("ddls", name))
     sys.exit(1 if err else 0)
 

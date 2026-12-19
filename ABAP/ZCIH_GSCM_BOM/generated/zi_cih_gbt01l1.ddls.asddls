@@ -8,6 +8,8 @@ define view entity ZI_CIH_GBT01L1
     on  aProdByOld.InterfaceID = p.InterfaceID
   left outer join ZI_CIH_GBP02A as aProdByCode
     on  aProdByCode.InterfaceID = p.InterfaceID
+  left outer join ZI_CIH_GBP18A as aSameLatest
+    on  aSameLatest.InterfaceID = p.InterfaceID
 {
   key p.InterfaceID as InterfaceID,
       p.BOMType as BOMType,
@@ -29,6 +31,8 @@ define view entity ZI_CIH_GBT01L1
       p.BillOfMaterialVariant as BillOfMaterialVariant,
       cast( case when p.ValidFrom < $session.system_date then $session.system_date else p.ValidFrom end as abap.dats ) as CreateValidFrom,
       p.ProcessDate as ProcessDate,
+      p.IsLatest as IsLatest,
+      coalesce( aSameLatest.v_SameKeyLatestCount, 0 ) as SameKeyLatestCount,
       p.b_plan_product_id as b_plan_product_id,
       p.b_facid as b_facid,
       p.b_bom_type as b_bom_type

@@ -91,9 +91,9 @@ EXAMPLE = {
             ("E", "VRKME", "VRKME", "OrderQuantityUnit", {}),
         ]
     ] + [
-        dict(alias="C", asis_field="NAME1", asis_type="NAME1_GP", tobe_field="CustomerName", conversion="OTHER",
+        dict(alias="C", asis_field="NAME1", asis_type="NAME1_GP", tobe_field="CustomerName", conversion="SEMANTIC",
              conversion_rule="CustomerName = KNA1-NAMECOMBINED 앞 80자. NAME1 과 다를 수 있음 (ISS02)"),
-        dict(alias="H", asis_field="VBTYP", asis_type="VBTYPL", tobe_field="(I_SalesOrder 내부 조건)", conversion="OTHER",
+        dict(alias="H", asis_field="VBTYP", asis_type="VBTYPL", tobe_field="-", conversion="IMPLIED",
              conversion_rule="I_SalesOrder / I_SalesOrderItem 은 SDDocumentCategory = 'C' 로 이미 제한됨 → To-Be 에서 조건 불필요"),
     ],
     "3_테이블": [

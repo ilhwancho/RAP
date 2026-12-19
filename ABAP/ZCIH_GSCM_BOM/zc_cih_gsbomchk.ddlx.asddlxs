@@ -59,6 +59,10 @@ annotate entity ZC_CIH_GSBOMCHK with
   BillOfMaterialVariantUsage;
   @UI.fieldGroup: [{ qualifier: 'S01', position: 100 }]
   BillOfMaterialVariant;
+  @UI.hidden: true
+  IsLatest;
+  @UI.fieldGroup: [{ qualifier: 'S05', position: 60 }]
+  SameKeyLatestCount;
   @UI.lineItem: [{ position: 80, type: #WITH_INTENT_BASED_NAVIGATION, semanticObjectAction: 'display' }]
   @UI.fieldGroup: [{ qualifier: 'S02', position: 30 }]
   BillOfMaterial;

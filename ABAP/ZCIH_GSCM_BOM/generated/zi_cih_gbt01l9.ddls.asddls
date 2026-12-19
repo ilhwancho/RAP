@@ -30,13 +30,15 @@ define view entity ZI_CIH_GBT01L9
       p.MismatchItemCount as MismatchItemCount,
       p.ComponentMappingErrorCount as ComponentMappingErrorCount,
       p.SAPOnlyItemCount as SAPOnlyItemCount,
-      cast( case when p.ProdStatus = 'NOT_FOUND' then 'PRODUCT_NOT_FOUND' when p.ProdStatus = 'AMBIGUOUS' then 'PRODUCT_AMBIGUOUS' when p.Plant = '' then 'PLANT_NOT_MAPPED' when p.BillOfMaterialVariantUsage = '' then 'USAGE_NOT_MAPPED' when p.SAPBOMState = 'DELETED' then 'SAP_BOM_DELETED' when p.BillOfMaterial = '' then 'SAP_BOM_MISSING' when p.SAPBaseUnit <> p.BaseUnit then 'BASE_UNIT_DIFF' when abs( get_numeric_value( p.SAPBaseQuantity ) - get_numeric_value( p.BaseQuantity ) ) > 0.001 then 'BASE_QTY_DIFF' when p.MismatchItemCount <> 0 then 'ITEM_MISMATCH' when p.SAPOnlyItemCount <> 0 then 'SAP_EXTRA_ITEM' else 'OK' end as abap.char(20) ) as CheckStatus,
+      cast( case when p.SameKeyLatestCount > 1 then 'DUPLICATE_LATEST' when p.ProdStatus = 'NOT_FOUND' then 'PRODUCT_NOT_FOUND' when p.ProdStatus = 'AMBIGUOUS' then 'PRODUCT_AMBIGUOUS' when p.Plant = '' then 'PLANT_NOT_MAPPED' when p.BillOfMaterialVariantUsage = '' then 'USAGE_NOT_MAPPED' when p.SAPBOMState = 'DELETED' then 'SAP_BOM_DELETED' when p.BillOfMaterial = '' then 'SAP_BOM_MISSING' when p.SAPBaseUnit <> p.BaseUnit then 'BASE_UNIT_DIFF' when abs( get_numeric_value( p.SAPBaseQuantity ) - get_numeric_value( p.BaseQuantity ) ) > 0.001 then 'BASE_QTY_DIFF' when p.MismatchItemCount <> 0 then 'ITEM_MISMATCH' when p.SAPOnlyItemCount <> 0 then 'SAP_EXTRA_ITEM' else 'OK' end as abap.char(20) ) as CheckStatus,
       p.CreateValidFrom as CreateValidFrom,
       p.ProcessDate as ProcessDate,
       @Semantics.quantity.unitOfMeasure: 'SAPBaseUnit'
       p.SAPBaseQuantity as SAPBaseQuantity,
       p.SAPBaseUnit as SAPBaseUnit,
       p.SAPBOMState as SAPBOMState,
+      p.IsLatest as IsLatest,
+      p.SameKeyLatestCount as SameKeyLatestCount,
       p.b_plan_product_id as b_plan_product_id,
       p.b_facid as b_facid,
       p.b_bom_type as b_bom_type

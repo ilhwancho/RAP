@@ -14,6 +14,7 @@
   - 요소 이름은 5_컬럼 tobe_element (설계서 ↔ 시스템 왕복 검증의 기준).
 수량 단위 원천(CONVERT_BEFORE_AGG)은 --units 로 받은 "소스.수량필드=단위필드" 또는 이름 규칙(Quantity→Unit).
 """
+import tobe_map
 import argparse, json, os, re, sys
 from collections import defaultdict
 
@@ -36,7 +37,7 @@ def camel(name):
 
 
 class Gen:
-    def __init__(self, spec, prefix, units=None, stable=True):
+    def __init__(self, spec, prefix, units=None, stable=True, prev_numbers=None):
         sh = spec["sheets"]
         self.prefix = prefix
         self.stable = stable
@@ -47,6 +48,17 @@ class Gen:
         for r in sorted(sh["5_컬럼"], key=lambda r: (r["table_id"], int(r["seq"]))):
             self.cols[r["table_id"]][r["column"]] = r
         self.paths = {r["path_id"]: r for r in sh["4_경로"]}
+        # 경로 → 집계 뷰 번호. 이전 생성 결과의 번호를 그대로 쓴다: 설계서에 경로가 끼어들어도 기존 뷰 이름의
+        # 뜻이 바뀌지 않게 (번호가 밀리면 같은 이름이 다른 경로가 되어 일괄 활성화가 꼬임, v1.4 실측)
+        prev = dict(prev_numbers or {})
+        nxt = max(prev.values(), default=0) + 1
+        self.pnum = {}
+        for pid in self.paths:
+            if pid in prev:
+                self.pnum[pid] = prev[pid]
+            else:
+                self.pnum[pid] = nxt if prev else list(self.paths).index(pid) + 1
+                nxt += 1 if prev else 0
         self.conds = defaultdict(list)
         for r in sorted(sh["4-1_경로조건"], key=lambda r: int(r["seq"])):
             self.conds[r["path_id"]].append(r)
@@ -226,7 +238,7 @@ class Gen:
         raise GenError(f"{t} 레벨 {m} 뷰 없음")
 
     def path_no(self, pid):
-        return list(self.paths).index(pid) + 1
+        return self.pnum[pid]
 
     def jalias(self, pid):
         return "j" + pid.strip("_")
@@ -592,12 +604,16 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--units", nargs="*", default=[], help="소스.수량필드=단위필드")
     ap.add_argument("--no-stable", action="store_true", help="최종 뷰도 접두어+레벨 이름 (비교 실험용)")
+    ap.add_argument("--prev-manifest", help="이전 생성 manifest.json — 경로별 뷰 번호를 이어 씀 (시스템에 배포된 뒤 재생성할 때 필수)")
     a = ap.parse_args()
-    spec = json.load(open(a.spec))
+    spec = tobe_map.load(a.spec)
     if spec.get("result") != "PASS":
         sys.exit("설계서 검사 결과가 PASS 가 아님 → 생성하지 않음")
     units = dict(u.split("=", 1) for u in a.units)
-    g = Gen(spec, a.prefix, units, stable=not a.no_stable)
+    prev = json.load(open(a.prev_manifest)).get("path_numbers") if a.prev_manifest else None
+    if a.prev_manifest and prev is None:
+        sys.exit("--prev-manifest 에 path_numbers 가 없음")
+    g = Gen(spec, a.prefix, units, stable=not a.no_stable, prev_numbers=prev)
     finals = g.run()
     os.makedirs(a.out, exist_ok=True)
     for n, s in g.files.items():
@@ -606,7 +622,8 @@ def main():
                 "levels": {f"{t}.{c}": l for (t, c), l in g.lvl.items()},
                 "elements": {f"{t}.{c}": e for (t, c), e in g.elem.items()},
                 # gen_aunit.py 용: 테이블별 레벨 뷰 순서 (뷰 이름, 레벨)
-                "level_views": {t: [[g.tview(t, L), L] for L in g.levels_of(t)] for t in g.tables}}
+                "level_views": {t: [[g.tview(t, L), L] for L in g.levels_of(t)] for t in g.tables},
+                "path_numbers": g.pnum}
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w"), indent=1, ensure_ascii=False)
     print(f"{len(g.files)} views → {a.out}")
     for t, v in finals.items():

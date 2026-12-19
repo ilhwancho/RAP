@@ -35,6 +35,8 @@ define view entity ZI_CIH_GBT01L6
       p.SAPBaseQuantity as SAPBaseQuantity,
       p.SAPBaseUnit as SAPBaseUnit,
       p.SAPBOMState as SAPBOMState,
+      p.IsLatest as IsLatest,
+      p.SameKeyLatestCount as SameKeyLatestCount,
       p.b_plan_product_id as b_plan_product_id,
       p.b_facid as b_facid,
       p.b_bom_type as b_bom_type
