@@ -54,6 +54,20 @@ class Adt:
         self.s.headers["x-csrf-token"] = csrf_token(self.s)
         self.s.headers["X-sap-adt-sessiontype"] = "stateful"
 
+    def close(self):
+        """stateful 세션 종료 → 이 세션이 잡은 잠금(삭제·생성 객체 포함) 해제.
+        안 하면 스크립트가 끝난 뒤에도 세션 타임아웃(약 30분)까지 'currently editing' 으로 잠김."""
+        try:
+            self.s.get(f"{HOST}/sap/bc/adt/core/discovery", params={"sap-sessioncmd": "logoff"})
+        except Exception:
+            pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
     def uri(self, kind, name):
         return f"{KINDS[kind]['coll']}/{name.lower()}"
 
@@ -104,6 +118,18 @@ class Adt:
         uri = self.uri(kind, name)
         h = self.lock(uri)
         try:
+            if kind == "clas" and part.startswith("includes/") and \
+                    self.s.get(f"{HOST}{uri}/{part}").status_code == 404:
+                # 로컬 테스트 클래스 등 클래스 include 는 처음 쓸 때 만들어야 함
+                inc = {"testclasses": "testclasses", "implementations": "implementations",
+                       "definitions": "definitions", "macros": "macros"}[part.split("/")[1]]
+                r = self.s.post(f"{HOST}{uri}/includes", params={"lockHandle": h},
+                                data=(f'<?xml version="1.0" encoding="UTF-8"?><class:abapClassInclude '
+                                      f'xmlns:class="http://www.sap.com/adt/oo/classes" {ADTCORE} '
+                                      f'adtcore:name="dummy" class:includeType="{inc}"/>').encode(),
+                                headers={"Content-Type": "application/vnd.sap.adt.oo.classincludes+xml"})
+                if r.status_code >= 300:
+                    raise RuntimeError(f"create include {name}/{inc}: {r.status_code} {r.text[:300]}")
             ct = "application/json" if KINDS[kind].get("json") else "text/plain; charset=utf-8"
             r = self.s.put(f"{HOST}{uri}/{part}", params={"lockHandle": h}, data=source.encode("utf-8"),
                            headers={"Content-Type": ct})
@@ -111,6 +137,16 @@ class Adt:
                 raise RuntimeError(f"put {name}/{part}: {r.status_code} {re.sub('<[^>]+>', ' ', r.text)[:500]}")
         finally:
             self.unlock(uri, h)
+
+    def delete(self, kind, name):
+        """lock → DELETE ?lockHandle= (삭제되면 잠금도 사라짐). 다른 객체가 참조하면 실패 → 상태코드·메시지 반환."""
+        uri = self.uri(kind, name)
+        h = self.lock(uri)
+        r = self.s.delete(f"{HOST}{uri}", params={"lockHandle": h})
+        if r.status_code >= 300:
+            self.unlock(uri, h)
+            return f"{r.status_code} {re.sub('<[^>]+>', ' ', r.text)[:300]}"
+        return "deleted"
 
     def deploy(self, kind, name, desc, package, source, part="source/main"):
         if not self.exists(kind, name):
@@ -130,6 +166,27 @@ class Adt:
             obj = re.search(r'objDescr="([^"]*)"', blk)
             msgs.append((t, (obj.group(1) + ": " if obj else "") + txt))
         return msgs
+
+    def aunit(self, cls):
+        """ABAP Unit 실행 → (테스트 메서드 목록, [(제목, 상세)] 실패·예외)."""
+        import html
+        body = ('<?xml version="1.0" encoding="UTF-8"?><aunit:runConfiguration xmlns:aunit="http://www.sap.com/adt/aunit">'
+                '<external><coverage active="false"/></external><options><uriType value="semantic"/>'
+                '<testDeterminationStrategy sameProgram="true" assignedTests="false"/>'
+                '<testRiskLevels harmless="true" dangerous="true" critical="true"/>'
+                '<testDurations short="true" medium="true" long="true"/></options>'
+                f'<adtcore:objectSets {ADTCORE}><objectSet kind="inclusive"><adtcore:objectReferences>'
+                f'<adtcore:objectReference adtcore:uri="{self.uri("clas", cls)}"/>'
+                '</adtcore:objectReferences></objectSet></adtcore:objectSets></aunit:runConfiguration>')
+        r = self.s.post(f"{HOST}/sap/bc/adt/abapunit/testruns", data=body.encode(),
+                        headers={"Content-Type": "application/vnd.sap.adt.abapunit.testruns.config.v4+xml",
+                                 "Accept": "application/vnd.sap.adt.abapunit.testruns.result.v2+xml"})
+        if r.status_code >= 300:
+            raise RuntimeError(f"aunit {cls}: {r.status_code} {re.sub('<[^>]+>', ' ', r.text)[:400]}")
+        methods = re.findall(r'<testMethod [^>]*adtcore:name="([^"]+)"', r.text)
+        alerts = [(html.unescape(t), [html.unescape(d) for d in re.findall(r'<detail text="([^"]*)"', blk)])
+                  for t, blk in re.findall(r'<alert [^>]*>\s*<title>(.*?)</title>(.*?)</alert>', r.text, re.S)]
+        return methods, alerts
 
     def classrun(self, cls):
         r = self.s.post(f"{HOST}/sap/bc/adt/oo/classrun/{cls.upper()}", headers={"Accept": "text/plain"})
@@ -151,6 +208,8 @@ def main():
     ac.add_argument("objs", nargs="+", help="kind:NAME")
     rn = sub.add_parser("run")
     rn.add_argument("cls")
+    au = sub.add_parser("aunit", help="ABAP Unit 실행 (실패 있으면 exit 1)")
+    au.add_argument("cls")
     a = ap.parse_args()
     adt = Adt()
     if a.cmd == "deploy":
@@ -162,6 +221,12 @@ def main():
     elif a.cmd == "activate":
         for t, m in adt.activate([tuple(o.split(":", 1)) for o in a.objs]):
             print(t, m)
+    elif a.cmd == "aunit":
+        ms, al = adt.aunit(a.cls)
+        print(f"{len(ms)} test methods, {len(al)} alerts")
+        for t, d in al:
+            print("FAIL", t, "|", " | ".join(d[:3]))
+        sys.exit(1 if al else 0)
     else:
         print(adt.classrun(a.cls))
 

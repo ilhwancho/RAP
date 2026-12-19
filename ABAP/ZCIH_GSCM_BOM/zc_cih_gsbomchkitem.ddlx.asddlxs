@@ -1,28 +1,55 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'GSCM Item', typeNamePlural: 'GSCM Items', title: { value: 'CompProductId' } }
-@UI.presentationVariant: [{ sortOrder: [{ by: 'ItemSeq', direction: #ASC }] }]
+@UI.headerInfo: { typeName: 'GSCM 아이템 → SAP 비교', typeNamePlural: 'GSCM 아이템 → SAP 비교',
+                  title: { value: 'ItemSequence' }, description: { value: 'ComponentPlanProductID' } }
+@UI.presentationVariant: [{ sortOrder: [ { by: 'ItemSequence', direction: #ASC } ] }]
 annotate entity ZC_CIH_GSBOMCHKITEM with
 {
+  @UI.hidden: true
+  InterfaceID;
   @UI.lineItem: [{ position: 10 }]
-  ItemSeq;
+  ItemSequence;
   @UI.lineItem: [{ position: 20 }]
-  CompProductId;
+  ComponentPlanProductID;
   @UI.lineItem: [{ position: 30 }]
+  GSCMQuantity;
+  @UI.lineItem: [{ position: 35 }]
+  GSCMUnit;
+  @UI.hidden: true
+  CompCntOld;
+  @UI.hidden: true
+  CompOld;
+  @UI.hidden: true
+  CompCntCode;
+  @UI.hidden: true
+  CompCode;
+  @UI.lineItem: [{ position: 42 }]
   CompStatus;
   @UI.lineItem: [{ position: 40 }]
-  CompProduct;
-  @UI.lineItem: [{ position: 50 }]
-  BomItemNo;
-  @UI.lineItem: [{ position: 60 }]
-  GscmQty;
-  @UI.lineItem: [{ position: 70 }]
-  SapItemCnt;
-  @UI.lineItem: [{ position: 80 }]
-  SapQty;
-  @UI.lineItem: [{ position: 90 }]
-  QtyDiff;
-  @UI.lineItem: [{ position: 100, criticality: 'ItemCrit', criticalityRepresentation: #WITH_ICON }]
-  ItemStatus;
+  Component;
   @UI.hidden: true
-  ItemCrit;
+  BillOfMaterial;
+  @UI.hidden: true
+  BillOfMaterialVariant;
+  @UI.hidden: true
+  SAPItemCount;
+  @UI.lineItem: [{ position: 50 }]
+  SAPQuantity;
+  @UI.hidden: true
+  GSCMLineCount;
+  @UI.lineItem: [{ position: 45 }]
+  GSCMQuantityTotal;
+  @UI.lineItem: [{ position: 60 }]
+  QuantityDifference;
+  @UI.lineItem: [{ position: 70, criticality: 'ItemCheckCriticality', criticalityRepresentation: #WITH_ICON }]
+  ItemCheckStatus;
+  @UI.hidden: true
+  ItemCheckCriticality;
+  @UI.hidden: true
+  CheckDate;
+  @UI.lineItem: [{ position: 38 }]
+  ComponentBaseUnit;
+  @UI.hidden: true
+  ComponentPreCheck;
+  @UI.hidden: true
+  BOMItemNumber;
 }

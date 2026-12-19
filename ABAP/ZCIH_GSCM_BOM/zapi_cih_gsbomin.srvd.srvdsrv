@@ -1,0 +1,5 @@
+@EndUserText.label: 'GSCM BOM inbound Web API'
+define service ZAPI_CIH_GSBOMIN {
+  expose ZR_CIH_GSBOMIN     as GSCMBOM;
+  expose ZR_CIH_GSBOMINITEM as GSCMBOMItem;
+}

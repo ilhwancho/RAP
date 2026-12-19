@@ -1,18 +1,31 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'SAP BOM Item', typeNamePlural: 'SAP BOM Items', title: { value: 'Component' } }
-@UI.presentationVariant: [{ sortOrder: [{ by: 'ItemNo', direction: #ASC }] }]
+@UI.headerInfo: { typeName: 'SAP BOM 아이템 → GSCM 역방향', typeNamePlural: 'SAP BOM 아이템 → GSCM 역방향',
+                  title: { value: 'BillOfMaterialItemNumber' }, description: { value: 'BillOfMaterialComponent' } }
+@UI.presentationVariant: [{ sortOrder: [ { by: 'BillOfMaterialItemNumber', direction: #ASC } ] }]
 annotate entity ZC_CIH_GSBOMCHKSAP with
 {
-  @UI.lineItem: [{ position: 10 }]
-  ItemNo;
-  @UI.lineItem: [{ position: 20 }]
-  Component;
-  @UI.lineItem: [{ position: 30 }]
-  SapQty;
-  @UI.lineItem: [{ position: 40 }]
-  GscmMatchCnt;
-  @UI.lineItem: [{ position: 50, criticality: 'ItemCrit', criticalityRepresentation: #WITH_ICON }]
-  ItemStatus;
   @UI.hidden: true
-  ItemCrit;
+  BillOfMaterialCategory;
+  @UI.hidden: true
+  BillOfMaterial;
+  @UI.hidden: true
+  BillOfMaterialVariant;
+  @UI.hidden: true
+  BillOfMaterialItemNodeNumber;
+  @UI.hidden: true
+  BOMInstceInternalChangeNumber;
+  @UI.lineItem: [{ position: 5 }]
+  BillOfMaterialItemNumber;
+  @UI.lineItem: [{ position: 10 }]
+  BillOfMaterialComponent;
+  @UI.lineItem: [{ position: 20 }]
+  BillOfMaterialItemQuantity;
+  @UI.lineItem: [{ position: 25 }]
+  BillOfMaterialItemUnit;
+  @UI.hidden: true
+  InterfaceID;
+  @UI.hidden: true
+  GSCMMatchCount;
+  @UI.lineItem: [{ position: 40 }]
+  SAPItemCheckStatus;
 }

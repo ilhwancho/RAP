@@ -1,0 +1,51 @@
+[
+ {
+  "id": "M1",
+  "view": "zi_cih_gbt01l9",
+  "old": "when p.SAPBOMState = 'DELETED' then 'SAP_BOM_DELETED' when p.BillOfMaterial = '' then 'SAP_BOM_MISSING'",
+  "new": "when p.BillOfMaterial = '' then 'SAP_BOM_MISSING' when p.SAPBOMState = 'DELETED' then 'SAP_BOM_DELETED'",
+  "why": "규칙 순서 바꿈 (BOM 삭제보다 BOM 없음 먼저)"
+ },
+ {
+  "id": "M2",
+  "view": "zi_cih_gbt01l9",
+  "old": ") > 0.001 then 'BASE_QTY_DIFF'",
+  "new": ") >= 0.001 then 'BASE_QTY_DIFF'",
+  "why": "허용오차 경계 > → >="
+ },
+ {
+  "id": "M3",
+  "view": "zi_cih_gsbomchk",
+  "old": "'SAP_EXTRA_ITEM' then 2",
+  "new": "'SAP_EXTRA_ITEM' then 1",
+  "why": "신호등 값 2→1"
+ },
+ {
+  "id": "M4",
+  "view": "zi_cih_gbt01l2",
+  "old": "when p.ProdCntOld > 1 then",
+  "new": "when p.ProdCntOld >= 1 then",
+  "why": "다건 판정 > 1 → >= 1"
+ },
+ {
+  "id": "M5",
+  "view": "zi_cih_gbt02l7",
+  "old": "when p.SAPItemCount > p.GSCMLineCount then",
+  "new": "when p.SAPItemCount >= p.GSCMLineCount then",
+  "why": "중복 판정 > → >="
+ },
+ {
+  "id": "M6",
+  "view": "zi_cih_gbt02l3",
+  "old": "case when p.CompStatus = 'OK' and p.CompCntOld = 1 then p.CompOld when p.CompStatus = 'OK' then p.CompCode",
+  "new": "case when p.CompStatus = 'OK' and p.CompCntCode = 1 then p.CompCode when p.CompStatus = 'OK' then p.CompOld",
+  "why": "자재 매핑 우선순위 (구자재번호 ↔ 공통코드) 뒤바꿈"
+ },
+ {
+  "id": "M7",
+  "view": "zi_cih_gbt02l7",
+  "old": "when p.BillOfMaterial = '' then 'NO_SAP_BOM' when p.SAPItemCount < 1 then 'SAP_ITEM_MISSING'",
+  "new": "when p.SAPItemCount < 1 then 'SAP_ITEM_MISSING' when p.BillOfMaterial = '' then 'NO_SAP_BOM'",
+  "why": "아이템 규칙 순서 바꿈"
+ }
+]

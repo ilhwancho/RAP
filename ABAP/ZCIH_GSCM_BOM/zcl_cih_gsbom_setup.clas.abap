@@ -1,7 +1,7 @@
 "! <p>GSCM BOM 시나리오 테스트 데이터 셋업 (가상 반도체 BOM)</p>
 "! 1) 테스트 자재 ZGS* 생성 (없을 때만, I_ProductTP_2 EML) — 플랜트 4310·4330
 "! 2) 공통코드 MAT_MAP / FAC_PLANT / BOM_TYPE_USAGE 재적재
-"! 3) GSCM 수신 데이터 GS0000~GS0013 적재 (없을 때만 → 처리 상태 보존)
+"! 3) GSCM 수신 데이터 GS0000~GS0013, GS0015~GS0017 (v1.3 TC17~TC19) 적재 (없을 때만 → 처리 상태 보존)
 CLASS zcl_cih_gsbom_setup DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES if_oo_adt_classrun.
@@ -43,10 +43,14 @@ CLASS zcl_cih_gsbom_setup IMPLEMENTATION.
       ( product = 'ZGSPKG11' type = 'FERT' unit = 'ST' oldid = 'D5P16G-FBGA-11' text = 'PKG test 11 SAP extra item' )
       ( product = 'ZGSPKG12' type = 'FERT' unit = 'ST' oldid = 'D5P16G-FBGA-12' text = 'PKG test 12 SAP item missing' )
       ( product = 'ZGSPKG13' type = 'FERT' unit = 'ST' oldid = 'D5P16G-FBGA-13' text = 'PKG test 13 SAP item duplicate' )
+      ( product = 'ZGSPKG15' type = 'FERT' unit = 'ST' oldid = 'H3P16G-HBM-15'  text = 'HBM PKG die stack (TC17)' )
+      ( product = 'ZGSPKG16' type = 'FERT' unit = 'ST' oldid = 'D5P16G-FBGA-16' text = 'PKG test 16 base qty (TC18)' )
+      ( product = 'ZGSPKG17' type = 'FERT' unit = 'ST' oldid = 'D5P16G-FBGA-17' text = 'PKG test 17 BOM deleted (TC19)' )
       ( product = 'ZGSAMB01' type = 'FERT' unit = 'ST' oldid = 'AMB-PKG-01'     text = 'Ambiguous header (old id)' )
       ( product = 'ZGSAMB02' type = 'FERT' unit = 'ST' oldid = ''               text = 'Ambiguous header (common code)' )
       " 반제품
       ( product = 'ZGSDIE01' type = 'HALB' unit = 'ST' oldid = 'D5D16G-DIE'     text = 'DDR5 16Gb die' )
+      ( product = 'ZGSDIE02' type = 'HALB' unit = 'ST' oldid = 'HBM-DIE-16G'    text = 'HBM 16Gb core die' )
       ( product = 'ZGSWAF01' type = 'HALB' unit = 'ST' oldid = 'D5W16G-WAF'     text = 'DDR5 16Gb wafer' )
       " 원자재
       ( product = 'ZGSSUB01' type = 'ROH'  unit = 'ST' oldid = ''               text = 'FBGA substrate 78 ball' )
@@ -171,7 +175,11 @@ CLASS zcl_cih_gsbom_setup IMPLEMENTATION.
       ( if_id = 'GS0010' bom_type = 'PKG' plan_product_id = 'D5P16G-FBGA-10' facid = 'FAB-ICN' valid_from = lc_vf base_qty = 1 base_unit = 'ST' if_date = today latest_flag = 'X' )
       ( if_id = 'GS0011' bom_type = 'PKG' plan_product_id = 'D5P16G-FBGA-11' facid = 'FAB-ICN' valid_from = lc_vf base_qty = 1 base_unit = 'ST' if_date = today latest_flag = 'X' )
       ( if_id = 'GS0012' bom_type = 'PKG' plan_product_id = 'D5P16G-FBGA-12' facid = 'FAB-ICN' valid_from = lc_vf base_qty = 1 base_unit = 'ST' if_date = today latest_flag = 'X' )
-      ( if_id = 'GS0013' bom_type = 'PKG' plan_product_id = 'D5P16G-FBGA-13' facid = 'FAB-ICN' valid_from = lc_vf base_qty = 1 base_unit = 'ST' if_date = today latest_flag = 'X' ) ).
+      ( if_id = 'GS0013' bom_type = 'PKG' plan_product_id = 'D5P16G-FBGA-13' facid = 'FAB-ICN' valid_from = lc_vf base_qty = 1 base_unit = 'ST' if_date = today latest_flag = 'X' )
+      " v1.3: GS0015 HBM 다이 적층 (같은 다이 2줄, H1 R-1) / GS0016 기준수량 변경 (H2 P-1) / GS0017 BOM 삭제 (H2 P-5)
+      ( if_id = 'GS0015' bom_type = 'PKG' plan_product_id = 'H3P16G-HBM-15' facid = 'FAB-ICN' valid_from = lc_vf base_qty = 1 base_unit = 'ST' if_date = today latest_flag = 'X' )
+      ( if_id = 'GS0016' bom_type = 'PKG' plan_product_id = 'D5P16G-FBGA-16' facid = 'FAB-ICN' valid_from = lc_vf base_qty = 1 base_unit = 'ST' if_date = today latest_flag = 'X' )
+      ( if_id = 'GS0017' bom_type = 'PKG' plan_product_id = 'D5P16G-FBGA-17' facid = 'FAB-ICN' valid_from = lc_vf base_qty = 1 base_unit = 'ST' if_date = today latest_flag = 'X' ) ).
     lt_i = VALUE #(
       ( if_id = 'GS0000' item_seq = '0001' comp_product_id = 'D5D16G-DIE' comp_qty = '1' comp_unit = 'ST' )
       ( if_id = 'GS0001' item_seq = '0001' comp_product_id = 'D5D16G-DIE' comp_qty = '1' comp_unit = 'ST' )
@@ -200,7 +208,14 @@ CLASS zcl_cih_gsbom_setup IMPLEMENTATION.
       ( if_id = 'GS0012' item_seq = '0001' comp_product_id = 'D5D16G-DIE' comp_qty = '1' comp_unit = 'ST' )
       ( if_id = 'GS0012' item_seq = '0002' comp_product_id = 'SUB-FBGA78' comp_qty = '1' comp_unit = 'ST' )
       ( if_id = 'GS0013' item_seq = '0001' comp_product_id = 'D5D16G-DIE' comp_qty = '1' comp_unit = 'ST' )
-      ( if_id = 'GS0013' item_seq = '0002' comp_product_id = 'SUB-FBGA78' comp_qty = '1' comp_unit = 'ST' ) ).
+      ( if_id = 'GS0013' item_seq = '0002' comp_product_id = 'SUB-FBGA78' comp_qty = '1' comp_unit = 'ST' )
+      ( if_id = 'GS0015' item_seq = '0001' comp_product_id = 'HBM-DIE-16G' comp_qty = '4' comp_unit = 'ST' )
+      ( if_id = 'GS0015' item_seq = '0002' comp_product_id = 'HBM-DIE-16G' comp_qty = '4' comp_unit = 'ST' )
+      ( if_id = 'GS0015' item_seq = '0003' comp_product_id = 'SUB-FBGA78' comp_qty = '1' comp_unit = 'ST' )
+      ( if_id = 'GS0016' item_seq = '0001' comp_product_id = 'D5D16G-DIE' comp_qty = '1' comp_unit = 'ST' )
+      ( if_id = 'GS0016' item_seq = '0002' comp_product_id = 'SUB-FBGA78' comp_qty = '1' comp_unit = 'ST' )
+      ( if_id = 'GS0017' item_seq = '0001' comp_product_id = 'D5D16G-DIE' comp_qty = '1' comp_unit = 'ST' )
+      ( if_id = 'GS0017' item_seq = '0002' comp_product_id = 'SUB-FBGA78' comp_qty = '1' comp_unit = 'ST' ) ).
 
     SELECT if_id FROM zat_cih_gsbomh INTO TABLE @DATA(lt_exist).
     LOOP AT lt_h INTO DATA(h) WHERE if_id IS NOT INITIAL.

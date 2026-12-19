@@ -1,0 +1,288 @@
+{
+ "finals": {
+  "T01": "ZI_CIH_GSBOMCHK",
+  "T02": "ZI_CIH_GSBOMCHKITEM",
+  "T03": "ZI_CIH_GSBOMCHKSAP"
+ },
+ "views": [
+  "ZI_CIH_GBT01L0",
+  "ZI_CIH_GBP01R",
+  "ZI_CIH_GBP01A",
+  "ZI_CIH_GBP02R",
+  "ZI_CIH_GBP02A",
+  "ZI_CIH_GBT01L1",
+  "ZI_CIH_GBT01L2",
+  "ZI_CIH_GBT01L3",
+  "ZI_CIH_GBT01L4",
+  "ZI_CIH_GBT01L5",
+  "ZI_CIH_GBP07R",
+  "ZI_CIH_GBP07A",
+  "ZI_CIH_GBT01L6",
+  "ZI_CIH_GBP06R",
+  "ZI_CIH_GBP06A",
+  "ZI_CIH_GBP08R",
+  "ZI_CIH_GBP08A",
+  "ZI_CIH_GBT01L8",
+  "ZI_CIH_GBT01L9",
+  "ZI_CIH_GSBOMCHK",
+  "ZI_CIH_GBT02L0",
+  "ZI_CIH_GBP10R",
+  "ZI_CIH_GBP10A",
+  "ZI_CIH_GBP11R",
+  "ZI_CIH_GBP11A",
+  "ZI_CIH_GBP14R",
+  "ZI_CIH_GBP14A",
+  "ZI_CIH_GBT02L1",
+  "ZI_CIH_GBT02L2",
+  "ZI_CIH_GBT02L3",
+  "ZI_CIH_GBT02L4",
+  "ZI_CIH_GBT02L5",
+  "ZI_CIH_GBP13R",
+  "ZI_CIH_GBP13A",
+  "ZI_CIH_GBT02L6",
+  "ZI_CIH_GBT02L7",
+  "ZI_CIH_GSBOMCHKITEM",
+  "ZI_CIH_GBT03L5",
+  "ZI_CIH_GBP17R",
+  "ZI_CIH_GBP17A",
+  "ZI_CIH_GBT03L6",
+  "ZI_CIH_GSBOMCHKSAP"
+ ],
+ "levels": {
+  "T01.IF_ID": 0,
+  "T01.BOM_TYPE": 0,
+  "T01.PLAN_PRODUCT_ID": 0,
+  "T01.FACID": 0,
+  "T01.IF_DATE": 0,
+  "T01.VALID_FROM": 0,
+  "T01.BASE_QTY": 0,
+  "T01.BASE_UNIT": 0,
+  "T01.PROC_STATUS": 0,
+  "T01.PROC_MSG": 0,
+  "T01.PROD_CNT_OLD": 1,
+  "T01.PROD_OLD": 1,
+  "T01.PROD_CNT_CODE": 1,
+  "T01.PROD_CODE": 1,
+  "T01.PROD_STATUS": 2,
+  "T01.PRODUCT": 3,
+  "T01.PLANT": 0,
+  "T01.BOM_USAGE": 0,
+  "T01.BOM_ALT": 0,
+  "T01.SAP_BOM_NO": 4,
+  "T01.ERR_ITEM_CNT": 8,
+  "T01.COMP_ERR_CNT": 6,
+  "T01.SAP_ONLY_CNT": 8,
+  "T01.CHECK_STATUS": 9,
+  "T01.CHECK_CRIT": 10,
+  "T01.CREATE_FROM": 1,
+  "T01.PROC_DATE": 0,
+  "T01.SAP_BASE_QTY": 5,
+  "T01.SAP_BASE_UNIT": 5,
+  "T01.SAP_BOM_STATE": 5,
+  "T02.IF_ID": 0,
+  "T02.ITEM_SEQ": 0,
+  "T02.COMP_PRODUCT_ID": 0,
+  "T02.GSCM_QTY": 0,
+  "T02.GSCM_UNIT": 0,
+  "T02.COMP_CNT_OLD": 1,
+  "T02.COMP_OLD": 1,
+  "T02.COMP_CNT_CODE": 1,
+  "T02.COMP_CODE": 1,
+  "T02.COMP_STATUS": 2,
+  "T02.COMP_PRODUCT": 3,
+  "T02.SAP_BOM_NO": 5,
+  "T02.BOM_ALT": 5,
+  "T02.SAP_ITEM_CNT": 6,
+  "T02.SAP_QTY": 6,
+  "T02.QTY_DIFF": 7,
+  "T02.ITEM_STATUS": 7,
+  "T02.ITEM_CRIT": 8,
+  "T02.BOM_ITEM_NO": 1,
+  "T02.CHECK_DATE": 5,
+  "T02.GSCM_LINE_CNT": 1,
+  "T02.GSCM_QTY_TOTAL": 1,
+  "T02.COMP_BASE_UNIT": 4,
+  "T02.COMP_CHECK": 5,
+  "T03.BOM_CAT": 5,
+  "T03.BOM_NO": 5,
+  "T03.BOM_ALT": 5,
+  "T03.ITEM_NODE": 5,
+  "T03.ITEM_CHG": 5,
+  "T03.ITEM_NO": 5,
+  "T03.COMPONENT": 5,
+  "T03.SAP_QTY": 5,
+  "T03.SAP_UNIT": 5,
+  "T03.IF_ID": 5,
+  "T03.GSCM_MATCH_CNT": 6,
+  "T03.ITEM_STATUS": 7
+ },
+ "elements": {
+  "T01.IF_ID": "InterfaceID",
+  "T01.BOM_TYPE": "BOMType",
+  "T01.PLAN_PRODUCT_ID": "PlanProductID",
+  "T01.FACID": "FactoryID",
+  "T01.IF_DATE": "InterfaceDate",
+  "T01.VALID_FROM": "ValidFrom",
+  "T01.BASE_QTY": "BaseQuantity",
+  "T01.BASE_UNIT": "BaseUnit",
+  "T01.PROC_STATUS": "ProcessStatus",
+  "T01.PROC_MSG": "ProcessMessage",
+  "T01.PROD_CNT_OLD": "ProdCntOld",
+  "T01.PROD_OLD": "ProdOld",
+  "T01.PROD_CNT_CODE": "ProdCntCode",
+  "T01.PROD_CODE": "ProdCode",
+  "T01.PROD_STATUS": "ProdStatus",
+  "T01.PRODUCT": "Product",
+  "T01.PLANT": "Plant",
+  "T01.BOM_USAGE": "BillOfMaterialVariantUsage",
+  "T01.BOM_ALT": "BillOfMaterialVariant",
+  "T01.SAP_BOM_NO": "BillOfMaterial",
+  "T01.ERR_ITEM_CNT": "MismatchItemCount",
+  "T01.COMP_ERR_CNT": "ComponentMappingErrorCount",
+  "T01.SAP_ONLY_CNT": "SAPOnlyItemCount",
+  "T01.CHECK_STATUS": "CheckStatus",
+  "T01.CHECK_CRIT": "CheckStatusCriticality",
+  "T01.CREATE_FROM": "CreateValidFrom",
+  "T01.PROC_DATE": "ProcessDate",
+  "T01.SAP_BASE_QTY": "SAPBaseQuantity",
+  "T01.SAP_BASE_UNIT": "SAPBaseUnit",
+  "T01.SAP_BOM_STATE": "SAPBOMState",
+  "T02.IF_ID": "InterfaceID",
+  "T02.ITEM_SEQ": "ItemSequence",
+  "T02.COMP_PRODUCT_ID": "ComponentPlanProductID",
+  "T02.GSCM_QTY": "GSCMQuantity",
+  "T02.GSCM_UNIT": "GSCMUnit",
+  "T02.COMP_CNT_OLD": "CompCntOld",
+  "T02.COMP_OLD": "CompOld",
+  "T02.COMP_CNT_CODE": "CompCntCode",
+  "T02.COMP_CODE": "CompCode",
+  "T02.COMP_STATUS": "CompStatus",
+  "T02.COMP_PRODUCT": "Component",
+  "T02.SAP_BOM_NO": "BillOfMaterial",
+  "T02.BOM_ALT": "BillOfMaterialVariant",
+  "T02.SAP_ITEM_CNT": "SAPItemCount",
+  "T02.SAP_QTY": "SAPQuantity",
+  "T02.QTY_DIFF": "QuantityDifference",
+  "T02.ITEM_STATUS": "ItemCheckStatus",
+  "T02.ITEM_CRIT": "ItemCheckCriticality",
+  "T02.BOM_ITEM_NO": "BOMItemNumber",
+  "T02.CHECK_DATE": "CheckDate",
+  "T02.GSCM_LINE_CNT": "GSCMLineCount",
+  "T02.GSCM_QTY_TOTAL": "GSCMQuantityTotal",
+  "T02.COMP_BASE_UNIT": "ComponentBaseUnit",
+  "T02.COMP_CHECK": "ComponentPreCheck",
+  "T03.BOM_CAT": "BillOfMaterialCategory",
+  "T03.BOM_NO": "BillOfMaterial",
+  "T03.BOM_ALT": "BillOfMaterialVariant",
+  "T03.ITEM_NODE": "BillOfMaterialItemNodeNumber",
+  "T03.ITEM_CHG": "BOMInstceInternalChangeNumber",
+  "T03.ITEM_NO": "BillOfMaterialItemNumber",
+  "T03.COMPONENT": "BillOfMaterialComponent",
+  "T03.SAP_QTY": "BillOfMaterialItemQuantity",
+  "T03.SAP_UNIT": "BillOfMaterialItemUnit",
+  "T03.IF_ID": "InterfaceID",
+  "T03.GSCM_MATCH_CNT": "GSCMMatchCount",
+  "T03.ITEM_STATUS": "SAPItemCheckStatus"
+ },
+ "level_views": {
+  "T01": [
+   [
+    "ZI_CIH_GBT01L0",
+    0
+   ],
+   [
+    "ZI_CIH_GBT01L1",
+    1
+   ],
+   [
+    "ZI_CIH_GBT01L2",
+    2
+   ],
+   [
+    "ZI_CIH_GBT01L3",
+    3
+   ],
+   [
+    "ZI_CIH_GBT01L4",
+    4
+   ],
+   [
+    "ZI_CIH_GBT01L5",
+    5
+   ],
+   [
+    "ZI_CIH_GBT01L6",
+    6
+   ],
+   [
+    "ZI_CIH_GBT01L8",
+    8
+   ],
+   [
+    "ZI_CIH_GBT01L9",
+    9
+   ],
+   [
+    "ZI_CIH_GSBOMCHK",
+    10
+   ]
+  ],
+  "T02": [
+   [
+    "ZI_CIH_GBT02L0",
+    0
+   ],
+   [
+    "ZI_CIH_GBT02L1",
+    1
+   ],
+   [
+    "ZI_CIH_GBT02L2",
+    2
+   ],
+   [
+    "ZI_CIH_GBT02L3",
+    3
+   ],
+   [
+    "ZI_CIH_GBT02L4",
+    4
+   ],
+   [
+    "ZI_CIH_GBT02L5",
+    5
+   ],
+   [
+    "ZI_CIH_GBT02L6",
+    6
+   ],
+   [
+    "ZI_CIH_GBT02L7",
+    7
+   ],
+   [
+    "ZI_CIH_GSBOMCHKITEM",
+    8
+   ]
+  ],
+  "T03": [
+   [
+    "ZI_CIH_GBT03L5",
+    5
+   ],
+   [
+    "ZI_CIH_GBT03L6",
+    6
+   ],
+   [
+    "ZI_CIH_GSBOMCHKSAP",
+    7
+   ]
+  ]
+ },
+ "consumption": {
+  "T01": "ZC_CIH_GSBOMCHK",
+  "T02": "ZC_CIH_GSBOMCHKITEM",
+  "T03": "ZC_CIH_GSBOMCHKSAP"
+ }
+}

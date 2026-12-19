@@ -1,85 +1,89 @@
 @Metadata.layer: #CORE
-@UI.headerInfo: { typeName: 'GSCM BOM Check', typeNamePlural: 'GSCM BOM Checks',
-                  title: { value: 'IfId' }, description: { value: 'PlanProductId' } }
-@UI.presentationVariant: [{ sortOrder: [{ by: 'IfId', direction: #ASC }] }]
+@UI.headerInfo: { typeName: 'GSCM BOM 헤더 체크', typeNamePlural: 'GSCM BOM 헤더 체크',
+                  title: { value: 'InterfaceID' }, description: { value: 'CheckStatus' } }
+@UI.presentationVariant: [{ sortOrder: [ { by: 'InterfaceDate', direction: #DESC }, { by: 'InterfaceID', direction: #DESC } ] }]
 annotate entity ZC_CIH_GSBOMCHK with
 {
-  // 설계서 7_OP레이아웃 S01~S04
   @UI.facet: [
-    { id: 'S01', purpose: #HEADER, type: #FIELDGROUP_REFERENCE, targetQualifier: 'S01', label: 'GSCM → SAP', position: 10 },
-    { id: 'S02', type: #FIELDGROUP_REFERENCE, targetQualifier: 'S02', label: 'Create / Check Result', position: 20 },
-    { id: 'S02M', type: #FIELDGROUP_REFERENCE, targetQualifier: 'S02M', label: 'Mapping Detail', position: 25 },
-    { id: 'S03', type: #LINEITEM_REFERENCE, targetElement: '_Item', label: 'GSCM Items vs SAP', position: 30 },
-    { id: 'S04', type: #LINEITEM_REFERENCE, targetElement: '_SapItem', label: 'SAP BOM Items (reverse)', position: 40 } ]
+    { id: 'S01', purpose: #HEADER, type: #FIELDGROUP_REFERENCE, targetQualifier: 'S01', label: 'GSCM → SAP 도출', position: 10 },
+    { id: 'S02', type: #FIELDGROUP_REFERENCE, targetQualifier: 'S02', label: '생성·체크 결과', position: 20 },
+    { id: 'S05', type: #FIELDGROUP_REFERENCE, targetQualifier: 'S05', label: '매핑 상세', position: 30 },
+    { id: 'S03', type: #LINEITEM_REFERENCE, targetElement: '_T02', label: 'GSCM 아이템 비교', position: 40 },
+    { id: 'S04', type: #LINEITEM_REFERENCE, targetElement: '_T03', label: 'SAP BOM 아이템 (역방향)', position: 50 } ]
   @UI.lineItem: [{ position: 10 }]
   @UI.fieldGroup: [{ qualifier: 'S01', position: 10 }]
-  IfId;
+  InterfaceID;
   @UI.lineItem: [{ position: 20 }]
   @UI.selectionField: [{ position: 20 }]
   @UI.fieldGroup: [{ qualifier: 'S01', position: 20 }]
-  BomType;
+  BOMType;
   @UI.lineItem: [{ position: 30 }]
   @UI.fieldGroup: [{ qualifier: 'S01', position: 30 }]
-  PlanProductId;
+  PlanProductID;
   @UI.lineItem: [{ position: 40 }]
   @UI.fieldGroup: [{ qualifier: 'S01', position: 40 }]
-  FacId;
+  FactoryID;
   @UI.lineItem: [{ position: 50 }]
-  @UI.fieldGroup: [{ qualifier: 'S01', position: 50 }]
-  Product;
-  @UI.lineItem: [{ position: 60 }]
-  @UI.selectionField: [{ position: 30 }]
-  @UI.fieldGroup: [{ qualifier: 'S01', position: 60 }]
-  @Consumption.valueHelpDefinition: [{ entity: { name: 'I_PlantStdVH', element: 'Plant' } }]
-  Plant;
-  @UI.fieldGroup: [{ qualifier: 'S01', position: 70 }]
-  BomUsage;
-  @UI.fieldGroup: [{ qualifier: 'S01', position: 80 }]
-  BomAlt;
-  @UI.lineItem: [{ position: 70 }]
   @UI.selectionField: [{ position: 10 }]
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 10 }]
-  IfDate;
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 20 }]
+  InterfaceDate;
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 50 }]
   ValidFrom;
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 30 }]
-  CreateFrom;
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 40 }]
-  BaseQty;
-  @UI.lineItem: [{ position: 80, type: #WITH_INTENT_BASED_NAVIGATION, semanticObjectAction: 'display' }]
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 50 }]
-  SapBomNo;
-  @UI.lineItem: [{ position: 90 }]
-  @UI.selectionField: [{ position: 50 }]
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 60 }]
-  ProcStatus;
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 70 }]
-  ProcMsg;
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 80 }]
-  ProcDate;
-  @UI.lineItem: [{ position: 15, criticality: 'CheckCrit', criticalityRepresentation: #WITH_ICON }]
-  @UI.selectionField: [{ position: 40 }]
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 5, criticality: 'CheckCrit' }]
-  CheckStatus;
-  @UI.lineItem: [{ position: 16 }]
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 90 }]
-  ErrItemCnt;
-  @UI.lineItem: [{ position: 17 }]
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 100 }]
-  CompErrCnt;
-  @UI.lineItem: [{ position: 18 }]
-  @UI.fieldGroup: [{ qualifier: 'S02', position: 110 }]
-  SapOnlyCnt;
-  @UI.fieldGroup: [{ qualifier: 'S02M', position: 10 }]
-  ProdStatus;
-  @UI.fieldGroup: [{ qualifier: 'S02M', position: 20 }]
-  ProdCntOld;
-  @UI.fieldGroup: [{ qualifier: 'S02M', position: 30 }]
-  ProdOld;
-  @UI.fieldGroup: [{ qualifier: 'S02M', position: 40 }]
-  ProdCntCode;
-  @UI.fieldGroup: [{ qualifier: 'S02M', position: 50 }]
-  ProdCode;
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 60 }]
+  BaseQuantity;
   @UI.hidden: true
-  CheckCrit;
+  BaseUnit;
+  @UI.lineItem: [{ position: 55 }]
+  @UI.selectionField: [{ position: 50 }]
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 10 }]
+  ProcessStatus;
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 20 }]
+  ProcessMessage;
+  @UI.fieldGroup: [{ qualifier: 'S05', position: 10 }]
+  ProdCntOld;
+  @UI.fieldGroup: [{ qualifier: 'S05', position: 20 }]
+  ProdOld;
+  @UI.fieldGroup: [{ qualifier: 'S05', position: 30 }]
+  ProdCntCode;
+  @UI.fieldGroup: [{ qualifier: 'S05', position: 40 }]
+  ProdCode;
+  @UI.fieldGroup: [{ qualifier: 'S05', position: 50 }]
+  ProdStatus;
+  @UI.lineItem: [{ position: 60 }]
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 70 }]
+  Product;
+  @UI.lineItem: [{ position: 70 }]
+  @UI.selectionField: [{ position: 30 }]
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 80 }]
+  Plant;
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 90 }]
+  BillOfMaterialVariantUsage;
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 100 }]
+  BillOfMaterialVariant;
+  @UI.lineItem: [{ position: 80, type: #WITH_INTENT_BASED_NAVIGATION, semanticObjectAction: 'display' }]
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 30 }]
+  BillOfMaterial;
+  @UI.lineItem: [{ position: 90 }]
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 40 }]
+  MismatchItemCount;
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 50 }]
+  ComponentMappingErrorCount;
+  @UI.lineItem: [{ position: 100 }]
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 60 }]
+  SAPOnlyItemCount;
+  @UI.lineItem: [{ position: 15, criticality: 'CheckStatusCriticality', criticalityRepresentation: #WITH_ICON }]
+  @UI.selectionField: [{ position: 40 }]
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 70, criticality: 'CheckStatusCriticality' }]
+  CheckStatus;
+  @UI.hidden: true
+  CheckStatusCriticality;
+  @UI.hidden: true
+  CreateValidFrom;
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 80 }]
+  ProcessDate;
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 90 }]
+  SAPBaseQuantity;
+  @UI.hidden: true
+  SAPBaseUnit;
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 100 }]
+  SAPBOMState;
 }

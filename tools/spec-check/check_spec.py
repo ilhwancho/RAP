@@ -154,6 +154,23 @@ class Checker:
         self.err("G08", self.L(row, key), f"[{label}] 필수: {why}")
         return False
 
+    def self_match_path(self, tid, pid):
+        """경로가 자기 행을 반드시 포함하는지: 대상 = 테이블 기준 소스, 모든 조건이 대상.F = (F 를 그대로 가져온 DIRECT 컬럼)."""
+        p = self.paths.get(pid)
+        t = self.tables.get(tid)
+        if not p or not t or p.get("from") != tid or p.get("target_alias") != t.get("base_alias"):
+            return False
+        conds = [c for c in self.rows["4-1_경로조건"] if c.get("path_id") == pid]
+        if not conds:
+            return False
+        for c in conds:
+            if c.get("operator") != "EQ" or c.get("source_type") != "COLUMN":
+                return False
+            col = self.cols.get(tid, {}).get(c.get("source_value"))
+            if not col or col.get("derivation") != "DIRECT" or col.get("source") != c.get("target_field"):
+                return False
+        return True
+
     def index(self, name, key):
         idx = {}
         for row in self.rows[name]:
@@ -956,7 +973,14 @@ class Checker:
                 d = r.get("derivation")
                 if d in ("DIRECT", "CONSTANT") or (d == "LOOKUP" and r.get("no_match") == "NOT_POSSIBLE"):
                     continue
-                n = self.branch_count.get((tid, c), 1) if d in ("CASE", "CRITICALITY") else (2 if d == "AGGREGATE" else 1)
+                if d == "AGGREGATE" and r.get("agg_empty_value") == "NOT_POSSIBLE":
+                    # 0건 불가 주장은 증명될 때만 인정 → 0건 테스트 면제
+                    if not self.self_match_path(tid, (r.get("source") or "").split(".")[0]):
+                        self.err("AGG05", self.L(r, "agg_empty_value"),
+                                 f"{tid}.{c}: NOT_POSSIBLE 은 자기 행이 반드시 포함되는 경로만 (대상 = 기준 소스, 조건 전부 EQ + 같은 필드의 DIRECT 컬럼)")
+                    n = 1
+                else:
+                    n = self.branch_count.get((tid, c), 1) if d in ("CASE", "CRITICALITY") else (2 if d == "AGGREGATE" else 1)
                 why = {"CASE": "분기 수", "CRITICALITY": "분기 수", "AGGREGATE": "값 있음 + 0건"}.get(d, d)
                 need[f"{tid}.{c}"] = (n, why, r)
         for c, r in self.cmps.items():

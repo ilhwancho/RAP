@@ -1,0 +1,58 @@
+managed with additional save with full data
+implementation in class zbp_r_cih_gsbomin unique;
+strict ( 2 );
+
+// GSCM 은 생성만 (수신 전용). 변경·삭제 없음 → 재전송은 새 IF ID 로 (최신본 규칙 BR08)
+define behavior for ZR_CIH_GSBOMIN alias Header
+persistent table zat_cih_gsbomh
+lock master
+authorization master ( global )
+{
+  create;
+  internal update;   // determination 전용 (외부 변경 불가)
+  association _Item { create; }
+
+  field ( mandatory : create, readonly : update ) InterfaceID;
+  field ( readonly ) InterfaceDate, IsLatest, ProcessStatus, BillOfMaterial, ProcessMessage;
+
+  // BR06 헤더 필수값·BOM 유형 / BR07 아이템 (0건·필수값) — 실패하면 deep insert 전체 거부
+  validation checkHeader on save { create; }
+  validation checkItems on save { create; }
+  // BR08 수신일·최신 플래그. 이전 최신본 해제는 additional save
+  determination setInbound on save { create; }
+
+  mapping for zat_cih_gsbomh corresponding
+  {
+    InterfaceID    = if_id;
+    BOMType        = bom_type;
+    PlanProductID  = plan_product_id;
+    FactoryID      = facid;
+    ValidFrom      = valid_from;
+    BaseQuantity   = base_qty;
+    BaseUnit       = base_unit;
+    InterfaceDate  = if_date;
+    IsLatest       = latest_flag;
+    ProcessStatus  = proc_status;
+    BillOfMaterial = sap_bom;
+    ProcessMessage = proc_msg;
+  }
+}
+
+define behavior for ZR_CIH_GSBOMINITEM alias Item
+persistent table zat_cih_gsbomi
+lock dependent by _Header
+authorization dependent by _Header
+{
+  field ( readonly ) InterfaceID;
+  field ( mandatory : create, readonly : update ) ItemSequence;
+  association _Header;
+
+  mapping for zat_cih_gsbomi corresponding
+  {
+    InterfaceID            = if_id;
+    ItemSequence           = item_seq;
+    ComponentPlanProductID = comp_product_id;
+    GSCMQuantity           = comp_qty;
+    GSCMUnit               = comp_unit;
+  }
+}

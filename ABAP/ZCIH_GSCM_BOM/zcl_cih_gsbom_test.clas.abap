@@ -5,6 +5,8 @@
 "!  TC12 GS0012: Die 아이템 삭제                 → SAP_ITEM_MISSING / ITEM_MISMATCH
 "!  TC13 GS0013: Substrate 1 → 0.5 + 0.5 한 줄 더 → SAP_ITEM_DUPLICATE (합계 일치)
 "!  TC14 GS0014: GS0001 재수신 (GS0001 최신 해제) → 생성 Job 에서 X
+"!  TC18 GS0016: 헤더 기준수량 1 → 10              → BASE_QTY_DIFF (v1.3 H2 P-1)
+"!  TC19 GS0017: SAP BOM 삭제                    → SAP_BOM_DELETED (v1.3 H2 P-5)
 "! 이미 조작된 상태면 건너뜀 (재실행 안전)
 CLASS zcl_cih_gsbom_test DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
@@ -13,7 +15,7 @@ CLASS zcl_cih_gsbom_test DEFINITION PUBLIC FINAL CREATE PUBLIC.
     TYPES tt_items TYPE TABLE FOR READ RESULT i_billofmaterialtp_2\\billofmaterial\_billofmaterialitem.
     DATA out TYPE REF TO if_oo_adt_classrun_out.
     METHODS read_items IMPORTING iv_if_id        TYPE zat_cih_gsbomh-if_id
-                       EXPORTING es_hdr          TYPE zi_cih_gsbomhchk
+                       EXPORTING es_hdr          TYPE zi_cih_gsbomchk
                                  et_items        TYPE tt_items.
     METHODS commit IMPORTING iv_tc TYPE string.
     METHODS tc10.
@@ -21,6 +23,8 @@ CLASS zcl_cih_gsbom_test DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS tc12.
     METHODS tc13.
     METHODS tc14.
+    METHODS tc18.
+    METHODS tc19.
 ENDCLASS.
 
 
@@ -33,19 +37,21 @@ CLASS zcl_cih_gsbom_test IMPLEMENTATION.
     tc12( ).
     tc13( ).
     tc14( ).
+    tc18( ).
+    tc19( ).
   ENDMETHOD.
 
 
   METHOD read_items.
     CLEAR et_items.
-    SELECT SINGLE * FROM zi_cih_gsbomhchk WHERE ifid = @iv_if_id INTO @es_hdr.
-    IF es_hdr-sapbomno IS INITIAL.
+    SELECT SINGLE * FROM zi_cih_gsbomchk WHERE interfaceid = @iv_if_id INTO @es_hdr.
+    IF es_hdr-billofmaterial IS INITIAL.
       RETURN.
     ENDIF.
     READ ENTITIES OF i_billofmaterialtp_2
       ENTITY billofmaterial BY \_billofmaterialitem ALL FIELDS
-      WITH VALUE #( ( billofmaterial = es_hdr-sapbomno billofmaterialcategory = 'M'
-                      billofmaterialvariant = es_hdr-bomalt billofmaterialversion = ''
+      WITH VALUE #( ( billofmaterial = es_hdr-billofmaterial billofmaterialcategory = 'M'
+                      billofmaterialvariant = es_hdr-billofmaterialvariant billofmaterialversion = ''
                       engineeringchangedocument = '' material = es_hdr-product plant = es_hdr-plant ) )
       RESULT et_items.
   ENDMETHOD.
@@ -71,7 +77,7 @@ CLASS zcl_cih_gsbom_test IMPLEMENTATION.
     read_items( EXPORTING iv_if_id = 'GS0010' IMPORTING es_hdr = DATA(h) et_items = DATA(items) ).
     READ TABLE items INTO DATA(w) WITH KEY billofmaterialcomponent = 'ZGSWIR01'.
     IF sy-subrc <> 0 OR w-billofmaterialitemquantity = '0.15'.
-      out->write( |TC10: 건너뜀 (BOM { h-sapbomno } 없음 또는 이미 0.15)| ).
+      out->write( |TC10: 건너뜀 (BOM { h-billofmaterial } 없음 또는 이미 0.15)| ).
       RETURN.
     ENDIF.
     MODIFY ENTITIES OF i_billofmaterialtp_2
@@ -84,7 +90,7 @@ CLASS zcl_cih_gsbom_test IMPLEMENTATION.
 
   METHOD tc11.
     read_items( EXPORTING iv_if_id = 'GS0011' IMPORTING es_hdr = DATA(h) et_items = DATA(items) ).
-    IF h-sapbomno IS INITIAL OR line_exists( items[ billofmaterialcomponent = 'ZGSEMC01' ] ).
+    IF h-billofmaterial IS INITIAL OR line_exists( items[ billofmaterialcomponent = 'ZGSEMC01' ] ).
       out->write( |TC11: 건너뜀 (BOM 없음 또는 EMC 이미 있음)| ).
       RETURN.
     ENDIF.
@@ -93,10 +99,10 @@ CLASS zcl_cih_gsbom_test IMPLEMENTATION.
       ENTITY billofmaterial CREATE BY \_billofmaterialitem
       FIELDS ( billofmaterialitemnumber billofmaterialitemcategory billofmaterialcomponent billofmaterialitemquantity
                billofmaterialitemunit isproductionrelevant bomitemiscostingrelevant validitystartdate )
-      WITH VALUE #( ( billofmaterial = h-sapbomno billofmaterialcategory = 'M' billofmaterialvariant = h-bomalt
+      WITH VALUE #( ( billofmaterial = h-billofmaterial billofmaterialcategory = 'M' billofmaterialvariant = h-billofmaterialvariant
                       billofmaterialversion = '' engineeringchangedocument = '' material = h-product plant = h-plant
-                      %target = VALUE #( ( %cid = 'E1' billofmaterial = h-sapbomno billofmaterialcategory = 'M'
-                                           billofmaterialvariant = h-bomalt billofmaterialversion = ''
+                      %target = VALUE #( ( %cid = 'E1' billofmaterial = h-billofmaterial billofmaterialcategory = 'M'
+                                           billofmaterialvariant = h-billofmaterialvariant billofmaterialversion = ''
                                            material = h-product plant = h-plant
                                            billofmaterialitemnumber = '0040' billofmaterialitemcategory = 'L'
                                            billofmaterialcomponent = 'ZGSEMC01' billofmaterialitemquantity = '0.05'
@@ -134,10 +140,10 @@ CLASS zcl_cih_gsbom_test IMPLEMENTATION.
       ENTITY billofmaterial CREATE BY \_billofmaterialitem
       FIELDS ( billofmaterialitemnumber billofmaterialitemcategory billofmaterialcomponent billofmaterialitemquantity
                billofmaterialitemunit isproductionrelevant bomitemiscostingrelevant validitystartdate )
-      WITH VALUE #( ( billofmaterial = h-sapbomno billofmaterialcategory = 'M' billofmaterialvariant = h-bomalt
+      WITH VALUE #( ( billofmaterial = h-billofmaterial billofmaterialcategory = 'M' billofmaterialvariant = h-billofmaterialvariant
                       billofmaterialversion = '' engineeringchangedocument = '' material = h-product plant = h-plant
-                      %target = VALUE #( ( %cid = 'S2' billofmaterial = h-sapbomno billofmaterialcategory = 'M'
-                                           billofmaterialvariant = h-bomalt billofmaterialversion = ''
+                      %target = VALUE #( ( %cid = 'S2' billofmaterial = h-billofmaterial billofmaterialcategory = 'M'
+                                           billofmaterialvariant = h-billofmaterialvariant billofmaterialversion = ''
                                            material = h-product plant = h-plant
                                            billofmaterialitemnumber = '0030' billofmaterialitemcategory = 'L'
                                            billofmaterialcomponent = 'ZGSSUB01' billofmaterialitemquantity = '0.5'
@@ -166,6 +172,37 @@ CLASS zcl_cih_gsbom_test IMPLEMENTATION.
     INSERT zat_cih_gsbomi FROM TABLE @items.
     COMMIT WORK.
     out->write( |TC14: GS0014 적재 (GS0001 최신 해제)| ).
+  ENDMETHOD.
+
+  METHOD tc18.
+    SELECT SINGLE * FROM zi_cih_gsbomchk WHERE interfaceid = 'GS0016' INTO @DATA(h).
+    IF h-billofmaterial IS INITIAL OR h-sapbasequantity = 10.
+      out->write( |TC18: 건너뜀 (BOM 없음 또는 이미 10)| ).
+      RETURN.
+    ENDIF.
+    MODIFY ENTITIES OF i_billofmaterialtp_2
+      ENTITY billofmaterial UPDATE FIELDS ( bomheaderquantityinbaseunit )
+      WITH VALUE #( ( billofmaterial = h-billofmaterial billofmaterialcategory = 'M'
+                      billofmaterialvariant = h-billofmaterialvariant billofmaterialversion = ''
+                      engineeringchangedocument = '' material = h-product plant = h-plant
+                      bomheaderquantityinbaseunit = 10 ) )
+      FAILED DATA(failed).
+    commit( `TC18 GS0016 기준수량 1→10` ).
+  ENDMETHOD.
+
+
+  METHOD tc19.
+    SELECT SINGLE * FROM zi_cih_gsbomchk WHERE interfaceid = 'GS0017' INTO @DATA(h).
+    IF h-billofmaterial IS INITIAL.
+      out->write( |TC19: 건너뜀 (SAP BOM 없음 — 미생성이거나 이미 삭제)| ).
+      RETURN.
+    ENDIF.
+    MODIFY ENTITIES OF i_billofmaterialtp_2
+      ENTITY billofmaterial DELETE FROM VALUE #( ( billofmaterial = h-billofmaterial billofmaterialcategory = 'M'
+                      billofmaterialvariant = h-billofmaterialvariant billofmaterialversion = ''
+                      engineeringchangedocument = '' material = h-product plant = h-plant ) )
+      FAILED DATA(failed).
+    commit( `TC19 GS0017 SAP BOM 삭제` ).
   ENDMETHOD.
 
 ENDCLASS.
