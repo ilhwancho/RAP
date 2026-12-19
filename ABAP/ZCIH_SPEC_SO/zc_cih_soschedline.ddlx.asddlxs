@@ -1,0 +1,19 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: '일정라인', typeNamePlural: '일정라인',
+                  title: { value: 'ScheduleLine' }, description: { value: 'RequestedDeliveryDate' } }
+@UI.presentationVariant: [{ sortOrder: [ { by: 'ScheduleLine', direction: #ASC } ] }]
+annotate entity ZC_CIH_SOSCHEDLINE with
+{
+  @UI.hidden: true
+  SalesOrder;
+  @UI.hidden: true
+  SalesOrderItem;
+  @UI.lineItem: [{ position: 10 }]
+  ScheduleLine;
+  @UI.lineItem: [{ position: 20 }]
+  RequestedDeliveryDate;
+  @UI.lineItem: [{ position: 30 }]
+  ConfdOrderQtyByMatlAvailCheck;
+  @UI.hidden: true
+  OrderQuantityUnit;
+}

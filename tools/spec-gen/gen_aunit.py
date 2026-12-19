@@ -18,7 +18,7 @@
 import tobe_map
 import argparse, itertools, json, os, re, sys
 from collections import defaultdict
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 TODAY = 0  # 날짜는 '오늘 + n' 으로 표현 (값 = n)
 
@@ -374,9 +374,67 @@ class AUnit:
                     out.append((f"분기 {b} {x['cond_column']} 경계=", dict(base, **{x["cond_column"]: eq})))
         return out
 
+    # ---------- CALC: 산식 · 0 나누기 · 반올림 경계
+    def calc_refs(self, t, c):
+        return [x for x in dict.fromkeys(re.findall(r"[A-Z_][A-Z0-9_]*", self.cols[t][c]["expression"])) if x in self.cols[t]]
+
+    def eval_calc(self, t, c, row):
+        r = self.cols[t][c]
+        e = r["expression"]
+        divs = [x for x in re.findall(r"/\s*([A-Z_][A-Z0-9_]*)", e) if x in self.cols[t]]
+        if any(row[x] == 0 for x in divs):
+            return "ZERO", self.lit(r["zero_div"]) if present(r.get("zero_div")) else None
+        row = {k: v for k, v in row.items() if k in self.calc_refs(t, c)}
+        for x in sorted(self.calc_refs(t, c), key=len, reverse=True):
+            e = re.sub(rf"\b{x}\b", f"Decimal('{row[x]}')", e)
+        v = eval(e, {"Decimal": Decimal, "__builtins__": {}})
+        ln = str(r["length"])
+        if r.get("rounding") == "ROUND_HALF_UP" and "," in ln:
+            v = Decimal(v).quantize(Decimal(1).scaleb(-int(ln.split(",")[1])), rounding=ROUND_HALF_UP)
+        elif self.dt(t, c) == "INT":
+            v = int(v)
+        elif self.dt(t, c) == "NUMC":
+            v = str(int(v)).zfill(int(ln))
+        return "CALC", v
+
+    def calc_cases(self, t, c):
+        refs = self.calc_refs(t, c)
+        r = self.cols[t][c]
+        e = r["expression"]
+        num = lambda x: self.dt(t, x) in ("QUAN", "CURR", "DEC", "INT", "NUMC")
+        if not all(num(x) for x in refs):
+            raise ValueError(f"{t}.{c}: 숫자 아닌 입력")
+        # 입력마다 다른 값 (7, 3, 5 …): 피연산자가 뒤바뀌거나 빠지면 결과가 달라지게
+        pr = [7, 3, 5, 11, 13, 17]
+        base = {x: (Decimal(pr[i % 6]) if self.dt(t, x) not in ("INT", "NUMC") else pr[i % 6]) for i, x in enumerate(refs)}
+        cases = [("기본", dict(base), "기본")]
+        divs = [x for x in dict.fromkeys(re.findall(r"/\s*([A-Z_][A-Z0-9_]*)", e)) if x in self.cols[t]]
+        for x in divs:
+            cases.append((f"0 나누기 {x}=0", dict(base, **{x: Decimal("0") if self.dt(t, x) not in ("INT", "NUMC") else 0}), "0 나누기"))
+        # 금액 입력: 통화 소수 자릿수가 2 가 아닌 통화(KRW)로도 같은 결과 (내부 형식 계산 — Z5U 실데이터 100배 결함 재발 방지)
+        curs = {self.cols[t][x]["ref_column"] for x in refs if self.dt(t, x) == "CURR" and present(self.cols[t][x].get("ref_column"))}
+        if curs and self.dt(t, c) == "CURR":
+            cases.append(("통화 KRW (소수 0자리)", dict(base, **{k: "KRW" for k in curs}), "통화"))
+        m = re.fullmatch(r"\s*([A-Z_][A-Z0-9_]*)\s*/\s*([A-Z_][A-Z0-9_]*)\s*", e)
+        ln = str(r["length"])
+        if m and r.get("rounding") == "ROUND_HALF_UP" and "," in ln:
+            a, b = m.groups()
+            s = int(ln.split(",")[1])
+            sa = int(str(self.cols[t][a]["length"]).split(",")[1]) if "," in str(self.cols[t][a]["length"]) else 0
+            if sa >= s:   # a / 2 = k + 0.5 ulp → HALF_UP 면 올림, HALF_EVEN·버림이면 다름
+                q = Decimal(1).scaleb(-s)
+                cases.append(("반올림 경계 (x.5 ulp → 올림)", dict(base, **{a: q * 3, b: Decimal("2")}), "경계"))
+                cases.append(("반올림 경계 (x.5 ulp → 올림, 짝수)", dict(base, **{a: q * 5, b: Decimal("2")}), "경계"))
+        return refs, cases
+
     def method(self, t, c):
         r = self.cols[t][c]
         d = r["derivation"]
+        if d == "CALC":
+            ins, cases = self.calc_cases(t, c)
+            fn = self.eval_calc
+            self.stats.append((f"{t}.{c}", 1, 0, 0, len(cases) - 1))
+            return self.emit(t, c, d, ins, cases, fn)
         if d in ("CASE", "CRITICALITY"):
             wanted = sorted(self.branches[(t, c)])
             ins, found = self.search(t, c, self.eval_case, wanted)
@@ -396,14 +454,20 @@ class AUnit:
         cases += [(k, row, "경계") for k, row in self.boundaries(t, c, found)]
         self.stats.append((f"{t}.{c}", sum(1 for x in cases if x[2] == "기본"), len(prec), skipped,
                            sum(1 for x in cases if x[2] == "경계")))
+        return self.emit(t, c, d, ins, cases, fn)
+
+    def emit(self, t, c, d, ins, cases, fn):
         v, p = self.level_view(t, c)
         keys = self.keys(t)
         rows, asserts = [], []
         for i, (lab, row, kind) in enumerate(cases, 1):
             val = fn(t, c, row)[1]
             kv = {k: self.key_val(t, k, i) for k in keys}
+            for k in keys:   # 키가 입력이면 케이스 값을 키에 (덮어쓰면 입력이 사라짐 — GSCM BOM_ITEM_NO = ITEM_SEQ * 10 에서 발견)
+                if k in row:
+                    kv[k] = str(row[k]).zfill(int(self.cols[t][k]["length"])) if self.dt(t, k) == "NUMC" else str(row[k])
             fields = [f"{self.el(t, k)} = '{kv[k]}'" for k in keys]
-            for x in ins:
+            for x in list(ins) + [k for k in row if k not in ins]:
                 if x in keys:
                     continue
                 fields.append(f"{self.el(t, x)} = {Val.abap(self.dt(t, x), row[x])}")
@@ -411,10 +475,14 @@ class AUnit:
             cond = " ".join(f"{self.el(t, k)} = '{kv[k]}'" for k in keys)
             exp = self.expected_abap(t, c, val)
             tag = f"{t}.{c} {lab}"[:60]
+            if self.dt(t, c) in ("QUAN", "CURR", "DEC"):   # 숫자는 값으로 비교 (문자열은 소수 자릿수 표기가 다름)
+                chk = f"act = CONV decfloat34( r{i}-{self.el(t, c)} ) exp = CONV decfloat34( '{val}' )"
+            else:
+                chk = f"act = condense( CONV string( r{i}-{self.el(t, c)} ) ) exp = condense( {exp} )"
             asserts.append(f"    READ TABLE res INTO DATA(r{i}) WITH KEY {cond}.\n"
                            f"    cl_abap_unit_assert=>assert_subrc( msg = '{tag}: 행 없음' ).\n"
-                           f"    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r{i}-{self.el(t, c)} ) ) exp = condense( {exp} ) msg = '{tag}' ).")
-            self.design.append((f"{t}.{c}", f"{kind}: {lab}", ", ".join(f"{x}={self.show(t, x, row[x])}" for x in ins),
+                           f"    cl_abap_unit_assert=>assert_equals( {chk} msg = '{tag}' ).")
+            self.design.append((f"{t}.{c}", f"{kind}: {lab}", ", ".join(f"{x}={self.show(t, x, row[x])}" for x in row),
                                 self.show_val(val)))
         name = f"{t}_{c}".lower()[:30]
         src = (f"  METHOD {name}.\n"
@@ -452,6 +520,17 @@ class AUnit:
             if tables and t not in tables:
                 continue
             for c, r in self.cols[t].items():
+                if r["derivation"] == "CALC":
+                    try:
+                        self.calc_refs(t, c) and self.calc_cases(t, c)
+                    except ValueError as ex:
+                        self.warn.append(f"{ex} → 생략")
+                        continue
+                    if not self.calc_refs(t, c):
+                        continue
+                    n, v, src = self.method(t, c)
+                    by_view.setdefault(v, []).append((n, src))
+                    continue
                 if r["derivation"] in ("CASE", "CRITICALITY", "COMPARE_STATUS"):
                     if r["derivation"] == "CASE" and any(
                             x.get("value_type") == "SYSTEM" and x["value1"] != "$SY.DATUM"

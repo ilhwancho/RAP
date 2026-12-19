@@ -24,7 +24,7 @@ define view entity ZI_CIH_GBT02L7
       @Semantics.quantity.unitOfMeasure: 'GSCMUnit'
       p.SAPQuantity as SAPQuantity,
       @Semantics.quantity.unitOfMeasure: 'GSCMUnit'
-      cast( get_numeric_value( p.SAPQuantity ) - get_numeric_value( p.GSCMQuantityTotal ) as abap.quan(13,3) ) as QuantityDifference,
+      cast( round( get_numeric_value( p.SAPQuantity ) - get_numeric_value( p.GSCMQuantityTotal ), 3 ) as abap.quan(13,3) ) as QuantityDifference,
       cast( case when p.CompStatus = 'NOT_FOUND' then 'COMP_NOT_FOUND' when p.CompStatus = 'AMBIGUOUS' then 'COMP_AMBIGUOUS' when p.ComponentPreCheck = 'QTY_INVALID' then 'GSCM_QTY_INVALID' when p.ComponentPreCheck = 'UNIT_MISMATCH' then 'UNIT_MISMATCH' when p.BillOfMaterial = '' then 'NO_SAP_BOM' when p.SAPItemCount < 1 then 'SAP_ITEM_MISSING' when p.SAPItemCount > p.GSCMLineCount then 'SAP_ITEM_DUPLICATE' when abs( get_numeric_value( p.SAPQuantity ) - get_numeric_value( p.GSCMQuantityTotal ) ) > 0.001 then 'QTY_DIFF' else 'OK' end as abap.char(20) ) as ItemCheckStatus,
       p.BOMItemNumber as BOMItemNumber,
       p.CheckDate as CheckDate,

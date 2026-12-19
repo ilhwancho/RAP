@@ -1,0 +1,36 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: '자재 BOM', typeNamePlural: '자재 BOM',
+                  title: { value: 'Material' }, description: { value: 'MaterialName' } }
+@UI.presentationVariant: [{ sortOrder: [ { by: 'Material', direction: #ASC }, { by: 'BillOfMaterialVariantUsage', direction: #ASC }, { by: 'BillOfMaterialVariant', direction: #ASC } ] }]
+annotate entity ZC_CIH_BMBOM with
+{
+  @UI.facet: [
+    { id: 'S01', purpose: #HEADER, type: #FIELDGROUP_REFERENCE, targetQualifier: 'S01', label: 'BOM', position: 10 },
+    { id: 'S02', type: #LINEITEM_REFERENCE, targetElement: '_T02', label: '부품', position: 20 } ]
+  @UI.lineItem: [{ position: 10 }]
+  @UI.selectionField: [{ position: 20 }]
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 10 }]
+  Material;
+  @UI.lineItem: [{ position: 15 }]
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 20 }]
+  MaterialName;
+  @UI.lineItem: [{ position: 20 }]
+  @UI.selectionField: [{ position: 10 }]
+  Plant;
+  @UI.lineItem: [{ position: 30 }]
+  @UI.selectionField: [{ position: 30 }]
+  BillOfMaterialVariantUsage;
+  @UI.lineItem: [{ position: 40 }]
+  BillOfMaterial;
+  @UI.lineItem: [{ position: 50 }]
+  BillOfMaterialVariant;
+  @UI.lineItem: [{ position: 60 }]
+  ComponentCount;
+  @UI.lineItem: [{ position: 70 }]
+  ComponentIssueCount;
+  @UI.lineItem: [{ position: 80, criticality: 'BOMCheckCriticality', criticalityRepresentation: #WITH_ICON }]
+  @UI.selectionField: [{ position: 40 }]
+  BOMCheckStatus;
+  @UI.hidden: true
+  BOMCheckCriticality;
+}

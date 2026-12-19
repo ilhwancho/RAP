@@ -418,13 +418,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out", nargs="?", default=DEFAULT_OUT)
     ap.add_argument("--blank", action="store_true", help="작성 예시 없이")
-    ap.add_argument("--example", choices=["order", "gscm"], default="order",
-                    help="order: 판매오더 리스트 전환 / gscm: GSCM BOM 체크 (신규)")
+    ap.add_argument("--example", choices=["order", "gscm", "bom", "bom01"], default="order",
+                    help="order: 판매오더 리스트 전환 / gscm: GSCM BOM 체크 (신규) / "
+                         "bom: BOM 부품 기준정보 점검 전환 v1.0 (H5) / bom01: 그 초안 v0.1 (검사 FAIL 재현용)")
     a = ap.parse_args()
     overview, example = EXAMPLE_OVERVIEW, EXAMPLE
     if a.example == "gscm":
         import example_gscm_bom as g
         overview, example = g.OVERVIEW, g.DATA
+    if a.example in ("bom", "bom01"):
+        import example_bom_master as b
+        overview, example = (b.OVERVIEW, b.DATA) if a.example == "bom" else b.draft_v01()
     wb = Workbook()
     build_guide(wb)
     build_overview(wb, None if a.blank else overview)

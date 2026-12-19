@@ -1,0 +1,100 @@
+{
+ "finals": {
+  "T01": "ZI_CIH_SOITEMLIST",
+  "T02": "ZI_CIH_SOSCHEDLINE"
+ },
+ "views": [
+  "ZI_CIH_SOXT01L0",
+  "ZI_CIH_SOXP04R",
+  "ZI_CIH_SOXP04A",
+  "ZI_CIH_SOXT01L1",
+  "ZI_CIH_SOITEMLIST",
+  "ZI_CIH_SOSCHEDLINE"
+ ],
+ "levels": {
+  "T01.VBELN": 0,
+  "T01.POSNR": 0,
+  "T01.ERDAT": 0,
+  "T01.AUART": 0,
+  "T01.VKORG": 0,
+  "T01.KUNNR": 0,
+  "T01.NAME1": 1,
+  "T01.MATNR": 0,
+  "T01.MAKTX": 0,
+  "T01.KWMENG": 0,
+  "T01.VRKME": 0,
+  "T01.NETWR": 0,
+  "T01.WAERK": 0,
+  "T01.UNIT_PRICE": 1,
+  "T01.ABGRU": 0,
+  "T01.ITEM_STATUS": 1,
+  "T01.STATUS_CRIT": 2,
+  "T01.CONF_QTY": 1,
+  "T01.CH_HEADER_SOLDTOPARTY": 0,
+  "T02.VBELN": 0,
+  "T02.POSNR": 0,
+  "T02.ETENR": 0,
+  "T02.EDATU": 0,
+  "T02.BMENG": 0,
+  "T02.VRKME": 0
+ },
+ "elements": {
+  "T01.VBELN": "SalesOrder",
+  "T01.POSNR": "SalesOrderItem",
+  "T01.ERDAT": "CreationDate",
+  "T01.AUART": "SalesOrderType",
+  "T01.VKORG": "SalesOrganization",
+  "T01.KUNNR": "SoldToParty",
+  "T01.NAME1": "CustomerName",
+  "T01.MATNR": "Product",
+  "T01.MAKTX": "ProductName",
+  "T01.KWMENG": "OrderQuantity",
+  "T01.VRKME": "OrderQuantityUnit",
+  "T01.NETWR": "NetAmount",
+  "T01.WAERK": "TransactionCurrency",
+  "T01.UNIT_PRICE": "NetPricePerUnit",
+  "T01.ABGRU": "SalesDocumentRjcnReason",
+  "T01.ITEM_STATUS": "ItemStatus",
+  "T01.STATUS_CRIT": "ItemStatusCriticality",
+  "T01.CONF_QTY": "ConfirmedQuantity",
+  "T01.CH_HEADER_SOLDTOPARTY": "HeaderSoldToParty",
+  "T02.VBELN": "SalesOrder",
+  "T02.POSNR": "SalesOrderItem",
+  "T02.ETENR": "ScheduleLine",
+  "T02.EDATU": "RequestedDeliveryDate",
+  "T02.BMENG": "ConfdOrderQtyByMatlAvailCheck",
+  "T02.VRKME": "OrderQuantityUnit"
+ },
+ "level_views": {
+  "T01": [
+   [
+    "ZI_CIH_SOXT01L0",
+    0
+   ],
+   [
+    "ZI_CIH_SOXT01L1",
+    1
+   ],
+   [
+    "ZI_CIH_SOITEMLIST",
+    2
+   ]
+  ],
+  "T02": [
+   [
+    "ZI_CIH_SOSCHEDLINE",
+    0
+   ]
+  ]
+ },
+ "path_numbers": {
+  "_Header": 1,
+  "_Customer": 2,
+  "_ProductText": 3,
+  "_ScheduleLines": 4
+ },
+ "consumption": {
+  "T01": "ZC_CIH_SOITEMLIST",
+  "T02": "ZC_CIH_SOSCHEDLINE"
+ }
+}

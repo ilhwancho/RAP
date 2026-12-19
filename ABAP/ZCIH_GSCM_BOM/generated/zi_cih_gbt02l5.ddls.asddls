@@ -22,7 +22,7 @@ define view entity ZI_CIH_GBT02L5
       coalesce( jHdr.BillOfMaterial, '' ) as BillOfMaterial,
       coalesce( jHdr.BillOfMaterialVariant, '' ) as BillOfMaterialVariant,
       p.BOMItemNumber as BOMItemNumber,
-      jHdr.CreateValidFrom as CheckDate,
+      coalesce( jHdr.CreateValidFrom, '00000000' ) as CheckDate,
       p.GSCMLineCount as GSCMLineCount,
       @Semantics.quantity.unitOfMeasure: 'GSCMUnit'
       p.GSCMQuantityTotal as GSCMQuantityTotal,

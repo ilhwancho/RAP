@@ -1,0 +1,60 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: '판매오더 아이템', typeNamePlural: '판매오더 아이템',
+                  title: { value: 'SalesOrder' }, description: { value: 'SalesOrderItem' } }
+@UI.presentationVariant: [{ sortOrder: [ { by: 'SalesOrder', direction: #ASC }, { by: 'SalesOrderItem', direction: #ASC } ] }]
+annotate entity ZC_CIH_SOITEMLIST with
+{
+  @UI.facet: [
+    { id: 'S01', purpose: #HEADER, type: #FIELDGROUP_REFERENCE, targetQualifier: 'S01', label: '오더 정보', position: 10 },
+    { id: 'S02', type: #FIELDGROUP_REFERENCE, targetQualifier: 'S02', label: '금액·수량', position: 20 },
+    { id: 'S03', type: #LINEITEM_REFERENCE, targetElement: '_T02', label: '일정라인', position: 30 } ]
+  @UI.lineItem: [{ position: 10, type: #WITH_INTENT_BASED_NAVIGATION, semanticObjectAction: 'display' }]
+  @UI.selectionField: [{ position: 10 }]
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 10 }]
+  SalesOrder;
+  @UI.lineItem: [{ position: 20 }]
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 20 }]
+  SalesOrderItem;
+  @UI.lineItem: [{ position: 30 }]
+  @UI.selectionField: [{ position: 20 }]
+  CreationDate;
+  @UI.lineItem: [{ position: 40 }]
+  @UI.selectionField: [{ position: 40 }]
+  SalesOrderType;
+  @UI.selectionField: [{ position: 30 }]
+  @UI.hidden: true
+  SalesOrganization;
+  @UI.lineItem: [{ position: 50 }]
+  SoldToParty;
+  @UI.lineItem: [{ position: 60 }]
+  @UI.fieldGroup: [{ qualifier: 'S01', position: 30 }]
+  CustomerName;
+  @UI.lineItem: [{ position: 70 }]
+  Product;
+  @UI.lineItem: [{ position: 80 }]
+  ProductName;
+  @UI.lineItem: [{ position: 90 }]
+  OrderQuantity;
+  @UI.hidden: true
+  OrderQuantityUnit;
+  @UI.lineItem: [{ position: 100 }]
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 10 }]
+  NetAmount;
+  @UI.hidden: true
+  TransactionCurrency;
+  @UI.lineItem: [{ position: 110 }]
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 20 }]
+  NetPricePerUnit;
+  @UI.hidden: true
+  SalesDocumentRjcnReason;
+  @UI.lineItem: [{ position: 120, criticality: 'ItemStatusCriticality', criticalityRepresentation: #WITH_ICON }]
+  @UI.selectionField: [{ position: 50 }]
+  ItemStatus;
+  @UI.hidden: true
+  ItemStatusCriticality;
+  @UI.lineItem: [{ position: 130 }]
+  @UI.fieldGroup: [{ qualifier: 'S02', position: 30 }]
+  ConfirmedQuantity;
+  @UI.hidden: true
+  HeaderSoldToParty;
+}

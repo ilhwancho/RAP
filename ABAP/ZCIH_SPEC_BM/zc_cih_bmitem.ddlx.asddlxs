@@ -1,0 +1,39 @@
+@Metadata.layer: #CORE
+@UI.headerInfo: { typeName: '부품', typeNamePlural: '부품',
+                  title: { value: 'BillOfMaterialItemNumber' }, description: { value: 'BillOfMaterialComponent' } }
+@UI.presentationVariant: [{ sortOrder: [ { by: 'BillOfMaterialItemNumber', direction: #ASC } ] }]
+annotate entity ZC_CIH_BMITEM with
+{
+  @UI.hidden: true
+  BillOfMaterialCategory;
+  @UI.hidden: true
+  BillOfMaterial;
+  @UI.hidden: true
+  BillOfMaterialVariant;
+  @UI.hidden: true
+  BillOfMaterialItemNodeNumber;
+  @UI.hidden: true
+  BOMInstceInternalChangeNumber;
+  @UI.lineItem: [{ position: 10 }]
+  BillOfMaterialItemNumber;
+  @UI.lineItem: [{ position: 20 }]
+  BillOfMaterialComponent;
+  @UI.lineItem: [{ position: 30 }]
+  ComponentName;
+  @UI.lineItem: [{ position: 40 }]
+  BillOfMaterialItemQuantity;
+  @UI.lineItem: [{ position: 45 }]
+  BillOfMaterialItemUnit;
+  @UI.lineItem: [{ position: 50 }]
+  ValidityStartDate;
+  @UI.lineItem: [{ position: 60 }]
+  ComponentProductType;
+  @UI.hidden: true
+  ComponentIsDeleted;
+  @UI.lineItem: [{ position: 70 }]
+  ComponentBaseUnit;
+  @UI.lineItem: [{ position: 80, criticality: 'ComponentCheckCriticality', criticalityRepresentation: #WITH_ICON }]
+  ComponentCheckStatus;
+  @UI.hidden: true
+  ComponentCheckCriticality;
+}

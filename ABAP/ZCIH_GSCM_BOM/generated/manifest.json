@@ -306,6 +306,9 @@
   "_T03Hdr": 16,
   "_GscmItems": 17
  },
+ "units": {
+  "GI.COMP_QTY": "COMP_UNIT"
+ },
  "consumption": {
   "T01": "ZC_CIH_GSBOMCHK",
   "T02": "ZC_CIH_GSBOMCHKITEM",

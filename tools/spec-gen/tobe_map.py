@@ -75,11 +75,55 @@ def to_be(spec):
     return s, errors
 
 
+def flatten_chains(spec):
+    """경로에서 출발하는 경로(예 _Customer from _Header, 조건 C.KUNNR = _Header.KUNNR)를
+    테이블 출발 경로로 바꾼다: 앞 경로 필드를 숨김 LOOKUP 컬럼으로 만들고, 조건은 그 컬럼(COLUMN)으로.
+    CDS association ON 에는 다른 association 경로식을 못 쓰므로 생성기는 한 레벨 위 뷰에서 컬럼으로 잇는다."""
+    sh = spec["sheets"]
+    paths = {p["path_id"]: p for p in sh["4_경로"]}
+    tables = {r["table_id"]: r for r in sh["3_테이블"]}
+    base_tab = {r["base_alias"]: r["table_id"] for r in sh["3_테이블"]}
+    added = []
+
+    def owner(pid):
+        f = paths[pid]["from"]
+        while f in paths:
+            f = paths[f]["from"]
+        return f if f in tables else base_tab[f]
+
+    for pid, p in paths.items():
+        q = p["from"]
+        if q not in paths:
+            continue
+        if paths[q]["cardinality"] not in ("N:1", "1:1"):
+            raise SystemExit(f"{pid}: to-many 경로 {q} 에서 출발하는 경로는 생성기 미지원")
+        t = owner(q)
+        cols = {c["column"] for c in sh["5_컬럼"] if c["table_id"] == t}
+        for x in sh["4-1_경로조건"]:
+            if x["path_id"] != pid or x["source_type"] != "FIELD" or not x["source_value"].startswith(q + "."):
+                continue
+            f = x["source_value"].split(".", 1)[1]
+            col = f"CH{q.upper()}_{f.upper()}"[:30]
+            if col not in cols:
+                cols.add(col)
+                row = dict(table_id=t, seq=str(900 + len(added)), column=col, label=f"{q}.{f} (경로 연결용)",
+                           data_type="CHAR", length="-", ref_column="-", key_flag="N", derivation="LOOKUP",
+                           source=f"{q}.{f}", no_match="NOT_POSSIBLE" if paths[q]["multi_match"] == "FULL_KEY" else "INITIAL",
+                           placement="HIDDEN", tobe_element=q.strip("_") + f, generated="flatten_chains",
+                           desc=f"{pid} 조건용 (생성기가 추가)")
+                sh["5_컬럼"].append(row)
+                added.append(row)
+            x["source_type"], x["source_value"] = "COLUMN", col
+        p["from"] = t
+    return added
+
+
 def load(path):
     """설계서 JSON 을 읽어 To-Be 기준으로 바꿔 돌려준다. 매핑 오류가 있으면 생성하지 않고 종료."""
     import json, sys
     spec = json.load(open(path, encoding="utf-8"))
     s, errs = to_be(spec)
+    flatten_chains(s)
     if errs:
         sys.exit("To-Be 매핑 오류 → 생성하지 않음\n  " + "\n  ".join(errs))
     return s

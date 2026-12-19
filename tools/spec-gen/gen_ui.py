@@ -94,7 +94,8 @@ class UiGen:
             L.append(f"  association [0..*] to {self.tables[ch]['tobe_entity']} as {self.assoc_name(ch)} on {cond}")
         L.append("{")
         vh = {s["target_column"]: s["value_help"] for s in self.sfs(t) if s.get("value_help") not in ("", "-", None)}
-        for c in self.cols[t]:
+        # 키는 앞에 연속으로 (CDS: "Key must be contiguous and start at the first position" — H5 설계서에서 발견)
+        for c in sorted(self.cols[t], key=lambda c: c["key_flag"] != "Y"):
             e = c["tobe_element"]
             L.append(f"      @EndUserText.label: '{esc(c['label'])}'")
             if c["ref_column"] not in ("", "-"):

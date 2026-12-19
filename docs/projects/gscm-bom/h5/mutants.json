@@ -1,0 +1,44 @@
+[
+ {
+  "id": "B1",
+  "view": "zi_cih_bmxt02l1",
+  "old": "when p.ComponentProductType = '' then 'COMP_NOT_FOUND' when p.ComponentIsDeleted <> '' then 'COMP_DELETED'",
+  "new": "when p.ComponentIsDeleted <> '' then 'COMP_DELETED' when p.ComponentProductType = '' then 'COMP_NOT_FOUND'",
+  "why": "CM01·CM02 순서 바뀜"
+ },
+ {
+  "id": "B2",
+  "view": "zi_cih_bmxt02l1",
+  "old": "p.BillOfMaterialItemQuantity <= 0",
+  "new": "p.BillOfMaterialItemQuantity < 0",
+  "why": "수량 0 허용 (<= → <)"
+ },
+ {
+  "id": "B3",
+  "view": "zi_cih_bmxt02l1",
+  "old": "when p.BillOfMaterialItemUnit <> p.ComponentBaseUnit then 'UNIT_DIFF' ",
+  "new": "",
+  "why": "단위 검사 빠짐"
+ },
+ {
+  "id": "B4",
+  "view": "zi_cih_bmxt01l3",
+  "old": "when p.ComponentCount = 0 then 'NO_ITEMS' when p.ComponentIssueCount > 0 then 'CHECK_ITEMS'",
+  "new": "when p.ComponentIssueCount > 0 then 'CHECK_ITEMS' when p.ComponentCount = 0 then 'NO_ITEMS'",
+  "why": "헤더 분기 순서 바뀜"
+ },
+ {
+  "id": "B5",
+  "view": "zi_cih_bmitem",
+  "old": "when p.ComponentCheckStatus = 'UNIT_DIFF' then 2",
+  "new": "when p.ComponentCheckStatus = 'UNIT_DIFF' then 1",
+  "why": "경고 색상 노랑 → 빨강"
+ },
+ {
+  "id": "B6",
+  "view": "zi_cih_bmxt01l3",
+  "old": "p.ComponentIssueCount > 0",
+  "new": "p.ComponentIssueCount > 1",
+  "why": "점검 필요 기준 off-by-one"
+ }
+]

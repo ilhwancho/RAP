@@ -1625,6 +1625,7 @@ CLASS ltc_09 DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
     CLASS-METHODS class_setup.
     CLASS-METHODS class_teardown.
     METHODS setup.
+    METHODS t02_qty_diff FOR TESTING.
     METHODS t02_item_status FOR TESTING.
 ENDCLASS.
 
@@ -1639,6 +1640,22 @@ CLASS ltc_09 IMPLEMENTATION.
 
   METHOD setup.
     env->clear_doubles( ).
+  ENDMETHOD.
+
+  METHOD t02_qty_diff.
+    " 설계서 T02.QTY_DIFF (CALC) — 뷰 ZI_CIH_GBT02L7, 입력 double ZI_CIH_GBT02L6
+    DATA(today) = cl_abap_context_info=>get_system_date( ).
+    DATA inp TYPE STANDARD TABLE OF zi_cih_gbt02l6 WITH EMPTY KEY.
+    inp = VALUE #(
+      ( interfaceid = 'UT01'
+        itemsequence = '0001'
+        sapquantity = '7'
+        gscmquantitytotal = '3' ) ).
+    env->insert_test_data( inp ).
+    SELECT * FROM zi_cih_gbt02l7 INTO TABLE @DATA(res).
+    READ TABLE res INTO DATA(r1) WITH KEY interfaceid = 'UT01' itemsequence = '0001'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T02.QTY_DIFF 기본: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = CONV decfloat34( r1-quantitydifference ) exp = CONV decfloat34( '4.000' ) msg = 'T02.QTY_DIFF 기본' ).
   ENDMETHOD.
 
   METHOD t02_item_status.
@@ -2242,8 +2259,47 @@ CLASS ltc_11 IMPLEMENTATION.
 ENDCLASS.
 
 
-"! @testing ZI_CIH_GSBOMCHKSAP
+"! @testing ZI_CIH_GBT02L1
 CLASS ltc_12 DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
+  PRIVATE SECTION.
+    CLASS-DATA env TYPE REF TO if_cds_test_environment.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS t02_bom_item_no FOR TESTING.
+ENDCLASS.
+
+CLASS ltc_12 IMPLEMENTATION.
+  METHOD class_setup.
+    env = cl_cds_test_environment=>create( i_for_entity = 'ZI_CIH_GBT02L1' ).
+  ENDMETHOD.
+
+  METHOD class_teardown.
+    env->destroy( ).
+  ENDMETHOD.
+
+  METHOD setup.
+    env->clear_doubles( ).
+  ENDMETHOD.
+
+  METHOD t02_bom_item_no.
+    " 설계서 T02.BOM_ITEM_NO (CALC) — 뷰 ZI_CIH_GBT02L1, 입력 double ZI_CIH_GBT02L0
+    DATA(today) = cl_abap_context_info=>get_system_date( ).
+    DATA inp TYPE STANDARD TABLE OF zi_cih_gbt02l0 WITH EMPTY KEY.
+    inp = VALUE #(
+      ( interfaceid = 'UT01'
+        itemsequence = '0007' ) ).
+    env->insert_test_data( inp ).
+    SELECT * FROM zi_cih_gbt02l1 INTO TABLE @DATA(res).
+    READ TABLE res INTO DATA(r1) WITH KEY interfaceid = 'UT01' itemsequence = '0007'.
+    cl_abap_unit_assert=>assert_subrc( msg = 'T02.BOM_ITEM_NO 기본: 행 없음' ).
+    cl_abap_unit_assert=>assert_equals( act = condense( CONV string( r1-bomitemnumber ) ) exp = condense( `0070` ) msg = 'T02.BOM_ITEM_NO 기본' ).
+  ENDMETHOD.
+ENDCLASS.
+
+
+"! @testing ZI_CIH_GSBOMCHKSAP
+CLASS ltc_13 DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
   PRIVATE SECTION.
     CLASS-DATA env TYPE REF TO if_cds_test_environment.
     CLASS-METHODS class_setup.
@@ -2252,7 +2308,7 @@ CLASS ltc_12 DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
     METHODS t03_item_status FOR TESTING.
 ENDCLASS.
 
-CLASS ltc_12 IMPLEMENTATION.
+CLASS ltc_13 IMPLEMENTATION.
   METHOD class_setup.
     env = cl_cds_test_environment=>create( i_for_entity = 'ZI_CIH_GSBOMCHKSAP' ).
   ENDMETHOD.

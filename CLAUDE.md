@@ -24,6 +24,8 @@ ABAP RAP 학습/개발용 레포. SAP S/4HANA Cloud 시스템 `Z5U` (`https://my
 - 문서 양식(템플릿): `templates/` (예: `templates/abap-class-design/` — ABAP 클래스 설계서 엑셀 양식)
 - Classic ABAP → RAP 전환 설계서: `templates/rap-migration-spec/` (컬럼 중심: 테이블 행 정의 × 경로 × 컬럼 도출 유형, 체크·대사형은 5-2 비교규칙 — 예시 2 GSCM BOM 체크), 검사기 `tools/spec-check/check_spec.py`.
   전환 설계서를 받으면 **먼저 검사기를 돌려 PASS 인지 확인**하고, `--json` 결과를 개발 입력으로 쓴다. FAIL 이면 개발하지 말고 결과를 돌려준다.
+  PASS 한 설계서는 생성기 `tools/spec-gen/` (README: CDS·UI·ABAP Unit 생성 → 배포 → 왕복 검증·grain·돌연변이) 로 개발한다. 재생성 땐 `--prev-manifest` 필수.
+  예시 3종: 판매오더(As-Is 테이블), GSCM BOM 체크(신규), BOM 부품 기준정보 점검(As-Is, H5) — `build_template.py --example order|gscm|bom`.
 - 세션별 작업 요약: `docs/session-notes/`
 - 객체 생성/수정/활성화 흐름(lock → PUT source → unlock → activate)은 `docs/adt-object-deploy.md` 참조. 스크립트용 헬퍼 `tools/adt/adt_deploy.py` (deploy/activate/classrun).
 
@@ -41,6 +43,6 @@ RAP 런타임·EML·세이브 시퀀스·draft·OData/Gateway 요청 처리 등 
 - 사용자 SAP ID: `CB9980000051` (패키지/객체 responsible)
 - Application Job 예시(카탈로그·템플릿·실행 클래스·스케줄): `ABAP/ZCIH_APJ_DEMO/`
 - Application Log 쓰기·읽기(CL_BALI_*)·테이블(BALHDR/BALDAT 조인키, Cloud 사용 불가): `docs/application-log.md`
-- 전 과정 예시 프로젝트(인터뷰 → 설계서 → 개발 → E2E 테스트): `docs/projects/gscm-bom/` + `ABAP/ZCIH_GSCM_BOM/`
+- 전 과정 예시 프로젝트(인터뷰 → 설계서 → 생성 개발 → 테스트 → 리뷰·UAT → Go/No-Go): `docs/projects/gscm-bom/` (01~09) + `ABAP/ZCIH_GSCM_BOM/`
   (외부 BOM → EML 로 SAP BOM 생성 Job + 생성 결과 체크 FE 앱. 자재 EML·BOM EML 필수 필드·DEX_3 읽기 등 발견사항은 `02_설계_개발.md` 4절)
 - 예시 BO: `ABAP/ZCIH_SO_BO/` (패키지 `ZCIH_SO_BO`, 판매오더 헤더/아이템 managed + draft, 서비스 `ZUI_CIH_SALESORDER_O4`)

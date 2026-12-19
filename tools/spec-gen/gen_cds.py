@@ -192,7 +192,7 @@ class Gen:
                 d = r["derivation"]
                 if d == "DIRECT":
                     L = row[t]
-                elif d == "LOOKUP":
+                elif d in ("LOOKUP", "TEXT"):
                     L = join_level(r["source"].split(".")[0])
                 elif d == "AGGREGATE":
                     L = agg_level(r["source"].split(".")[0])
@@ -253,6 +253,10 @@ class Gen:
 
     def initial(self, t, c):
         dt, ln = self.typ(t, c)
+        if dt == "NUMC" and str(ln).isdigit():
+            return "'" + "0" * int(ln) + "'"
+        if dt == "DATS":
+            return "'00000000'"
         return {"INT": "0", "QUAN": "0", "CURR": "0", "DEC": "0"}.get(dt, "''")
 
     def cast(self, expr, t, c):
@@ -264,9 +268,23 @@ class Gen:
         if dt == "QUAN":
             p, s = (ln.split(",") + ["3"])[:2]
             return f"cast( {expr} as abap.quan({p},{s}) )"
+        if dt in ("DEC", "CURR"):
+            p, s = (ln.split(",") + ["0"])[:2]
+            dec = f"cast( {expr} as abap.dec({p},{s}) )"
+            return dec if dt == "DEC" else f"cast( {dec} as abap.curr({p},{s}) )"
         if dt == "NUMC":
             return f"cast( lpad( ltrim( cast( {expr} as abap.char(11) ), ' ' ), {ln}, '0' ) as abap.numc({ln}) )"
         return expr
+
+    def rounded(self, e, t, c):
+        dt, ln = self.typ(t, c)
+        rd = self.cols[t][c].get("rounding")
+        if dt not in ("DEC", "CURR", "QUAN") or rd in (None, "", "-", "NOT_APPLICABLE"):
+            return e
+        sc = (ln.split(",") + ["0"])[1]
+        if rd == "ROUND_HALF_UP":
+            return f"round( {e}, {sc} )"
+        raise GenError(f"{t}.{c}: 반올림 {rd} 생성 미지원 (ROUND_HALF_UP 만)")
 
     def base_field(self, t, field, L):
         """기준 소스 필드: 첫 뷰는 원천 별칭, 이후 뷰는 운반 필드."""
@@ -289,13 +307,18 @@ class Gen:
         if d == "DIRECT":
             a, f = r["source"].split(".", 1)
             return f"{a}.{f.lower()}" if a == self.base_of[t] else f"{a}.{f}"
-        if d == "LOOKUP":
+        if d in ("LOOKUP", "TEXT"):
             pid, f = r["source"].split(".", 1)
             tgt = self.target(pid)
             fld = self.elem[(tgt, f)] if tgt in self.tables else f
             e = f"{self.jalias(pid)}.{fld}"
-            if r.get("no_match") == "INITIAL" and dt in ("CHAR", "INT"):
+            nm = r.get("no_match")
+            # UNIT·CUKY 는 coalesce 하면 단위·통화 타입이 CHAR 로 바뀌어 참조 필드로 못 씀 (GSCM 재생성 시 활성화 오류) → NULL 그대로
+            if nm == "INITIAL" and dt in ("CHAR", "INT", "NUMC", "DATS"):
                 return f"coalesce( {e}, {self.initial(t, c)} )"
+            # 수량·금액 LOOKUP 의 미일치는 NULL 그대로 (coalesce 하면 단위·통화 참조 의미가 깨짐). 식에서는 numeric() 이 처리
+            if nm == "LITERAL":
+                return f"coalesce( {e}, {self.literal(r['no_match_value'])} )"
             return e
         if d == "AGGREGATE":
             pid, f = r["source"].split(".", 1)
@@ -303,6 +326,8 @@ class Gen:
             empty = r.get("agg_empty_value")
             if empty == "NOT_POSSIBLE":  # 자기 행 포함 경로 (검사기 AGG05 가 증명) → NULL 불가, 형식상 초기값
                 empty = None
+            if self.agg_plain_num(t, c):
+                return self.cast(f"coalesce( {e}, 0 )", t, c)
             if dt == "QUAN":
                 return self.cast(f"coalesce( get_numeric_value( {e} ), 0 )", t, c)
             return f"coalesce( {e}, {empty if present(empty) else self.initial(t, c)} )"
@@ -325,10 +350,22 @@ class Gen:
             parts = [f"when {self.fail(t, x, L)} then {x['error_code']}" for x in self.cmps[(t, c)]]
             return self.cast("case " + " ".join(parts) + f" else {r['status_ok_value']} end", t, c)
         if d == "CALC":
-            out = r["expression"]
-            for tok in sorted(set(re.findall(r"[A-Z_][A-Z0-9_]*", out)), key=len, reverse=True):
-                if tok in self.cols[t]:
-                    out = re.sub(rf"\b{tok}\b", self.numeric(t, tok, L), out)
+            raw = r["expression"]
+
+            def sub(s):
+                for tok in sorted(set(re.findall(r"[A-Z_][A-Z0-9_]*", s)), key=len, reverse=True):
+                    if tok in self.cols[t]:
+                        s = re.sub(rf"\b{tok}\b", self.numeric(t, tok, L), s)
+                return s
+            out = sub(raw)
+            divs = re.findall(r"/\s*([A-Z_][A-Z0-9_]*|\d+(?:\.\d+)?|\()", raw)
+            if "(" in divs:
+                raise GenError(f"{t}.{c}: 괄호식으로 나누기는 0 나누기 처리 생성 미지원 → 분모를 숨김 CALC 컬럼으로")
+            out = self.rounded(out, t, c)
+            zero = [x for x in dict.fromkeys(divs) if x in self.cols[t]]
+            if zero:
+                zc = " or ".join(f"{self.numeric(t, x, L)} = 0" for x in zero)
+                return self.cast(f"case when {zc} then {self.literal(r['zero_div'])} else {out} end", t, c)
             return self.cast(out, t, c)
         raise GenError(d)
 
@@ -338,9 +375,17 @@ class Gen:
         if dt in ("QUAN", "CURR", "DEC") and self.lvl[(t, c)] == L and r["derivation"] == "AGGREGATE":
             # get_numeric_value 인자는 필드만 허용 (함수·cast 불가) → 집계 요소에 직접
             pid = r["source"].split(".")[0]
+            if self.agg_plain_num(t, c):
+                return f"coalesce( {self.aalias(pid)}.{self.agg_elem(t, c)}, 0 )"
             return f"coalesce( get_numeric_value( {self.aalias(pid)}.{self.agg_elem(t, c)} ), 0 )"
         e = self.expr(t, c, L)
-        if dt in ("QUAN", "CURR", "DEC"):
+        if dt == "CURR":
+            # 금액은 내부 형식(DB 값) 그대로 계산: get_numeric_value 는 통화 소수 자릿수(TCURX)로 바꾼 '외부' 값을 줘서
+            # 결과를 다시 CURR 로 넣으면 KRW·JPY 에서 100배가 된다 (Z5U 실데이터 3510 KRW / 1 → 351000, H5 발견)
+            ln = self.cols[t][c]["length"]
+            p, s = (ln.split(",") + ["2"])[:2]
+            return f"cast( {e} as abap.dec({p},{s}) )"
+        if dt in ("QUAN", "DEC"):
             return f"get_numeric_value( {e} )"
         if dt == "NUMC":
             return f"cast( {e} as abap.int4 )"
@@ -429,6 +474,11 @@ class Gen:
                         out.append(f)
         return out
 
+    def agg_plain_num(self, t, c):
+        r = self.cols[t][c]
+        return (r["derivation"] == "AGGREGATE" and r["data_type"] in ("QUAN", "CURR")
+                and r.get("agg_uom") != "CONVERT_BEFORE_AGG" and r["agg_function"] != "COUNT")
+
     def agg_elem(self, t, c):
         return "v_" + self.elem[(t, c)]
 
@@ -451,6 +501,8 @@ class Gen:
         ann = ""
         if r["data_type"] == "QUAN" and present(r.get("ref_column")):
             ann = f"      @Semantics.quantity.unitOfMeasure: '{self.elem[(t, r['ref_column'])]}'\n"
+        if r["data_type"] == "CURR" and present(r.get("ref_column")):
+            ann = f"      @Semantics.amount.currencyCode: '{self.elem[(t, r['ref_column'])]}'\n"
         k = "  key " if keyflag else "      "
         return f"{ann}{k}{expr_} as {self.elem[(t, c)]}"
 
@@ -470,7 +522,7 @@ class Gen:
             used = []
             for c in new:
                 r = self.cols[t][c]
-                if r["derivation"] == "LOOKUP":
+                if r["derivation"] in ("LOOKUP", "TEXT"):
                     used.append(r["source"].split(".")[0])
             if i == 0:
                 for rc in self.rowconds[t]:
@@ -580,6 +632,14 @@ class Gen:
                             f"      unit_conversion( quantity => t.{tf}, source_unit => t.{uf}, target_unit => s.{ue},\n"
                             f"                       error_handling => 'SET_TO_NULL' ) as {ae}")
                 asel.append(f"      @Semantics.quantity.unitOfMeasure: '{ue}'\n      sum( {ae} ) as {ae}")
+            elif self.agg_plain_num(t, c):
+                # 단위·통화 참조 없는 행 뷰에 수량·금액 필드를 그대로 못 둠 → 숫자로 (SAME_AS_REF_COLUMN: 단위는 기준 행 단위)
+                if r["data_type"] == "CURR":   # 금액은 내부 형식 그대로 (numeric() 주석 참고)
+                    pp, ss = (r["length"].split(",") + ["2"])[:2]
+                    rsel.append(f"      cast( t.{tf} as abap.dec({pp},{ss}) ) as {ae}")
+                else:
+                    rsel.append(f"      get_numeric_value( t.{tf} ) as {ae}")
+                asel.append(f"      {fn.lower()}( {ae} ) as {ae}")
             else:
                 rsel.append(f"      t.{tf} as {ae}")
                 asel.append(f"      {fn.lower()}( {ae} ) as {ae}")
@@ -610,7 +670,9 @@ def main():
     if spec.get("result") != "PASS":
         sys.exit("설계서 검사 결과가 PASS 가 아님 → 생성하지 않음")
     units = dict(u.split("=", 1) for u in a.units)
-    prev = json.load(open(a.prev_manifest)).get("path_numbers") if a.prev_manifest else None
+    pm = json.load(open(a.prev_manifest)) if a.prev_manifest else {}
+    units = {**pm.get("units", {}), **units}   # --units 는 manifest 에 남겨 재생성 때 이어 씀
+    prev = pm.get("path_numbers") if a.prev_manifest else None
     if a.prev_manifest and prev is None:
         sys.exit("--prev-manifest 에 path_numbers 가 없음")
     g = Gen(spec, a.prefix, units, stable=not a.no_stable, prev_numbers=prev)
@@ -623,7 +685,7 @@ def main():
                 "elements": {f"{t}.{c}": e for (t, c), e in g.elem.items()},
                 # gen_aunit.py 용: 테이블별 레벨 뷰 순서 (뷰 이름, 레벨)
                 "level_views": {t: [[g.tview(t, L), L] for L in g.levels_of(t)] for t in g.tables},
-                "path_numbers": g.pnum}
+                "path_numbers": g.pnum, "units": units}
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w"), indent=1, ensure_ascii=False)
     print(f"{len(g.files)} views → {a.out}")
     for t, v in finals.items():

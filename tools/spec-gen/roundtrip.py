@@ -20,6 +20,8 @@
   RT11 E  @UI.facet 섹션 ID 집합이 7_OP레이아웃과 다름
   RT12 E  NAVIGATION 업무규칙 주석이 요소에 없음
   RT13 W  select from 대상이 생성기 최종 뷰가 아님 (--manifest 줄 때)
+  RT14 E  요소의 ABAP 타입 종류가 설계서 data_type 과 다름 (데이터 미리보기 메타데이터: C/N/D/P/I …)
+          — H5 에서 STLKN·STPOZ 를 CHAR 로 적었는데 실제 NUMC 인 것을 아무 검사도 못 잡은 데서 추가
 """
 import tobe_map
 import argparse, json, re, sys, os
@@ -59,6 +61,19 @@ def parse_body(src):
     return head, elems
 
 
+KIND = {"CHAR": {"C"}, "UNIT": {"C"}, "CUKY": {"C"}, "LANG": {"C"}, "NUMC": {"N"}, "DATS": {"D"}, "TIMS": {"T"},
+        "INT": {"I", "b", "s", "8"}, "QUAN": {"P"}, "CURR": {"P"}, "DEC": {"P"}}
+
+
+def col_kinds(s, host, ent):
+    r = s.post(f"{host}/sap/bc/adt/datapreview/freestyle", params={"rowNumber": 1},
+               headers={"Accept": "application/xml, application/vnd.sap.adt.datapreview.table.v1+xml",
+                        "Content-Type": "text/plain"}, data=f"SELECT * FROM {ent.lower()}".encode())
+    if r.status_code != 200:
+        raise RuntimeError(f"RT14 타입 조회 실패 {ent}: HTTP {r.status_code}")
+    return {n.upper(): k for n, k in re.findall(r'dataPreview:name="([^"]+)"\s+dataPreview:type="([^"]*)"', r.text)}
+
+
 def ann_get(anns, key):
     return [a for a in anns if a.startswith(key)]
 
@@ -96,10 +111,14 @@ class RT:
                     self.add("RT03", "E", f"{ent}.{n}", "설계서에 없는 요소 (시스템 직접 수정 또는 설계서 누락)")
             crit_of = {c["crit_target"]: c["tobe_element"] for c in cols if c["derivation"] == "CRITICALITY"}
             sfs = {s["target_column"] for s in sh["6_선택필드"] if s["table_id"] == t and s["tobe_impl"] in ("FILTER_FIELD", "MANDATORY_FILTER")}
+            kinds = col_kinds(self.s, self.host, ent) or {}
             for c in cols:
                 e, w = c["tobe_element"], f'{ent}.{c["tobe_element"]} ({t}.{c["column"]})'
                 if e not in vmap:
                     self.add("RT02", "E", w, "설계서 컬럼이 뷰에 없음"); continue
+                k, want_k = kinds.get(e.upper()), KIND.get(c["data_type"])
+                if k is not None and want_k and k not in want_k:
+                    self.add("RT14", "E", w, f"시스템 타입 종류 {k} ≠ 설계서 {c['data_type']}({c['length']})")
                 isk, va = vmap[e]
                 if isk != (c["key_flag"] == "Y"):
                     self.add("RT04", "E", w, f"key={isk}, 설계서 key_flag={c['key_flag']}")
@@ -149,10 +168,12 @@ def main():
     ap.add_argument("--manifest")
     ap.add_argument("--report")
     a = ap.parse_args()
-    from adt_login import login, HOST
+    from adt_login import login, csrf_token, HOST
     spec = tobe_map.load(a.spec)
     m = json.load(open(a.manifest, encoding="utf-8")) if a.manifest else None
-    f = RT(spec, m, login(), HOST).run()
+    s = login()
+    s.headers["x-csrf-token"] = csrf_token(s)   # RT14 데이터 미리보기는 POST
+    f = RT(spec, m, s, HOST).run()
     e = sum(1 for x in f if x[1] == "E"); w = sum(1 for x in f if x[1] == "W")
     res = "PASS" if e == 0 else "FAIL"
     lines = [f"# 왕복 검증 {res} — ERROR {e}, WARN {w}", "", "| ID | 수준 | 위치 | 내용 |", "|---|---|---|---|"]

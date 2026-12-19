@@ -8,9 +8,11 @@
 |---|---|
 | `RAP_전환_설계서_템플릿.xlsx` | 작성 예시 포함 (파란 글씨: `ZSD_ORDER_LIST` 판매오더 아이템 ALV + 일정라인 팝업 → 조회 전용 CDS, List Report + Object Page). 검사 PASS |
 | `RAP_전환_설계서_예시_GSCM_BOM체크.xlsx` | 작성 예시 2 (신규 개발): GSCM 반도체 BOM(PKG / MODULE / WLP) → SAP BOM 생성 결과 체크. 도출값으로 SAP BOM 찾기(2층), 비교 규칙, 역방향(SAP 에만 있는 부품). 인터페이스·공통코드 구조는 가정 (12_이슈결정). 검사 PASS |
+| `RAP_전환_설계서_예시_BOM기준정보점검.xlsx` | 작성 예시 3 (전환, H5): Classic `ZPP_BOM_COMP_CHK` (MAST·STPO·MARA·MAKT) → 릴리스 CDS. 2-1 변환 `SEMANTIC`, BOM 헤더별 부품 점검 집계. 초안 v0.1(실수 10건, FAIL 13)은 `--example bom01`. 검사 PASS, Z5U 생성·테스트 완료 |
 | `RAP_전환_설계서_양식_빈.xlsx` | 빈 양식 |
 
-파일은 `tools/spec-check/build_template.py` 로 생성한다 (예시 2: `--example gscm`, 데이터는 `example_gscm_bom.py`). **엑셀을 직접 고치지 말고 `schema.py` 수정 → 재생성.**
+파일은 `tools/spec-check/build_template.py` 로 생성한다 (예시 2: `--example gscm` / `example_gscm_bom.py`, 예시 3: `--example bom` / `example_bom_master.py`).
+PASS 한 설계서로 CDS·UI·테스트를 만드는 생성기는 `tools/spec-gen/` (README). **엑셀을 직접 고치지 말고 `schema.py` 수정 → 재생성.**
 
 ## 구조
 
@@ -26,6 +28,17 @@
 
 To-Be 와 1:1 로 대응된다: 행 정의 → `select from` + `where`, 경로 → `association`, 컬럼 → 요소 + `@UI` 주석,
 선택필드 → `@UI.selectionField`/`@Consumption.filter`, OP 섹션 → `@UI.facet`.
+
+### As-Is 테이블 → To-Be 매핑 (2_소스객체 · 2-1_필드매핑)
+
+로직은 As-Is 테이블로 쓰고(VBAP, MAST …), 릴리스 안 된 소스마다 To-Be 객체와 필드를 짝짓는다. 생성기(`tools/spec-gen/tobe_map.py`)가 이 매핑으로 바꿔서 CDS 를 만든다.
+
+| 변환 | 뜻 | 생성기 |
+|---|---|---|
+| `NONE`, `TYPE_CAST` | 값 그대로 | To-Be 필드 사용 |
+| `SEMANTIC` | 같은 의미, 값은 다를 수 있음 (규칙·이슈 근거 필수). 예 NAME1 → CustomerName | To-Be 필드 사용 |
+| `IMPLIED` | To-Be 소스가 이미 보장 (To-Be 필드 `-`). 예 VBTYP = 'C' → I_SalesOrder 내부 조건 | 그 필드의 행 조건 생략. 행 조건 밖에서 쓰면 FAIL (SRC04) |
+| `ALPHA`, `UNIT`, `CURRENCY_SHIFT`, `OTHER` | 값 변환 필요 | 생성 중단 → 계산 컬럼으로 설계서에 명시 |
 
 ### 체크·대사(비교) 프로그램
 

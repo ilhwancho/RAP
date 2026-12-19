@@ -1,0 +1,125 @@
+{
+ "finals": {
+  "T01": "ZI_CIH_BMBOM",
+  "T02": "ZI_CIH_BMITEM"
+ },
+ "views": [
+  "ZI_CIH_BMXT01L0",
+  "ZI_CIH_BMXP02R",
+  "ZI_CIH_BMXP02A",
+  "ZI_CIH_BMXT01L1",
+  "ZI_CIH_BMXP03R",
+  "ZI_CIH_BMXP03A",
+  "ZI_CIH_BMXT01L2",
+  "ZI_CIH_BMXT01L3",
+  "ZI_CIH_BMBOM",
+  "ZI_CIH_BMXT02L0",
+  "ZI_CIH_BMXT02L1",
+  "ZI_CIH_BMITEM"
+ ],
+ "levels": {
+  "T01.MATNR": 0,
+  "T01.MAKTX": 0,
+  "T01.WERKS": 0,
+  "T01.STLAN": 0,
+  "T01.STLNR": 0,
+  "T01.STLAL": 0,
+  "T01.ITEM_CNT": 1,
+  "T01.ERR_CNT": 2,
+  "T01.HDR_STATUS": 3,
+  "T01.HDR_CRIT": 4,
+  "T02.STLTY": 0,
+  "T02.STLNR": 0,
+  "T02.STLAL": 0,
+  "T02.STLKN": 0,
+  "T02.STPOZ": 0,
+  "T02.POSNR": 0,
+  "T02.IDNRK": 0,
+  "T02.COMP_TEXT": 0,
+  "T02.MENGE": 0,
+  "T02.MEINS": 0,
+  "T02.DATUV": 0,
+  "T02.COMP_TYPE": 0,
+  "T02.COMP_DEL": 0,
+  "T02.COMP_BASE_UNIT": 0,
+  "T02.ITEM_CHECK": 1,
+  "T02.ITEM_CRIT": 2
+ },
+ "elements": {
+  "T01.MATNR": "Material",
+  "T01.MAKTX": "MaterialName",
+  "T01.WERKS": "Plant",
+  "T01.STLAN": "BillOfMaterialVariantUsage",
+  "T01.STLNR": "BillOfMaterial",
+  "T01.STLAL": "BillOfMaterialVariant",
+  "T01.ITEM_CNT": "ComponentCount",
+  "T01.ERR_CNT": "ComponentIssueCount",
+  "T01.HDR_STATUS": "BOMCheckStatus",
+  "T01.HDR_CRIT": "BOMCheckCriticality",
+  "T02.STLTY": "BillOfMaterialCategory",
+  "T02.STLNR": "BillOfMaterial",
+  "T02.STLAL": "BillOfMaterialVariant",
+  "T02.STLKN": "BillOfMaterialItemNodeNumber",
+  "T02.STPOZ": "BOMInstceInternalChangeNumber",
+  "T02.POSNR": "BillOfMaterialItemNumber",
+  "T02.IDNRK": "BillOfMaterialComponent",
+  "T02.COMP_TEXT": "ComponentName",
+  "T02.MENGE": "BillOfMaterialItemQuantity",
+  "T02.MEINS": "BillOfMaterialItemUnit",
+  "T02.DATUV": "ValidityStartDate",
+  "T02.COMP_TYPE": "ComponentProductType",
+  "T02.COMP_DEL": "ComponentIsDeleted",
+  "T02.COMP_BASE_UNIT": "ComponentBaseUnit",
+  "T02.ITEM_CHECK": "ComponentCheckStatus",
+  "T02.ITEM_CRIT": "ComponentCheckCriticality"
+ },
+ "level_views": {
+  "T01": [
+   [
+    "ZI_CIH_BMXT01L0",
+    0
+   ],
+   [
+    "ZI_CIH_BMXT01L1",
+    1
+   ],
+   [
+    "ZI_CIH_BMXT01L2",
+    2
+   ],
+   [
+    "ZI_CIH_BMXT01L3",
+    3
+   ],
+   [
+    "ZI_CIH_BMBOM",
+    4
+   ]
+  ],
+  "T02": [
+   [
+    "ZI_CIH_BMXT02L0",
+    0
+   ],
+   [
+    "ZI_CIH_BMXT02L1",
+    1
+   ],
+   [
+    "ZI_CIH_BMITEM",
+    2
+   ]
+  ]
+ },
+ "path_numbers": {
+  "_HdrText": 1,
+  "_Items": 2,
+  "_ErrItems": 3,
+  "_Comp": 4,
+  "_CompText": 5
+ },
+ "consumption": {
+  "T01": "ZC_CIH_BMBOM",
+  "T02": "ZC_CIH_BMITEM"
+ }
+}
