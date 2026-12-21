@@ -1,0 +1,22 @@
+" 공백 없이 iv_max 자 넘게 이어진 문자열에 <br> 을 넣어 HTML 로 반환
+" (긴 단어/URL 이 화면 폭을 넘지 않게 강제 줄바꿈)
+" 1) PCRE 로 비공백 iv_max 자 뒤에 비공백이 더 이어지는 위치에 TAB 표시
+" 2) HTML 이스케이프 (표시용 TAB 은 이스케이프 대상 아님)
+" 3) TAB → <br>
+
+METHODS add_br
+  IMPORTING iv_text        TYPE string
+            iv_max         TYPE i DEFAULT 25
+  RETURNING VALUE(rv_html) TYPE string.
+
+METHOD add_br.
+  DATA(lv_tab) = CONV string( cl_abap_char_utilities=>horizontal_tab ).
+
+  " 공백 없이 iv_max자 넘게 이어진 곳만 표시
+  rv_html = replace( val  = iv_text
+                     pcre = |(\\S\{{ iv_max }\})(?=\\S)|
+                     with = `$1` && lv_tab
+                     occ  = 0 ).
+  rv_html = escape( val = rv_html format = cl_abap_format=>e_html_text ).
+  rv_html = replace( val = rv_html sub = lv_tab with = `<br>` occ = 0 ).
+ENDMETHOD.
