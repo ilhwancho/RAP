@@ -44,3 +44,11 @@ managed + draft BO `ZR_CIH_SalesOrder` 에 EML 로 실측 (2026-12-29, Z5U). 값
 - ✅ on save determination 은 그보다 앞선 `finalize` (`CL_ABAP_BEHV_SAVER_DVM->finalize`), on modify 는 interaction phase 에서 실행된다.
 - 따라서 active 저장에서는 determination 이 도는 시점에 이 필드가 아직 안 바뀌어 트리거가 되지 않는다 (소스 순서 기준).
 - ⚠️ draft 는 `SAVE_DRAFT` 에서 채운 값이 Activate 때 트리거로 잡히는지 미확인.
+
+## 자식만 바뀔 때 루트 컬럼을 갱신하되 루트 `LocalLastChangedAt` 은 그대로 두기
+
+- determination 에서 루트를 EML UPDATE 하면 루트 인스턴스 변경이 되어 `LocalLastChangedAt` 도 바뀐다 (위 실측의 `Quantity` 케이스).
+- 대안: 자식 엔티티에만 `with additional save with full data` 를 붙이고 `save_modified` 에서 루트 테이블 컬럼을 ABAP SQL 로 UPDATE. 버퍼를 안 거치므로 관리 필드가 갱신되지 않는다.
+  - ✅ 저장 옵션은 엔티티별로 지정할 수 있다 (키워드 문서 `ABENBDL_SAVING`).
+  - ✅ 프레임워크의 DB 쓰기는 update task 이고 (`CL_CSP_ACT_SAVE_TO_UPDATE_TASK`), UPDATE 는 indicator 방식 (`CL_CSP_ACT_SAVE_TO_DB` `update_with_indicators`) 이라 바뀐 컬럼만 쓴다.
+  - ⚠️ 조합 전체(덮어쓰기 없음, 자식 삭제, Activate, 저장 직후 버퍼 값)는 미실측.

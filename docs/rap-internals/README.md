@@ -52,3 +52,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-12-29 | 관리 타임스탬프 갱신 시점 EML 실측 (`ZR_CIH_SalesOrder`, active/draft/Activate) → 10 문서 |
 | 2026-12-29 | 관리 필드 채우기 소스 분석, DATS/TIMS 분리 방법 (`CL_CSP_ACT_SET_ADMIN_DATA`) → 10 문서 |
 | 2026-12-29 | 관리 필드가 채워지는 시점: save 단계 `SAVE_ACTIVE` 프로세스 (`CL_CSP_RUNTIME_CATALOG`) → 10 문서 |
+| 2026-12-29 | 자식 변경 시 루트 Local 을 안 바꾸고 루트 컬럼 갱신 (additional save), 프레임워크 DB 쓰기 방식 (`CL_CSP_ACT_SAVE_TO_UPDATE_TASK`, `CL_CSP_ACT_SAVE_TO_DB`) → 10 문서 |
