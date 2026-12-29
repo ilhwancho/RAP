@@ -1,6 +1,6 @@
 # 10. 관리 타임스탬프 (`LastChangedAt` vs `LocalLastChangedAt`) 갱신 시점
 
-managed + draft BO `ZR_CIH_SalesOrder` 에 EML 로 실측 (2026-12-29, Z5U). 프레임워크 소스는 분석하지 않음.
+managed + draft BO `ZR_CIH_SalesOrder` 에 EML 로 실측 (2026-12-29, Z5U). 값 채우기 소스는 아래 절 참조.
 단계마다 `COMMIT ENTITIES` 후 active/draft 테이블을 직접 SELECT 해 비교. 측정용 클래스와 데이터는 삭제함.
 
 - `LocalLastChangedAt`: `@Semantics.systemDateTime.localInstanceLastChangedAt` (루트·아이템 각각, `etag master`)
@@ -27,3 +27,13 @@ managed + draft BO `ZR_CIH_SalesOrder` 에 EML 로 실측 (2026-12-29, Z5U). 프
 
 ## 참고
 - EML 로 `Edit`, `Activate` 를 실행할 때 `%cid` 를 안 주면 `BEHAVIOR_CONTRACT_VIOLATION` (`CC/C:MISSING_CID`) 덤프.
+
+## DATS / TIMS 필드에 넣기
+
+- ✅ managed 런타임이 관리 필드를 채우는 곳: `CL_CSP_ACT_SET_ADMIN_DATA` (로컬 `lcla_admin_data_strategy`).
+  채우는 종류는 created/lastChanged/localLastChanged 의 **At, By** 뿐이고, 날짜·시간을 나눠 채우는 로직은 없다.
+- ✅ `add_mapping_for_timestamp`: At 필드는 `UTCLONG` 또는 `TIMESTAMP(L)` 만 기대한다. 변환할 수 없는 타입이면 `cx_csp_act_request=>incomp_type_for_timestamp` 숏덤프.
+- ✅ draft 전략은 `lastChangedAt/By` 를 대상에서 제외한다 (위 실측의 "draft 수정 때 LastChangedAt 그대로" 와 일치).
+- 방법 1 (권장): 타임스탬프만 저장하고 CDS 에서 분리. `tstmp_to_dats/tims( cast( ts as abap.dec(15,0) ), ... )`
+  - ✅ check run 오류 없음. ✅ TIMESTAMPL → `dec(15,0)` cast 는 소수 초를 버린다 (데이터 프리뷰: `...15.8767520` → `...15`).
+- 방법 2: 테이블에 실제 컬럼이 필요하면 `on save` determination. `update` 대신 업무 필드를 `field` 트리거로 나열해 자기 재트리거를 피한다. ⚠️ 이 BO 에서 실행해 보지는 않음.
