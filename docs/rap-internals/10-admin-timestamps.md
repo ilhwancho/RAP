@@ -52,3 +52,55 @@ managed + draft BO `ZR_CIH_SalesOrder` 에 EML 로 실측 (2026-12-29, Z5U). 값
   - ✅ 저장 옵션은 엔티티별로 지정할 수 있다 (키워드 문서 `ABENBDL_SAVING`).
   - ✅ 프레임워크의 DB 쓰기는 update task 이고 (`CL_CSP_ACT_SAVE_TO_UPDATE_TASK`), UPDATE 는 indicator 방식 (`CL_CSP_ACT_SAVE_TO_DB` `update_with_indicators`) 이라 바뀐 컬럼만 쓴다.
   - ⚠️ 조합 전체(덮어쓰기 없음, 자식 삭제, Activate, 저장 직후 버퍼 값)는 미실측.
+
+## CBO 관리필드(ERNAM/ERDAT/ERTIMS/AENAM/AEDAT/AETIMS/AEDAT_LO/AETIMS_LO) 와 RAP 관리필드 함께 쓰기 ✅ (실측 2026-12-29)
+
+임시 managed + draft BO(루트+자식)로 검증 후 삭제. `_LO` 는 사용자 현지 시간대이며 RAP 의 local instance 와 다른 개념이다.
+
+- RAP 필드: CDS `@Semantics...` 어노테이션. CBO 필드: 루트·자식에 각각 `determination ... on save { create; field <업무 필드 전부>; }`.
+- 트리거에 관리필드를 넣지 않는다. 자식 determination 은 자식만 UPDATE 한다.
+
+| 작업 | determination 호출 (루트/자식) | 루트 AE* | 루트 Local | 루트 LastChangedAt | 자식 AE* |
+|---|---|---|---|---|---|
+| active 생성 | 1 / 1 | 기록 | 기록 | 기록 | 기록 |
+| active 루트 수정 | 1 / 0 | 변경 | 변경 | 변경 | - |
+| active 자식 수정 | 0 / 1 | - | - | 변경 | 그 자식만 변경 |
+| active 자식 추가 | 0 / 1 | - | - | 변경 | 새 자식만 기록 |
+| active 자식 삭제 | 0 / 0 | - | - | 변경 | - |
+| Edit, draft 수정 저장 | 0 / 0 | - | - | - | - (active 기준) |
+| Activate (자식만 변경) | 0 / 1 | - | - | 변경 | 그 자식만 변경 |
+| Activate (루트만 변경) | 1 / 0 | 변경 | 변경 | 변경 | - |
+
+ER* 는 수정·활성화 후에도 유지됐고, 재실행(루프)은 없었다.
+
+```abap
+CLASS lhc_Root DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+    METHODS setCboAdmin FOR DETERMINE ON SAVE IMPORTING keys FOR Root~setCboAdmin.
+ENDCLASS.
+CLASS lhc_Root IMPLEMENTATION.
+  METHOD setCboAdmin.
+    READ ENTITIES OF zr_xxx IN LOCAL MODE
+      ENTITY Root FIELDS ( Ernam Erdat Ertims ) WITH CORRESPONDING #( keys )
+      RESULT DATA(rows).
+    CHECK rows IS NOT INITIAL.
+
+    DATA(user) = cl_abap_context_info=>get_user_technical_name( ).
+    DATA(now)  = utclong_current( ).
+    CONVERT UTCLONG now INTO DATE DATA(d)    TIME DATA(t)    TIME ZONE 'UTC'.
+    CONVERT UTCLONG now INTO DATE DATA(d_lo) TIME DATA(t_lo) TIME ZONE 'UTC+9'.
+
+    MODIFY ENTITIES OF zr_xxx IN LOCAL MODE
+      ENTITY Root
+        UPDATE FIELDS ( Ernam Erdat Ertims Aenam Aedat Aetims AedatLo AetimsLo )
+        WITH VALUE #( FOR r IN rows
+          ( %tky    = r-%tky
+            Ernam   = COND #( WHEN r-Erdat IS INITIAL THEN user ELSE r-Ernam )
+            Erdat   = COND #( WHEN r-Erdat IS INITIAL THEN d    ELSE r-Erdat )
+            Ertims  = COND #( WHEN r-Erdat IS INITIAL THEN t    ELSE r-Ertims )
+            Aenam   = user
+            Aedat   = d     Aetims   = t
+            AedatLo = d_lo  AetimsLo = t_lo ) ).
+  ENDMETHOD.
+ENDCLASS.
+```
