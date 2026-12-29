@@ -54,3 +54,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-12-29 | 관리 필드가 채워지는 시점: save 단계 `SAVE_ACTIVE` 프로세스 (`CL_CSP_RUNTIME_CATALOG`) → 10 문서 |
 | 2026-12-29 | 자식 변경 시 루트 Local 을 안 바꾸고 루트 컬럼 갱신 (additional save), 프레임워크 DB 쓰기 방식 (`CL_CSP_ACT_SAVE_TO_UPDATE_TASK`, `CL_CSP_ACT_SAVE_TO_DB`) → 10 문서 |
 | 2026-12-29 | CBO 관리필드(ERDAT/AEDAT/`_LO` 등)와 RAP 관리필드 병행: on save determination 실측 (임시 BO) → 10 문서 |
+| 2026-12-29 | on save determination 반복 루프 재확인: 상한 20, `exec_t`·`no_change_count` 동작 (`CL_ABAP_BEHV_DETVAL` 로컬) → 03 문서 |

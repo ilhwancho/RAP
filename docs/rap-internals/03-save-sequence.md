@@ -54,6 +54,9 @@ method check_before_save.   " validation
 
 ### DVM 세부 (`CL_ABAP_BEHV_DETVAL` 로컬 구현) ✅
 - `exec_determinations_on_save`: BO load 에서 `kind 'D' / exec_type 'S'` determination 목록 → 구현 클래스별 그룹 → `buffer->get_instances( last_t = exec_t )` 로 **지난 실행 이후 변경된 인스턴스만** 대상 → `do..enddo` 로 버퍼 변화가 없을 때까지 반복. 실행 횟수가 `max_det_on_save_exec_count` 초과 시 `endless_on_save` 덤프.
+  - 상한 `max_det_on_save_exec_count` = 20. determination 별 `exec_count` 를 핸들러 호출 **전에** 올리고 `>= 20` 이면 덤프하므로 실제 실행은 최대 19회.
+  - `exec_t` 를 핸들러 실행 전에 기록하므로, 핸들러가 스스로 만든 변경도 다음 반복의 대상이 된다 (자기 트리거를 건드리면 루프가 되는 이유).
+  - 종료 조건: 대상 없음·버퍼 변화 없음이 누적된 `no_change_count` 가 on save determination 개수 이상.
 - draft 전용(`flag_draft_only`) determination/validation 은 active 세이브에서 제외.
 - activate optimized (`draft action Activate optimized`) 이면 `detact_buffer->filter_instances` 로 이미 Prepare 에서 처리된 인스턴스를 걸러 재실행 방지.
 - `exec_validations`: `kind 'V'` 전부 `exec_type 'S'` (validation 은 on save 만). 실행 중 `val_active = abap_true` → MODIFY 시 덤프.
