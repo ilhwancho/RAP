@@ -37,3 +37,10 @@ managed + draft BO `ZR_CIH_SalesOrder` 에 EML 로 실측 (2026-12-29, Z5U). 값
 - 방법 1 (권장): 타임스탬프만 저장하고 CDS 에서 분리. `tstmp_to_dats/tims( cast( ts as abap.dec(15,0) ), ... )`
   - ✅ check run 오류 없음. ✅ TIMESTAMPL → `dec(15,0)` cast 는 소수 초를 버린다 (데이터 프리뷰: `...15.8767520` → `...15`).
 - 방법 2: 테이블에 실제 컬럼이 필요하면 `on save` determination. `update` 대신 업무 필드를 `field` 트리거로 나열해 자기 재트리거를 피한다. ⚠️ 이 BO 에서 실행해 보지는 않음.
+
+## `LocalLastChangedAt` 을 determination 트리거 필드로 쓸 수 있나
+
+- ✅ 관리 필드는 **save 단계**에서 채워진다: `CL_CSP_RUNTIME_CATALOG` 의 프로세스 `SAVE_ACTIVE` / `SAVE_DRAFT` 가 `get_buf_changes_to_save` → `set_admin_data` → DB 매핑 순으로 실행. 호출은 `CL_CSP_BEHV_A_HANDLER_FOR_SAVE->save`.
+- ✅ on save determination 은 그보다 앞선 `finalize` (`CL_ABAP_BEHV_SAVER_DVM->finalize`), on modify 는 interaction phase 에서 실행된다.
+- 따라서 active 저장에서는 determination 이 도는 시점에 이 필드가 아직 안 바뀌어 트리거가 되지 않는다 (소스 순서 기준).
+- ⚠️ draft 는 `SAVE_DRAFT` 에서 채운 값이 Activate 때 트리거로 잡히는지 미확인.

@@ -51,3 +51,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-11-09 | 07: 방식 A / A' / fixture 4개를 ZCIH_SO_BO 에 적용해 실측 (13 테스트 PASS), 확인된 사실·전체 코드 수록 |
 | 2026-12-29 | 관리 타임스탬프 갱신 시점 EML 실측 (`ZR_CIH_SalesOrder`, active/draft/Activate) → 10 문서 |
 | 2026-12-29 | 관리 필드 채우기 소스 분석, DATS/TIMS 분리 방법 (`CL_CSP_ACT_SET_ADMIN_DATA`) → 10 문서 |
+| 2026-12-29 | 관리 필드가 채워지는 시점: save 단계 `SAVE_ACTIVE` 프로세스 (`CL_CSP_RUNTIME_CATALOG`) → 10 문서 |
