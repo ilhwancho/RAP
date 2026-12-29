@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python tools/adt.py doctor)", "PowerShell(python tools/adt.py doctor)",
+      "Bash(python tools/adt.py search *)", "PowerShell(python tools/adt.py search *)",
+      "Bash(python tools/adt.py get *)", "PowerShell(python tools/adt.py get *)",
+      "Bash(python tools/adt.py show *)", "PowerShell(python tools/adt.py show *)",
+      "Bash(python tools/adt.py docu *)", "PowerShell(python tools/adt.py docu *)",
+      "Bash(python tools/adt.py check *)", "PowerShell(python tools/adt.py check *)",
+      "Bash(python tools/adt.py test *)", "PowerShell(python tools/adt.py test *)",
+      "Bash(python tools/adt.py atc *)", "PowerShell(python tools/adt.py atc *)"
+    ],
+    "ask": [
+      "Bash(python tools/adt.py deploy *)", "PowerShell(python tools/adt.py deploy *)",
+      "Bash(git push *)", "PowerShell(git push *)"
+    ],
+    "deny": [
+      "WebSearch", "WebFetch",
+      "Edit(/.harness/**)", "Edit(/.claude/**)", "Edit(/tools/**)", "Edit(/CLAUDE.md)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [{"hooks": [{"type": "command", "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/harness.py", "start"], "timeout": 30}]}],
+    "PreToolUse": [{"matcher": "Bash|PowerShell", "hooks": [{"type": "command", "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/harness.py", "guard"], "timeout": 30}]}],
+    "PostToolUse": [{"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/harness.py", "edited"], "timeout": 180}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "python", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/harness.py", "stop"], "timeout": 300}]}]
+  }
+}
