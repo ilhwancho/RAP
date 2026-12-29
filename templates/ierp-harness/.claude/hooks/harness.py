@@ -6,11 +6,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools" / "adt"))
 import adt  # noqa: E402
 
 MAX_BLOCKS = 3
-DEPLOY = re.compile(r"python tools/adt\.py deploy --tr [A-Z0-9]{3}K\d{6}( src/[\w#.]+)+")
+WRITE = re.compile(r"python tools/adt/adt\.py (deploy --tr [A-Z0-9]{3}K\d{6}|create --tr [A-Z0-9]{3}K\d{6} --package \w+)( src/[\w#.]+)+")
 
 
 def src_files():
@@ -22,7 +22,7 @@ def hashes():
 
 
 def run_check(paths):
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "adt.py"), "check", *map(str, paths)],
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "adt" / "adt.py"), "check", *map(str, paths)],
                        cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     return r.returncode, (r.stdout + r.stderr).strip()[-4000:]
 
@@ -55,11 +55,13 @@ def guard(data):
     cmd = str(data.get("tool_input", {}).get("command", ""))
     low = cmd.lower().replace("\\", "/")
     if "sap/bc/" in low or "sap/opu/" in low:
-        return block("SAP 를 직접 호출하지 마세요. tools/adt.py 를 사용하세요.")
+        return block("SAP 를 직접 호출하지 마세요. tools/adt/adt.py 를 사용하세요.")
     if ".harness" in low or "adt_password" in low or "adt_user" in low:
         return block("하네스 설정·검증 기록·계정 정보는 다룰 수 없습니다.")
-    if "adt.py" in low and "deploy" in low and not DEPLOY.fullmatch(cmd.strip()):
-        return block("배포는 이 형식만 됩니다: python tools/adt.py deploy --tr DEVK900123 src/파일 ...")
+    if "adt.py" in low and re.search(r"\b(deploy|create)\b", low) and not WRITE.fullmatch(cmd.strip()):
+        return block("이 형식만 됩니다. 한 명령만 단독으로 실행하세요:\n"
+                     "python tools/adt/adt.py create --tr DEVK900123 --package ZCIH_SD src/파일 ...\n"
+                     "python tools/adt/adt.py deploy --tr DEVK900123 src/파일 ...")
     return 0
 
 
@@ -69,7 +71,8 @@ def edited(data):
         return 0
     code, out = run_check([path])
     if code == 1:
-        return block(f"문법 체크 실패. 수정하세요.\n{out}")
+        return block("문법 체크 실패. 수정하세요. 아직 배포하지 않은 다른 객체를 참조해서 난 오류라면 "
+                     f"고치지 말고 그 객체와 함께 deploy 하세요.\n{out}")
     if code == 2:
         return block(f"문법 체크를 실행하지 못했습니다. 통과로 간주하지 말고 사용자에게 알리세요.\n{out}")
     return 0

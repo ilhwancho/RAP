@@ -1,2 +1,3 @@
 .harness/state/
+build/*.new/
 __pycache__/

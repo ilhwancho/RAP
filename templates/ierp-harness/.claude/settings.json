@@ -1,17 +1,20 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python tools/adt.py doctor)", "PowerShell(python tools/adt.py doctor)",
-      "Bash(python tools/adt.py search *)", "PowerShell(python tools/adt.py search *)",
-      "Bash(python tools/adt.py get *)", "PowerShell(python tools/adt.py get *)",
-      "Bash(python tools/adt.py show *)", "PowerShell(python tools/adt.py show *)",
-      "Bash(python tools/adt.py docu *)", "PowerShell(python tools/adt.py docu *)",
-      "Bash(python tools/adt.py check *)", "PowerShell(python tools/adt.py check *)",
-      "Bash(python tools/adt.py test *)", "PowerShell(python tools/adt.py test *)",
-      "Bash(python tools/adt.py atc *)", "PowerShell(python tools/adt.py atc *)"
+      "Bash(python tools/adt/adt.py doctor)", "PowerShell(python tools/adt/adt.py doctor)",
+      "Bash(python tools/adt/adt.py search *)", "PowerShell(python tools/adt/adt.py search *)",
+      "Bash(python tools/adt/adt.py get *)", "PowerShell(python tools/adt/adt.py get *)",
+      "Bash(python tools/adt/adt.py show *)", "PowerShell(python tools/adt/adt.py show *)",
+      "Bash(python tools/adt/adt.py docu *)", "PowerShell(python tools/adt/adt.py docu *)",
+      "Bash(python tools/adt/adt.py check *)", "PowerShell(python tools/adt/adt.py check *)",
+      "Bash(python tools/adt/adt.py test *)", "PowerShell(python tools/adt/adt.py test *)",
+      "Bash(python tools/adt/adt.py atc *)", "PowerShell(python tools/adt/adt.py atc *)",
+      "Bash(python tools/spec-check/check_spec.py *)", "PowerShell(python tools/spec-check/check_spec.py *)",
+      "Bash(python tools/spec-gen/build.py *)", "PowerShell(python tools/spec-gen/build.py *)"
     ],
     "ask": [
-      "Bash(python tools/adt.py deploy *)", "PowerShell(python tools/adt.py deploy *)",
+      "Bash(python tools/adt/adt.py create *)", "PowerShell(python tools/adt/adt.py create *)",
+      "Bash(python tools/adt/adt.py deploy *)", "PowerShell(python tools/adt/adt.py deploy *)",
       "Bash(git push *)", "PowerShell(git push *)"
     ],
     "deny": [

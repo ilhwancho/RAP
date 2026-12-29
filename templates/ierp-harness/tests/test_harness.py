@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlparse
 HERE = Path(__file__).resolve().parent.parent
 OBJ = "/sap/bc/adt/oo/classes/zcl_x"
 MAIN = OBJ + "/source/main"
+TESTS = OBJ + "/includes/testclasses"
 OK_SRC = "CLASS zcl_x IMPLEMENTATION.\nENDCLASS.\n"
 TR = "DEVK900123"
 
@@ -38,6 +39,19 @@ class Sap(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
         s.log.append((self.command, url.path, q))
+        if not s.exists and url.path.startswith(OBJ):
+            return self.reply("", 404)
+        if url.path == "/sap/bc/adt/oo/classes" and self.command == "POST":
+            s.exists, s.source, s.created = True, "SHELL", body
+            return self.reply("", 201)
+        if url.path == OBJ + "/includes":
+            s.tests = ""
+            return self.reply("", 201)
+        if url.path == TESTS and self.command == "PUT":
+            s.tests = body
+            return self.reply("")
+        if url.path == TESTS:
+            return self.reply("", 404) if s.tests is None else self.reply(s.tests, ctype="text/plain")
         if url.path == MAIN and self.command == "PUT":
             s.source = body
             return self.reply("")
@@ -80,6 +94,7 @@ class HarnessTest(unittest.TestCase):
         (self.dir / ".harness").mkdir()
         self.sap = ThreadingHTTPServer(("127.0.0.1", 0), Sap)
         self.sap.source, self.sap.corr, self.sap.log = OK_SRC, "", []
+        self.sap.exists, self.sap.tests, self.sap.created = True, None, ""
         threading.Thread(target=self.sap.serve_forever, daemon=True).start()
         self.addCleanup(self.sap.server_close)
         self.addCleanup(self.sap.shutdown)
@@ -99,7 +114,7 @@ class HarnessTest(unittest.TestCase):
         return r.returncode, r.stdout + r.stderr
 
     def adt(self, *args):
-        return self.run_py("tools/adt.py", *args)
+        return self.run_py("tools/adt/adt.py", *args)
 
     def hook(self, action, **data):
         return self.run_py(".claude/hooks/harness.py", action, stdin=json.dumps({"session_id": "s1", **data}))
@@ -148,6 +163,22 @@ class HarnessTest(unittest.TestCase):
         refused(1, "문법 오류")
         self.assertEqual(self.adt("deploy", "src/zcl_x.clas.abap")[0], 2)
 
+    def test_create_then_deploy_with_new_test_include(self):
+        self.sap.exists = False
+        self.file.write_text('"! 신규 클래스\n' + OK_SRC, encoding="utf-8")
+        (self.dir / "src" / "zcl_x.clas.testclasses.abap").write_text("* tests\n")
+        self.assertEqual(self.deploy()[0], 2, "create 없이 배포 불가")
+        create = ("create", "--tr", TR, "--package")
+        self.assertEqual(self.adt(*create, "ZOTHER", "src/zcl_x.clas.abap")[0], 2)
+        self.assertFalse(self.sap.exists)
+        code, out = self.adt(*create, "ZAI_SANDBOX", "src/zcl_x.clas.abap")
+        self.assertEqual(code, 0, out)
+        self.assertIn("신규 클래스", self.sap.created)
+        code, out = self.deploy()
+        self.assertEqual(code, 0, out)
+        self.assertIn("신규", self.sap.source)
+        self.assertEqual(self.sap.tests, "* tests\n")
+
     def test_deploy_verification_failures(self):
         for word, text in (("actfail", "활성화 실패"), ("unitfail", "ABAP Unit 실패"), ("newfinding", "ATC 지적")):
             with self.subTest(word):
@@ -165,6 +196,22 @@ class HarnessTest(unittest.TestCase):
         self.file.write_text(OK_SRC + "oldfinding\nnewfinding\n")
         self.assertEqual(self.deploy()[0], 1)
         self.assertEqual(self.deploy()[0], 1, "재시도로 새 지적이 기존 지적이 되면 안 된다")
+
+    def test_atc_finding_in_test_code_does_not_block(self):
+        sys.path.insert(0, str(HERE / "tools" / "adt"))
+        import adt as tool
+
+        class Fake:
+            cfg = {}
+
+            def atc(self, uris):
+                return "V", [(1, tool.where(part + "#start=5,0") + " C: M")]
+        for part, blocked in ((TESTS, False), (MAIN, True)):
+            try:
+                tool.do_verify(Fake(), [tool.Source("zcl_x.clas.abap")], ("atc",))
+                self.assertFalse(blocked)
+            except tool.CheckFailed:
+                self.assertTrue(blocked)
 
     def test_get_keeps_local_edit(self):
         self.get_and_edit("* 내 수정\n")
@@ -213,11 +260,11 @@ class HarnessTest(unittest.TestCase):
     def test_guard(self):
         def code(cmd):
             return self.hook("guard", tool_input={"command": cmd})[0]
-        dep = f"python tools/adt.py deploy --tr {TR} src/zcl_x.clas.abap"
-        for ok in ("git status", "python tools/adt.py check src/zcl_x.clas.abap", dep):
+        dep = f"python tools/adt/adt.py deploy --tr {TR} src/zcl_x.clas.abap"
+        for ok in ("git status", f"python tools/adt/adt.py create --tr {TR} --package ZAI_X src/zcl_x.clas.abap", "python tools/adt/adt.py check src/zcl_x.clas.abap", dep):
             self.assertEqual(code(ok), 0, ok)
         for bad in ("curl https://h/sap/bc/adt/x", "type .harness\\config.json", "echo $ADT_PASSWORD",
-                    "py tools\\adt.py deploy --tr X", "cd x && " + dep, dep + "; rm x"):
+                    "py tools\\adt\\adt.py deploy --tr X", "cd x && " + dep, dep + "; rm x"):
             self.assertEqual(code(bad), 2, bad)
 
 

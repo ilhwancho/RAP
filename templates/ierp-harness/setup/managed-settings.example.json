@@ -2,6 +2,7 @@
   "permissions": {
     "disableBypassPermissionsMode": "disable",
     "deny": ["WebSearch", "WebFetch"],
-    "ask": ["Bash(python tools/adt.py deploy *)", "PowerShell(python tools/adt.py deploy *)"]
+    "ask": ["Bash(python tools/adt/adt.py create *)", "PowerShell(python tools/adt/adt.py create *)",
+      "Bash(python tools/adt/adt.py deploy *)", "PowerShell(python tools/adt/adt.py deploy *)"]
   }
 }

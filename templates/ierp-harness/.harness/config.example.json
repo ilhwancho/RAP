@@ -1,7 +1,9 @@
 {
   "host": "https://개발계-호스트:44300",
   "client": "100",
-  "allowed_packages": ["ZAI_SANDBOX*"],
+  "allowed_packages": [
+    "ZCIH_SANDBOX"
+  ],
   "atc_variant": "",
   "atc_fail_priority": 2,
   "timeout": 120
