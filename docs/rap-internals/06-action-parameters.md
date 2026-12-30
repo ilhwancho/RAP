@@ -71,6 +71,12 @@ LOOP AT keys INTO DATA(key).
 ENDLOOP.
 ```
 
+## `deep table parameter` 는 OData 노출 불가 ✅ (2026-12-16, Z5U)
+- `static action X deep table parameter <abstract root>` 는 BDEF 활성화는 되지만 projection 에서 `use action` 하면
+  서비스 `$metadata` 가 500: `SADL_EXPOSURE/315 ... Deep table parameters are not supported for OData exposure` → **서비스 전체 장애**.
+- 행 테이블을 받으려면 루트 1건 + `composition [0..*]` 행의 `deep parameter` 로 만든다 (OData 파라미터: 루트 필드들 + `_자식` 컬렉션).
+  예: `ZD_CIH_SOSelParam` / `ZD_CIH_SOSelRow`, 액션 `selectByFilter` — `docs/fe/filter-to-selection-rows.md`.
+
 ## 미확인 ⚠️
 - 문자 필드 `""` 통과 여부 (숫자 0 통과와 같은 원리로 추정, 미실측)
 - EML 에서 `%control` off 시 런타임 오류 (문서 기준, 미실측)
