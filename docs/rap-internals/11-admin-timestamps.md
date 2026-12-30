@@ -1,4 +1,4 @@
-# 10. 관리 타임스탬프 (`LastChangedAt` vs `LocalLastChangedAt`) 갱신 시점
+# 11. 관리 타임스탬프 (`LastChangedAt` vs `LocalLastChangedAt`) 갱신 시점
 
 managed + draft BO `ZR_CIH_SalesOrder` 에 EML 로 실측 (2026-12-29, Z5U). 값 채우기 소스는 아래 절 참조.
 단계마다 `COMMIT ENTITIES` 후 active/draft 테이블을 직접 SELECT 해 비교. 측정용 클래스와 데이터는 삭제함.

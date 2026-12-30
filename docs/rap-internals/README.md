@@ -19,7 +19,8 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | [07-unit-testing.md](07-unit-testing.md) | RAP BO 유닛 테스트 (ABAP Unit, test double, handler 단위 vs EML 통합) | BO 테스트 클래스를 어디에 어떻게 만드나, 키워드 문서는 뭐라 하나 |
 | [08-odata-messages.md](08-odata-messages.md) | 성공 응답의 메시지 (`sap-messages` 헤더 vs `SAP__Messages`, state/transition) | `reported` 메시지가 응답의 어디로 가나 |
 | [09-draft-validation-prepare.md](09-draft-validation-prepare.md) | draft 에서 validation 시점, Prepare 내부, `draftfieldchanges` | draft PATCH 때 validation 이 왜 안 도나, Prepare 는 무엇인가 |
-| [10-admin-timestamps.md](10-admin-timestamps.md) | `LastChangedAt` / `LocalLastChangedAt` 갱신 시점 (실측) | 자식·draft 수정 때 루트의 두 시각이 각각 바뀌나 |
+| [10-message-length.md](10-message-length.md) | `new_message` / `new_message_with_text` 길이 한도 | 메시지를 최대 몇 자까지 내보낼 수 있나 |
+| [11-admin-timestamps.md](11-admin-timestamps.md) | `LastChangedAt` / `LocalLastChangedAt` 갱신 시점 (실측) | 자식·draft 수정 때 루트의 두 시각이 각각 바뀌나 |
 
 ## 표기 규칙
 
@@ -50,9 +51,15 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-11-09 | draft 세이버(`CL_ABAP_BEHV_SAVER_MNGD_DSP`)는 DVM 미상속 → PATCH 시 on save validation 미실행, 트리거는 `draftfieldchanges` 에 저장, Prepare(`exec_determine_action is_draft`) 내부 → 09 문서 |
 | 2026-11-09 | 07: 방식 A / A' / fixture 4개를 ZCIH_SO_BO 에 적용해 실측 (13 테스트 PASS), 확인된 사실·전체 코드 수록 |
 | 2026-12-16 | 06: `deep table parameter` 는 OData 노출 불가(`SADL_EXPOSURE/315`, `$metadata` 500) → 루트 + composition 행 `deep parameter` 로 대체 (`selectByFilter`) |
-| 2026-12-29 | 관리 타임스탬프 갱신 시점 EML 실측 (`ZR_CIH_SalesOrder`, active/draft/Activate) → 10 문서 |
-| 2026-12-29 | 관리 필드 채우기 소스 분석, DATS/TIMS 분리 방법 (`CL_CSP_ACT_SET_ADMIN_DATA`) → 10 문서 |
-| 2026-12-29 | 관리 필드가 채워지는 시점: save 단계 `SAVE_ACTIVE` 프로세스 (`CL_CSP_RUNTIME_CATALOG`) → 10 문서 |
-| 2026-12-29 | 자식 변경 시 루트 Local 을 안 바꾸고 루트 컬럼 갱신 (additional save), 프레임워크 DB 쓰기 방식 (`CL_CSP_ACT_SAVE_TO_UPDATE_TASK`, `CL_CSP_ACT_SAVE_TO_DB`) → 10 문서 |
-| 2026-12-29 | CBO 관리필드(ERDAT/AEDAT/`_LO` 등)와 RAP 관리필드 병행: on save determination 실측 (임시 BO) → 10 문서 |
+| 2026-12-18 | 메시지 길이 한도: `new_message` 변수 CHAR 50 (`IF_T100_DYN_MSG`), `new_message_with_text` 는 `SABP_BEHV`/100 `&1` → 50자 (`CL_ABAP_BEHV`) → 10 문서 |
+| 2026-12-18 | 10: 200자 초과 경로 — 성공 메시지는 `TY_S_MESSAGE`(텍스트 없음, 변수 SYMSGV), 오류는 `add_t100( iv_msg_text = get_text( ) )` (`CL_SADL_GW_V4_DPC_ADAPTER`, `CL_SADL_ENTITY_UTIL`) |
+| 2026-12-18 | 10 HTTP 실측: 메시지 최대 ≈265자(73 고정 + 4×50), 오류 응답도 `get_text` 재정의 무시, 긴 텍스트 있으면 `longtextUrl` 자동 (`ZCIH_MSGLEN3`, `ZCX_CIH_LONG_MSG`) |
+| 2026-12-18 | 10: `longtextUrl` 은 요청 URL 기준으로 풀림(200 HTML), UI5 `createUI5Message`/`createError` → `descriptionUrl`, FE MessageItem `longtextUrl` 바인딩으로 자동 표시 |
+| 2026-12-18 | 10: `ZCL_CIH_BEHV_MSG`(문자열→v1~v4, 최대 200자, 메시지 `ZCIH_MSG/000`) 추가, ABAP Unit 7/7 |
+| 2026-12-18 | 10: `ZCL_CIH_BEHV_MSG=>split` 단어 경계 분할로 변경 (`recipi ent` 사례, OData 응답 자체는 정상), ABAP Unit 9/9 |
+| 2026-12-29 | 관리 타임스탬프 갱신 시점 EML 실측 (`ZR_CIH_SalesOrder`, active/draft/Activate) → 11 문서 |
+| 2026-12-29 | 관리 필드 채우기 소스 분석, DATS/TIMS 분리 방법 (`CL_CSP_ACT_SET_ADMIN_DATA`) → 11 문서 |
+| 2026-12-29 | 관리 필드가 채워지는 시점: save 단계 `SAVE_ACTIVE` 프로세스 (`CL_CSP_RUNTIME_CATALOG`) → 11 문서 |
+| 2026-12-29 | 자식 변경 시 루트 Local 을 안 바꾸고 루트 컬럼 갱신 (additional save), 프레임워크 DB 쓰기 방식 (`CL_CSP_ACT_SAVE_TO_UPDATE_TASK`, `CL_CSP_ACT_SAVE_TO_DB`) → 11 문서 |
+| 2026-12-29 | CBO 관리필드(ERDAT/AEDAT/`_LO` 등)와 RAP 관리필드 병행: on save determination 실측 (임시 BO) → 11 문서 |
 | 2026-12-29 | on save determination 반복 루프 재확인: 상한 20, `exec_t`·`no_change_count` 동작 (`CL_ABAP_BEHV_DETVAL` 로컬) → 03 문서 |
