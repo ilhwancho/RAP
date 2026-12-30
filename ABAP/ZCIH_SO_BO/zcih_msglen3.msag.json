@@ -1,0 +1,22 @@
+{
+  "name": "ZCIH_MSGLEN3",
+  "description": "Message length test",
+  "masterLanguage": "EN",
+  "messages": [
+    {
+      "number": "001",
+      "text": "&1&2&3&4[FIX65]abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUV",
+      "selfExplanatory": true
+    },
+    {
+      "number": "002",
+      "text": "Long text test &1",
+      "selfExplanatory": false
+    },
+    {
+      "number": "003",
+      "text": "&1&2&3&4",
+      "selfExplanatory": true
+    }
+  ]
+}

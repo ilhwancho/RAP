@@ -1,0 +1,12 @@
+{
+  "name": "ZCIH_MSG",
+  "description": "CIH generic messages",
+  "masterLanguage": "EN",
+  "messages": [
+    {
+      "number": "000",
+      "text": "&1&2&3&4",
+      "selfExplanatory": true
+    }
+  ]
+}
