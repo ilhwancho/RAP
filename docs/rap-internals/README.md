@@ -21,6 +21,7 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | [09-draft-validation-prepare.md](09-draft-validation-prepare.md) | draft 에서 validation 시점, Prepare 내부, `draftfieldchanges` | draft PATCH 때 validation 이 왜 안 도나, Prepare 는 무엇인가 |
 | [10-message-length.md](10-message-length.md) | `new_message` / `new_message_with_text` 길이 한도 | 메시지를 최대 몇 자까지 내보낼 수 있나 |
 | [11-admin-timestamps.md](11-admin-timestamps.md) | `LastChangedAt` / `LocalLastChangedAt` 갱신 시점 (실측) | 자식·draft 수정 때 루트의 두 시각이 각각 바뀌나 |
+| [12-business-events.md](12-business-events.md) | RAP 이벤트 발행·핸들러 실행 시점 | `RAISE ENTITY EVENT` 와 핸들러는 세이브 시퀀스의 언제 도나 |
 
 ## 표기 규칙
 
@@ -64,3 +65,4 @@ RAP 런타임(EML, 트랜잭션, 세이브 시퀀스)과 OData/Gateway 요청 �
 | 2026-12-29 | 자식 변경 시 루트 Local 을 안 바꾸고 루트 컬럼 갱신 (additional save), 프레임워크 DB 쓰기 방식 (`CL_CSP_ACT_SAVE_TO_UPDATE_TASK`, `CL_CSP_ACT_SAVE_TO_DB`) → 11 문서 |
 | 2026-12-29 | CBO 관리필드(ERDAT/AEDAT/`_LO` 등)와 RAP 관리필드 병행: on save determination 실측 (임시 BO) → 11 문서 |
 | 2026-12-29 | on save determination 반복 루프 재확인: 상한 20, `exec_t`·`no_change_count` 동작 (`CL_ABAP_BEHV_DETVAL` 로컬) → 03 문서 |
+| 2026-12-30 | 이벤트 발행(late save)·핸들러 비동기 실행(bgPF) 분석 (`CL_ABAP_BEHV_EVENTS`, `CL_RAP_EVENT_MANAGER`, `CL_RAP_EVENT_PROCESSOR_*`) → 12 문서 |

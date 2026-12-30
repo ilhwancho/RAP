@@ -14,7 +14,7 @@
 - [ ] strict mode / state message 처리 (`mo_strict_mode_handler`, `CL_RAP_CHANGESET_STATE_MSGS`)
 - [ ] 외부 `COMMIT WORK` 경로의 cleanup 호출 시점 (`CL_ABAP_BEHV_TRANSACTION_CTRL=>CALL_CLEANUP`)
 - [ ] 한 `$batch` 의 여러 changeset 이 같은 ABAP 세션인지 (static/class-data 공유 여부)
-- [ ] 이벤트 (`raise entity event`, `CL_ABAP_BEHV_EVENTS`) 발행 시점
+- [ ] 이벤트: bgPF(`CL_BGMC_*`) 등록분의 COMMIT/ROLLBACK 처리, 외부 전송·side effect 알림의 실제 발송 시점 (12 문서 ⚠️)
 - [ ] `reported` 메시지에 lifetime=transition 이 붙는 지점, state 메시지 저장(`CL_RAP_STATE_MESSAGE_HANDLER`) 조건 (08 문서 ⚠️)
 - [ ] `sap-messages: transientOnly` 요청 헤더/쿼리의 용도 (08 실측에서 효과 없음)
 
