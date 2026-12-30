@@ -60,7 +60,7 @@
     zoom(d) { const st = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.25, 1.5]; if (d === 0) C.zoom = "fit"; else { const c = C.scale; C.zoom = d > 0 ? st.find((z) => z > c + 0.01) || 1.5 : [...st].reverse().find((z) => z < c - 0.01) || 0.3; } C.fit(); if (app) previewFit(); },
     device(k) { C.device = k; C.zoom = "fit"; C.fit(); C.render(); if (app) previewFit(); topbar(); },
     theme() { const t = S.project.settings.theme; document.documentElement.dataset.dark = t.endsWith("dark") ? "1" : ""; if (UXD.ui5.Theming.getTheme() !== t) UXD.ui5.Theming.setTheme(t); setTimeout(() => { C.dirty(); C.paint(); }, 600); },
-    async setMode(m) {
+    async setMode(m) { const ts = $("toasts"); if (ts) ts.replaceChildren();
       if (S.mode === m) return;
       S.mode = m; document.body.dataset.mode = m;
       if (app) { UXD.ui5.InstanceManager.closeAllDialogs(); UXD.ui5.InstanceManager.closeAllPopovers(); app.destroy(); app = null; }
