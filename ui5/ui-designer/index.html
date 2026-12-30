@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>UI5 화면 설계기</title>
+<meta name="claude:search" content="SAP UI5/Fiori 화면을 끌어다 놓아 설계하는 도구. 컨설턴트가 리스트 리포트, 오브젝트 페이지, 대시보드, 마법사 템플릿에서 시작해 필드와 버튼을 배치하고, 미리보기로 눌러 본 뒤 AI가 앱을 만들 수 있는 명세, CDS 초안, 프로토타입을 내보낸다. UI builder, wireframe, mockup, low-code.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/designer.css">
+</head>
+<body class="sapUiBody sapUiSizeCompact">
+<div id="boot"><div><b>UI5 화면 설계기</b><p id="bootMsg">UI5 라이브러리를 불러오는 중…</p></div></div>
+<header id="top"></header>
+<main id="main">
+  <aside id="left" aria-label="요소와 데이터"></aside>
+  <section id="center">
+    <div id="canvas"></div>
+    <div id="pvHost" aria-label="미리보기"></div>
+    <div id="pages"></div>
+  </section>
+  <aside id="right" aria-label="속성"></aside>
+</main>
+<nav id="mob"><button type="button" id="mLeft">요소·데이터</button><button type="button" id="mRight">속성</button></nav>
+<script id="sap-ui-bootstrap" src="https://sdk.openui5.org/1.148.12/resources/sap-ui-core.js"
+  data-sap-ui-theme="sap_horizon" data-sap-ui-language="ko" data-sap-ui-compat-version="edge" data-sap-ui-async="true"></script>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/types.js"></script>
+<script src="js/runtime.js"></script>
+<script src="js/spec.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/app.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>
