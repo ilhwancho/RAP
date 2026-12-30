@@ -184,6 +184,46 @@ test("블록 템플릿 전부 추가", async () => {
   for (let i = 0; i < n; i++) { await ev(() => UXD.actions.select(null)); assert.ok(await ev((i) => { const t = UXD.blockTemplates[i]; return !!UXD.dnd.add({ kind: "block", make: t.make, label: t.label }); }, i)); await settle(); assert.ok(await ev(() => UXD.canvas.el.err.hidden)); }
 });
 
+const junkFn = () => { const o = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode; if (/^(null|undefined|NaN|false)$|\[object|undefined/.test(t.data.trim()) && !t.parentElement.closest("script,style,pre")) o.push(t.data.trim().slice(0, 60)); } return o; };
+test("셸 화면 문구 점검: 모든 다이얼로그·탭·내보내기 탭에 찌꺼기 문구가 없고 내용이 있다", async () => {
+  for (const t of ["so", "blank"]) {
+    await open(t);
+    for (const k of ["add", "data", "tree", "tpl"]) { await p.click("#lt-" + k); assert.deepEqual(await ev(junkFn), [], k); }
+    for (const id of await ev(() => { const o = []; UXD.tree.walk(UXD.P.page().root, (n) => o.push(n.id)); return o; })) { await ev((id) => UXD.actions.select(id), id); assert.deepEqual(await ev(junkFn), [], id); }
+    for (const b of ["#btnHome", "#btnName", "#btnHelp", "#btnCheck", "#btnAddPage"]) { await p.click(b); await p.waitForSelector("dialog[open]"); assert.deepEqual(await ev(junkFn), [], b); await ev(() => document.querySelectorAll("dialog").forEach((d) => d.closeWith())); }
+    await p.click("#btnExport"); const n = await p.locator("dialog[open] [role=tab]").count(); assert.equal(n, t === "so" ? 5 : 4);
+    for (let i = 0; i < n; i++) { const tab = p.locator("dialog[open] [role=tab]").nth(i); await tab.click(); assert.deepEqual(await ev(junkFn), [], "내보내기 탭 " + i); if (i < 4 && t === "so") assert.ok((await p.locator("dialog[open] pre").innerText()).length > 200, "내보내기 탭 내용 " + i); }
+    await ev(() => document.querySelectorAll("dialog").forEach((d) => d.closeWith()));
+  }
+});
+
+for (const seed of [1, 2, 3, 4]) test("무작위 조작 60회 (씨앗 " + seed + "): 렌더링·명세·왕복·실행취소가 깨지지 않음", async () => {
+  await open(["so", "approve", "wizard", "dash"][seed - 1]);
+  const start = await ev(() => JSON.stringify(UXD.state.project.pages)); let r = seed * 7919; const rnd = (n) => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor((r / 2147483648) * n); };
+  for (let i = 0; i < 60; i++) {
+    const did = await ev(([a, b, c, k]) => {
+      const S = UXD.state, pgs = S.project.pages, nodes = []; if (k === 0) { UXD.actions.goPage(pgs[a % pgs.length].id); return "페이지 이동"; }
+      UXD.tree.walk(UXD.P.page().root, (n) => nodes.push(n)); const n = nodes[a % nodes.length], m = nodes[b % nodes.length];
+      if (k <= 4) { UXD.actions.select(n.id); const all = UXD.palette.flatMap((g) => g.items), it = all[c % all.length]; UXD.dnd.add({ kind: "new", type: it.type, props: UXD.clone(it.props), label: it.label }); return "추가 " + it.id; }
+      if (k === 5) { UXD.actions.select(n.id); const bt = UXD.blockTemplates[c % UXD.blockTemplates.length]; UXD.dnd.add({ kind: "block", make: bt.make, label: bt.label }); return "블록 " + bt.id; }
+      if (k === 6) { const o = UXD.canvas.rects().get(m.id); if (o && o.rect && n !== UXD.P.page().root) { const pl = { kind: "move", id: n.id, type: n.type }, t = UXD.dnd.resolve(pl, o.rect.left + o.rect.width * 0.4, o.rect.top + o.rect.height * 0.6); if (t) UXD.dnd.commit(pl, t); } return "이동 " + n.type + "→" + m.type; }
+      if (k === 7 && n !== UXD.P.page().root) { UXD.actions.select(n.id); UXD.actions.remove(); return "삭제 " + n.type; }
+      if (k === 8) { UXD.P.undo(); return "취소"; }
+      if (k === 9) { UXD.actions.select(n.id); UXD.actions.duplicate(); return "복제 " + n.type; }
+      return "-";
+    }, [rnd(1000), rnd(1000), rnd(1000), rnd(10)]);
+    await p.waitForTimeout(110); assert.ok(await ev(() => UXD.canvas.el.err.hidden), i + " " + did + ": " + (await ev(() => UXD.canvas.el.err.textContent)));
+  }
+  await settle();
+  assert.equal(await ev(() => { const q = UXD.state.project, a = JSON.stringify(q); const ids = []; q.pages.forEach((g) => UXD.tree.walk(g.root, (n) => ids.push(n.id))); if (new Set(ids).size !== ids.length) return "ID 중복"; if (JSON.stringify(UXD.migrate(JSON.parse(a))) !== a) return "왕복 불일치"; const sp = UXD.spec(q); if (/undefined|\[object|NaN/.test(sp)) return "명세 찌꺼기 " + /.{30}(undefined|\[object|NaN).{20}/.exec(sp)[0]; UXD.package(q); return ""; }), "");
+  await pv(); await p.click("#btnPreview"); await settle();
+  await ev(() => { while (UXD.state.undo.length) UXD.P.undo(); }); assert.ok((await ev(() => JSON.stringify(UXD.state.project.pages))) === start, "실행취소로 처음 상태 복구");
+});
+test("키보드만으로 요소 추가·순서 변경", async () => {
+  await open("dash"); await p.focus('[data-pal="messageStrip"]'); await p.keyboard.press("Enter"); await settle(); assert.equal((await ids("messageStrip")).length, 1);
+  const k = await ids("kpiTile"); await ev((k) => { UXD.actions.select(k); document.activeElement.blur(); }, k[0]); await p.keyboard.press("Alt+ArrowDown"); await settle(); assert.equal((await ids("kpiTile"))[1], k[0]);
+});
+
 // ---------- 미리보기 ----------
 const pv = async () => { await p.click("#btnPreview"); await p.waitForSelector("#pvApp .sapUiView", { timeout: 15000 }); await p.waitForTimeout(900); };
 const vis = (t) => p.locator("#pvApp").getByRole("button", { name: t, exact: true }).locator("visible=true").first();
@@ -293,7 +333,7 @@ if (!only && !SH) {
   for (const [ix, [n, f]] of tests.entries()) {
     if (only ? !n.includes(only) : ix % +SH.split("/")[1] !== +SH.split("/")[0]) continue;
     const l0 = log.length;
-    try { await f(); const nl = [...new Set(log.slice(l0))].filter((x) => !/unload is not allowed|favicon/.test(x)); if (nl.length) { console.log("경고  " + n + "\n      " + nl.slice(0, 4).join("\n      ").slice(0, 900)); fail += nl.some((x) => /^(error|pageerror|failed|[45]\d\d)/.test(x)) ? 1 : 0; } else console.log("통과  " + n); }
+    try { await f(); const junk = await ev(junkFn); assert.deepEqual(junk, [], "화면에 코드 찌꺼기가 보임"); const nl = [...new Set(log.slice(l0))].filter((x) => !/unload is not allowed|favicon/.test(x)); if (nl.length) { console.log("경고  " + n + "\n      " + nl.slice(0, 4).join("\n      ").slice(0, 900)); fail += nl.some((x) => /^(error|pageerror|failed|[45]\d\d)/.test(x)) ? 1 : 0; } else console.log("통과  " + n); }
     catch (e) { fail++; console.log("실패  " + n + "\n      " + String(e.message).split("\n").slice(0, 12).join("\n      ")); await p.screenshot({ path: path.join(os.tmpdir(), "uxd-fail-" + ix + ".png") }).catch(() => {}); await ev(() => { document.querySelectorAll(".menu").forEach((m) => m.remove()); document.querySelectorAll("dialog").forEach((d) => d.closeWith()); }).catch(() => {}); if (!(await ev(() => !!UXD.state).catch(() => 0))) { await p.goto(base); await p.waitForTimeout(3000); } }
   }
   console.log(fail ? `\n실패 ${fail}건` : "\n전체 통과"); await o.b.close(); s.close(); process.exit(fail ? 1 : 0);

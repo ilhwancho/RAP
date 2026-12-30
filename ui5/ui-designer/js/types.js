@@ -361,7 +361,7 @@
     const path = B(`{path:'${g.listPath(e)}',templateShareable:false}`);
     if (q.kind === "grid") return x("table:Table", { id: n.id, rows: path, selectionMode: { None: "None", Single: "Single", Multi: "MultiToggle" }[q.select], selectionBehavior: "RowSelector", noData: q.noData },
       x("extension", {}, bar("x").c), x("rowMode", {}, x("rowmodes:Fixed", { rowCount: 8 })),
-      x("columns", {}, cols.map((c) => x("table:Column", { id: c.id, width: c.props.width || "11rem", hAlign: align(c) }, x("label", {}, x("Label", { text: labelOf(c, g), required: undefined })), x("template", {}, cell(c))))),
+      x("columns", {}, cols.map((c) => x("table:Column", { id: c.id, width: c.props.width || (cols.length > 9 ? "10rem" : undefined), minWidth: 96, hAlign: align(c) }, x("label", {}, x("Label", { text: labelOf(c, g), required: undefined })), x("template", {}, cell(c))))),
       nav ? x("rowActionTemplate", {}, x("table:RowAction", {}, x("items", {}, x("table:RowActionItem", { type: "Navigation", press: `.onRowPress('${n.id}', $event)` })))) : null);
     return x("Table", { id: n.id, items: path, mode: { None: undefined, Single: "SingleSelectLeft", Multi: "MultiSelect" }[q.select], growing: !g.design, growingThreshold: 10, autoPopinMode: true, contextualWidth: "Auto", sticky: g.design ? undefined : "ColumnHeaders", noDataText: q.noData },
       bar("headerToolbar"),

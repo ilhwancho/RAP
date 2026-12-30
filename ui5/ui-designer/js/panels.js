@@ -16,7 +16,7 @@
     const pos = fid && act.selectionStart;
     const body = h("div", { class: "pbody", "data-t": N.left, role: "tabpanel" });
     ({ add: palette, data: dataTab, tree: treeTab, tpl: tplTab })[N.left](body);
-    L.replaceChildren(h("div", { class: "ptabs", role: "tablist" }, TABS.map(([k, l, ic]) => h("button", { type: "button", role: "tab", "aria-selected": String(N.left === k), id: "lt-" + k, onclick: () => N.show(k) }, UXD.icon(ic), h("span", {}, l)))), body);
+    UXD.fill(L, h("div", { class: "ptabs", role: "tablist" }, TABS.map(([k, l, ic]) => h("button", { type: "button", role: "tab", "aria-selected": String(N.left === k), id: "lt-" + k, onclick: () => N.show(k) }, UXD.icon(ic), h("span", {}, l)))), body);
     body.scrollTop = st;
     if (fid) { const f = document.getElementById(fid); if (f) { f.focus(); if (pos !== undefined && f.setSelectionRange) try { f.setSelectionRange(pos, pos); } catch (e) { /* number */ } } }
   };
@@ -24,6 +24,7 @@
   /** 끌기 + 클릭 추가 겸용 카드 */
   function dragCard(o) {
     const c = h("button", { type: "button", class: "card " + (o.cls || ""), title: (o.desc ? o.desc + "\n" : "") + "끌어다 놓거나 클릭해서 추가", "data-pal": o.id || "" }, UXD.icon(o.icon), h("span", { class: "ct" }, o.label, o.sub ? h("small", {}, o.sub) : null));
+    UXD.dnd.touch(c, o.payload);
     c.addEventListener("pointerdown", (e) => { if (e.button) return; if (e.pointerType === "touch") return; e.preventDefault(); c.focus(); UXD.dnd.arm(e, o.payload(), () => UXD.dnd.add(o.payload(), clickPos(c))); });
     c.addEventListener("click", (e) => { if (e.detail === 0 || e.pointerType === "touch") UXD.dnd.add(o.payload(), clickPos(c)); });
     return c;
@@ -32,21 +33,21 @@
 
   function palette(b) {
     const q = N.q.trim().toLowerCase();
-    b.append(searchBox("palq", "요소 검색 (예: 버튼, 날짜)"));
+    UXD.put(b, searchBox("palq", "요소 검색 (예: 버튼, 날짜)"));
     let any = 0;
     for (const g of UXD.palette) {
       const items = g.items.filter((i) => !q || (i.label + i.desc + g.label + i.type).toLowerCase().includes(q));
       if (!items.length) continue;
       any++;
-      b.append(h("h3", {}, g.label, g.hint ? h("small", {}, g.hint) : null), h("div", { class: "cards" }, items.map((i) => dragCard({ id: i.id, icon: i.icon, label: i.label, desc: i.desc, payload: () => ({ kind: "new", type: i.type, props: UXD.clone(i.props), label: i.label }) }))));
+      UXD.put(b, h("h3", {}, g.label, g.hint ? h("small", {}, g.hint) : null), h("div", { class: "cards" }, items.map((i) => dragCard({ id: i.id, icon: i.icon, label: i.label, desc: i.desc, payload: () => ({ kind: "new", type: i.type, props: UXD.clone(i.props), label: i.label }) }))));
     }
-    if (!any) b.append(h("p", { class: "none" }, `'${N.q}' 에 맞는 요소가 없습니다. 목록에 없는 화면은 '사용자 정의 영역'에 글로 설명하면 됩니다.`));
+    if (!any) UXD.put(b, h("p", { class: "none" }, `'${N.q}' 에 맞는 요소가 없습니다. 목록에 없는 화면은 '사용자 정의 영역'에 글로 설명하면 됩니다.`));
   }
 
   function dataTab(b) {
-    b.append(h("div", { class: "prow" }, h("button", { type: "button", class: "btn pri", onclick: () => UXD.dialogs.entity() }, "데이터 추가"), h("button", { type: "button", class: "btn", onclick: () => UXD.dialogs.importData() }, "엑셀·메타데이터 가져오기")));
-    if (!S.project.entities.length) { b.append(h("div", { class: "none" }, h("b", {}, "아직 데이터가 없습니다"), h("p", {}, "화면에 보여줄 항목(예: 판매오더의 번호·고객·금액)을 먼저 정하면, 끌어다 놓는 것만으로 표와 폼이 만들어지고 AI도 정확한 데이터 모델을 받습니다."))); return; }
-    b.append(h("p", { class: "tip" }, "데이터 이름이나 필드를 화면으로 끌어다 놓으세요. 여러 필드는 체크 후 함께 끌 수 있습니다."));
+    UXD.put(b, h("div", { class: "prow" }, h("button", { type: "button", class: "btn pri", onclick: () => UXD.dialogs.entity() }, "데이터 추가"), h("button", { type: "button", class: "btn", onclick: () => UXD.dialogs.importData() }, "엑셀·메타데이터 가져오기")));
+    if (!S.project.entities.length) { UXD.put(b, h("div", { class: "none" }, h("b", {}, "아직 데이터가 없습니다"), h("p", {}, "화면에 보여줄 항목(예: 판매오더의 번호·고객·금액)을 먼저 정하면, 끌어다 놓는 것만으로 표와 폼이 만들어지고 AI도 정확한 데이터 모델을 받습니다."))); return; }
+    UXD.put(b, h("p", { class: "tip" }, "데이터 이름이나 필드를 화면으로 끌어다 놓으세요. 여러 필드는 체크 후 함께 끌 수 있습니다."));
     const pg = P.page();
     for (const e of S.project.entities) {
       const open = N.open[e.id] !== false, pick = (N.picked[e.id] = (N.picked[e.id] || []).filter((k) => e.fields.some((f) => f.name === k)));
@@ -56,17 +57,18 @@
         dragCard({ id: "ent-" + e.name, icon: par ? "tree" : "database", label: e.label, sub: e.name + (par ? " · " + par.label + "의 하위" : ""), cls: "ent" + (pg && pg.entity === e.id ? " cur" : ""), desc: "데이터 전체를 끌면 표/폼/차트를 고를 수 있습니다", payload: () => ({ kind: "entity", entity: e.id, label: e.label }) }),
         h("button", { type: "button", class: "ibtn", title: "데이터 편집", "aria-label": e.label + " 편집", onclick: () => UXD.dialogs.entity(e.id) }, UXD.icon("edit")));
       const box = h("section", { class: "ent-box" }, head);
-      if (open) box.append(h("ul", { class: "flds" }, e.fields.map((f) => {
+      if (open) UXD.put(box, h("ul", { class: "flds" }, e.fields.map((f) => {
         const on = pick.includes(f.name);
         const li = h("li", { class: on ? "on" : "", title: `${f.name} · ${UXD.fieldTypes[f.type].label}\n끌어다 놓거나 두 번 클릭해서 추가`, "data-field": e.name + "." + f.name },
           h("input", { type: "checkbox", checked: on, "aria-label": f.label + " 선택", onchange: (ev) => { N.picked[e.id] = ev.target.checked ? pick.concat(f.name) : pick.filter((k) => k !== f.name); N.renderLeft(); } }),
           UXD.icon(UXD.fieldTypes[f.type].icon), h("span", { class: "fl" }, f.label), f.key ? h("span", { class: "bd" }, "키") : null, f.required ? h("span", { class: "bd rq" }, "필수") : null);
         const pay = () => { const ns = on ? e.fields.map((k) => k.name).filter((k) => pick.includes(k)) : [f.name]; return { kind: "fields", entity: e.id, names: ns, label: ns.length > 1 ? `${ns.length}개 필드` : f.label }; };
         li.addEventListener("pointerdown", (ev) => { if (ev.button || ev.target.tagName === "INPUT" || ev.pointerType === "touch") return; ev.preventDefault(); UXD.dnd.arm(ev, pay()); });
+        UXD.dnd.touch(li, pay);
         li.addEventListener("dblclick", (ev) => { if (ev.target.tagName !== "INPUT") UXD.dnd.add(pay(), ev); });
         return li;
       })), pick.length ? h("button", { type: "button", class: "btn sm", onclick: (ev) => { UXD.dnd.add({ kind: "fields", entity: e.id, names: e.fields.map((k) => k.name).filter((k) => pick.includes(k)), label: pick.length + "개 필드" }, ev); N.picked[e.id] = []; N.renderLeft(); } }, `선택한 ${pick.length}개 필드를 화면에 추가`) : null);
-      b.append(box);
+      UXD.put(b, box);
     }
   }
 
@@ -74,7 +76,7 @@
     const pg = P.page(), iss = {};
     if (!pg) return;
     UXD.validate(S.project).forEach((i) => { if (i.nodeId && i.sev !== "info") iss[i.nodeId] = i; });
-    b.append(h("p", { class: "tip" }, "줄을 끌어서 순서와 위치를 바꿀 수 있습니다."));
+    UXD.put(b, h("p", { class: "tip" }, "줄을 끌어서 순서와 위치를 바꿀 수 있습니다."));
     const ul = h("div", { class: "tree", role: "tree", "aria-label": "화면 구조" });
     T.walk(pg.root, (n, par, slot, dep) => {
       const d = UXD.types[n.type], shut = N.open["t" + n.id] === false, has = T.kids(n).length;
@@ -87,6 +89,7 @@
         if (d.root || e.pointerType === "touch") { if (e.pointerType !== "touch") go(); return; }
         e.preventDefault(); UXD.dnd.arm(e, { kind: "move", id: n.id, type: n.type, label: UXD.nodeName(S.project, pg, n) }, go);
       });
+      if (par) UXD.dnd.touch(row, () => ({ kind: "move", id: n.id, type: n.type, label: UXD.nodeName(S.project, pg, n) }));
       row.addEventListener("click", (e) => { if (e.pointerType === "touch" || e.detail === 0) UXD.actions.select(n.id, { from: "tree" }); });
       row.addEventListener("contextmenu", (e) => { e.preventDefault(); UXD.actions.select(n.id, { from: "tree" }); UXD.menuFor(n, e.clientX, e.clientY); });
       row.addEventListener("keydown", (e) => {
@@ -94,10 +97,10 @@
         if (t && !e.altKey) { e.preventDefault(); e.stopPropagation(); UXD.actions.select(t.dataset.tree, { from: "tree" }); const r = L.querySelector(`[data-tree="${t.dataset.tree}"]`); if (r) r.focus(); }
         if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && has) { e.preventDefault(); N.open["t" + n.id] = e.key === "ArrowRight"; N.renderLeft(); }
       });
-      ul.append(row);
+      UXD.put(ul, row);
       return shut ? false : undefined;
     });
-    b.append(ul);
+    UXD.put(b, ul);
   }
   /** 구조 탭 위로 끌 때의 놓을 위치 */
   N.treeTarget = function (row, e, p) {
@@ -116,13 +119,13 @@
   UXD.on("dragend", () => L && L.querySelectorAll(".tr").forEach((r) => r.classList.remove("d-in", "d-be", "d-af")));
 
   function tplTab(b) {
-    b.append(h("h3", {}, "블록 템플릿", h("small", {}, "자주 쓰는 조합")), h("div", { class: "cards one" }, UXD.blockTemplates.map((t) => dragCard({ id: t.id, icon: t.icon, label: t.label, sub: t.desc, payload: () => ({ kind: "block", make: t.make, label: t.label }) }))));
-    b.append(h("h3", {}, "내 템플릿", h("small", {}, "저장해 두고 다른 앱에서도 사용")));
+    UXD.put(b, h("h3", {}, "블록 템플릿", h("small", {}, "자주 쓰는 조합")), h("div", { class: "cards one" }, UXD.blockTemplates.map((t) => dragCard({ id: t.id, icon: t.icon, label: t.label, sub: t.desc, payload: () => ({ kind: "block", make: t.make, label: t.label }) }))));
+    UXD.put(b, h("h3", {}, "내 템플릿", h("small", {}, "저장해 두고 다른 앱에서도 사용")));
     const my = UXD.userTpl.list();
-    if (!my.length) b.append(h("p", { class: "none" }, "화면에서 요소를 선택한 뒤 오른쪽 아래 '템플릿으로 저장'을 누르면 여기에 모입니다. 페이지 전체도 저장할 수 있습니다."));
-    else b.append(h("div", { class: "mylist" }, my.map((t) => h("div", { class: "myt" }, dragCard({ id: "u-" + t.id, icon: t.page ? "document" : "puzzle", label: t.name, sub: t.page ? "페이지 템플릿 · 클릭하면 새 페이지로 추가" : UXD.types[t.nodes[0].type].label, payload: () => UXD.userTpl.payload(t) }),
+    if (!my.length) UXD.put(b, h("p", { class: "none" }, "화면에서 요소를 선택한 뒤 오른쪽 아래 '템플릿으로 저장'을 누르면 여기에 모입니다. 페이지 전체도 저장할 수 있습니다."));
+    else UXD.put(b, h("div", { class: "mylist" }, my.map((t) => h("div", { class: "myt" }, dragCard({ id: "u-" + t.id, icon: t.page ? "document" : "puzzle", label: t.name, sub: t.page ? "페이지 템플릿 · 클릭하면 새 페이지로 추가" : UXD.types[t.nodes[0].type].label, payload: () => UXD.userTpl.payload(t) }),
       h("button", { type: "button", class: "ibtn", title: "템플릿 삭제", "aria-label": t.name + " 템플릿 삭제", onclick: async () => { if (await UXD.confirm(`'${t.name}' 템플릿을 삭제할까요?`, "삭제")) { UXD.userTpl.remove(t.id); N.renderLeft(); } } }, UXD.icon("delete"))))));
-    b.append(h("div", { class: "prow" }, h("button", { type: "button", class: "btn sm", onclick: () => UXD.userTpl.importFile() }, "템플릿 파일 가져오기"), my.length ? h("button", { type: "button", class: "btn sm", onclick: () => UXD.userTpl.exportFile() }, "내 템플릿 내보내기") : null));
+    UXD.put(b, h("div", { class: "prow" }, h("button", { type: "button", class: "btn sm", onclick: () => UXD.userTpl.importFile() }, "템플릿 파일 가져오기"), my.length ? h("button", { type: "button", class: "btn sm", onclick: () => UXD.userTpl.exportFile() }, "내 템플릿 내보내기") : null));
   }
 
   // 사용자 템플릿 저장소
@@ -189,27 +192,27 @@
     const act = document.activeElement, fid = act && R.contains(act) && act.id;
     const pos = fid && "selectionStart" in act ? act.selectionStart : null, old = R.querySelector(".pbody"), key = S.pageId + "|" + S.sel, st = old && old.dataset.k === key ? old.scrollTop : 0;
     const pg = P.page();
-    if (!pg) { R.replaceChildren(); return; }
+    if (!pg) { UXD.fill(R); return; }
     const f = S.sel ? T.find(pg.root, S.sel) : null;
     const b = h("div", { class: "pbody", "data-k": key });
     const n = f ? f.node : pg.root, d = UXD.types[n.type], isPage = !f || d.root;
     const crumbs = f ? T.path(pg.root, n.id) : [pg.root];
-    b.append(h("header", { class: "insp-h" }, h("nav", { class: "crumbs", "aria-label": "상위 요소" }, crumbs.slice(0, -1).map((c) => [h("button", { type: "button", onclick: () => UXD.actions.select(c.id) }, UXD.types[c.type].label), h("i", {}, "›")])), h("h2", {}, UXD.icon(d.icon), isPage ? UXD.floorplans[pg.floorplan].label : d.label)));
+    UXD.put(b, h("header", { class: "insp-h" }, h("nav", { class: "crumbs", "aria-label": "상위 요소" }, crumbs.slice(0, -1).map((c) => [h("button", { type: "button", onclick: () => UXD.actions.select(c.id) }, UXD.types[c.type].label), h("i", {}, "›")])), h("h2", {}, UXD.icon(d.icon), isPage ? UXD.floorplans[pg.floorplan].label : d.label)));
     if (isPage) pageProps(b, pg);
     const g = UXD.gen(S.project, pg, true), groups = new Map();
     for (const pr of d.props) { if (pr.when && !pr.when(n)) continue; const k = pr.group || (["entity", "field", "field2", "titleField", "subField", "descField", "infoField", "dimension", "measure"].includes(pr.k) ? "데이터" : "모양"); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(pr); }
     const order = d.bound ? ["데이터", "모양", "동작"] : n.props.action !== undefined ? ["모양", "동작"] : ["모양", "데이터", "동작"];
-    for (const k of order) if (groups.has(k)) b.append(h("section", { class: "grp" }, h("h3", {}, k), groups.get(k).map((pr) => propRow(n, pr, g))));
+    for (const k of order) if (groups.has(k)) UXD.put(b, h("section", { class: "grp" }, h("h3", {}, k), groups.get(k).map((pr) => propRow(n, pr, g))));
     const slot = { table: "columns", filterBar: "fields", formGroup: "fields", objectPage: "header" }[n.type];
-    if (slot) b.append(fieldPicker(n, slot, g));
-    if (d.slots && !isPage && ["tabs", "form", "objectPage", "wizardPage"].includes(n.type)) b.append(addChild(n));
-    if (isPage && ["objectPage", "wizardPage"].includes(n.type)) b.append(addChild(n));
+    if (slot) UXD.put(b, fieldPicker(n, slot, g));
+    if (d.slots && !isPage && ["tabs", "form", "objectPage", "wizardPage"].includes(n.type)) UXD.put(b, addChild(n));
+    if (isPage && ["objectPage", "wizardPage"].includes(n.type)) UXD.put(b, addChild(n));
     // 메모
-    b.append(h("section", { class: "grp note" }, h("h3", {}, "AI에게 남길 메모"), h("textarea", { id: "p-note", class: "in", rows: 3, placeholder: "예: 납기일이 지난 건은 빨간색으로 강조해 주세요", value: n.note || "", oninput: (e) => P.commit("메모", () => { const v = e.target.value; if (v) n.note = v; else delete n.note; }, "note" + n.id) }), h("p", { class: "hint" }, "화면만으로 표현하기 어려운 규칙·예외를 적으면 명세에 그대로 들어갑니다.")));
+    UXD.put(b, h("section", { class: "grp note" }, h("h3", {}, "AI에게 남길 메모"), h("textarea", { id: "p-note", class: "in", rows: 3, placeholder: "예: 납기일이 지난 건은 빨간색으로 강조해 주세요", value: n.note || "", oninput: (e) => P.commit("메모", () => { const v = e.target.value; if (v) n.note = v; else delete n.note; }, "note" + n.id) }), h("p", { class: "hint" }, "화면만으로 표현하기 어려운 규칙·예외를 적으면 명세에 그대로 들어갑니다.")));
     const fe = d.fe(n, g);
-    if (S.project.settings.target !== "freestyle") b.append(h("section", { class: "grp fe " + fe.level }, h("h3", {}, "Fiori Elements 구현"), h("p", {}, h("b", {}, { std: "표준", ext: "확장 필요", free: "레이아웃/자유" }[fe.level]), " " + fe.text)));
-    b.append(h("div", { class: "prow end" }, h("button", { type: "button", class: "btn sm", onclick: () => UXD.actions.saveTemplate() }, isPage ? "이 페이지를 템플릿으로 저장" : "템플릿으로 저장"), isPage ? null : h("button", { type: "button", class: "btn sm dng", onclick: () => UXD.actions.remove() }, "삭제")));
-    R.replaceChildren(b);
+    if (S.project.settings.target !== "freestyle") UXD.put(b, h("section", { class: "grp fe " + fe.level }, h("h3", {}, "Fiori Elements 구현"), h("p", {}, h("b", {}, { std: "표준", ext: "확장 필요", free: "레이아웃/자유" }[fe.level]), " " + fe.text)));
+    UXD.put(b, h("div", { class: "prow end" }, h("button", { type: "button", class: "btn sm", onclick: () => UXD.actions.saveTemplate() }, isPage ? "이 페이지를 템플릿으로 저장" : "템플릿으로 저장"), isPage ? null : h("button", { type: "button", class: "btn sm dng", onclick: () => UXD.actions.remove() }, "삭제")));
+    UXD.fill(R, b);
     b.scrollTop = st;
     if (fid) { const q = document.getElementById(fid); if (q) { q.focus({ preventScroll: true }); if (pos !== null) try { q.setSelectionRange(pos, pos); } catch (e) { /* */ } } }
   };
@@ -217,7 +220,7 @@
   function pageProps(b, pg) {
     const u = (k) => (e) => P.commit("페이지 속성", () => { pg[k] = e.target.value; }, "pg" + k + pg.id);
     const i = S.project.pages.indexOf(pg);
-    b.append(h("section", { class: "grp" }, h("h3", {}, "페이지"),
+    UXD.put(b, h("section", { class: "grp" }, h("h3", {}, "페이지"),
       row("페이지 이름", h("input", { class: "in", id: "p-pgname", value: pg.name, oninput: u("name") })),
       row("주 데이터", entitySelect("p-pgent", pg.entity, (v) => P.commit("주 데이터", () => { pg.entity = v; })), pg.floorplan === "objectPage" ? "이 페이지가 보여주는 한 건의 데이터" : "이 페이지의 기본 데이터"),
       pg.floorplan === "dialog" ? null : row("시작 화면", h("div", {}, i === 0 ? h("span", { class: "ok" }, "앱을 열면 이 페이지가 먼저 보입니다") : h("button", { type: "button", class: "btn sm", onclick: () => P.commit("시작 화면", (p) => { p.pages.splice(i, 1); p.pages.unshift(pg); }) }, "시작 화면으로 지정")))));
@@ -261,12 +264,12 @@
   function fieldPicker(n, slot, g) {
     const type = { columns: "column", fields: n.type === "filterBar" ? "filterField" : "field", header: "headerField" }[slot], e = g.entityOf(n), lab = { column: "컬럼", filterField: "필터 필드", field: "필드", headerField: "헤더 필드" }[type];
     const box = h("section", { class: "grp pick" }, h("h3", {}, lab, h("small", {}, "체크하면 추가됩니다")));
-    if (!e) { box.append(h("p", { class: "none" }, "데이터를 선택하면 필드 목록이 나옵니다.")); return box; }
+    if (!e) { UXD.put(box, h("p", { class: "none" }, "데이터를 선택하면 필드 목록이 나옵니다.")); return box; }
     const kids = n.children[slot], used = kids.filter((k) => k.props.field && e.fields.some((f) => f.name === k.props.field));
     const mv = (k, d) => P.commit("순서 변경", () => { const l = n.children[slot], i = l.indexOf(k), j = i + d; if (j < 0 || j >= l.length) return false; l.splice(i, 1); l.splice(j, 0, k); });
     const line = (f, k) => h("li", {}, h("label", {}, h("input", { type: "checkbox", id: "pk-" + f.name, checked: !!k, onchange: () => P.commit(k ? lab + " 제거" : lab + " 추가", () => { if (k) n.children[slot].splice(n.children[slot].indexOf(k), 1); else { const c = P.make(type, { field: f.name }); P.reId(c); n.children[slot].push(c); } }) }), h("span", {}, f.label)), k ? [h("button", { type: "button", class: "ibtn", title: "위로", "aria-label": f.label + " 위로", onclick: () => mv(k, -1) }, UXD.icon("navigation-up-arrow")), h("button", { type: "button", class: "ibtn", title: "아래로", "aria-label": f.label + " 아래로", onclick: () => mv(k, 1) }, UXD.icon("navigation-down-arrow")), h("button", { type: "button", class: "ibtn", title: "세부 속성", "aria-label": f.label + " 세부 속성", onclick: () => UXD.actions.select(k.id) }, UXD.icon("action-settings"))] : null);
-    box.append(h("ul", {}, used.map((k) => line(e.fields.find((f) => f.name === k.props.field), k)), e.fields.filter((f) => !used.some((k) => k.props.field === f.name)).map((f) => line(f, null))));
-    if (e.fields.length > used.length) box.append(h("button", { type: "button", class: "btn sm", onclick: () => P.commit("모두 추가", () => { e.fields.filter((f) => !used.some((k) => k.props.field === f.name)).forEach((f) => { const c = P.make(type, { field: f.name }); P.reId(c); n.children[slot].push(c); }); }) }, "모두 추가"));
+    UXD.put(box, h("ul", {}, used.map((k) => line(e.fields.find((f) => f.name === k.props.field), k)), e.fields.filter((f) => !used.some((k) => k.props.field === f.name)).map((f) => line(f, null))));
+    if (e.fields.length > used.length) UXD.put(box, h("button", { type: "button", class: "btn sm", onclick: () => P.commit("모두 추가", () => { e.fields.filter((f) => !used.some((k) => k.props.field === f.name)).forEach((f) => { const c = P.make(type, { field: f.name }); P.reId(c); n.children[slot].push(c); }); }) }, "모두 추가"));
     return box;
   }
   function addChild(n) {
@@ -277,7 +280,7 @@
   // =============== 페이지 탭 ===============
   N.renderPages = function (bar) {
     const ps = S.project.pages;
-    bar.replaceChildren(h("div", { class: "pgs", role: "tablist", "aria-label": "페이지" }, ps.map((p, i) => {
+    UXD.fill(bar, h("div", { class: "pgs", role: "tablist", "aria-label": "페이지" }, ps.map((p, i) => {
       const t = h("button", { type: "button", role: "tab", class: "pg", "aria-selected": String(p.id === S.pageId), "data-page": p.id, title: UXD.floorplans[p.floorplan].label + (i === 0 ? " · 시작 화면" : "") + "\n두 번 클릭: 이름 변경 · 오른쪽 클릭: 메뉴" }, UXD.icon(i === 0 ? "home" : UXD.floorplans[p.floorplan].icon), p.name);
       t.addEventListener("click", () => UXD.actions.goPage(p.id));
       t.addEventListener("dblclick", () => UXD.actions.renamePage(p.id));

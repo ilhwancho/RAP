@@ -7,10 +7,10 @@
   // ---------- 공통 ----------
   UXD.toast = function (msg, kind, act) {
     let box = document.getElementById("toasts");
-    if (!box) document.body.append((box = h("div", { id: "toasts", role: "status", "aria-live": "polite" })));
+    if (!box) UXD.put(document.body, (box = h("div", { id: "toasts", role: "status", "aria-live": "polite" })));
     while (box.children.length > 2) box.firstChild.remove();
     const t = h("div", { class: "toast " + (kind || "") }, h("span", {}, msg), act ? h("button", { type: "button", onclick: () => { t.remove(); act.fn(); } }, act.label) : null);
-    box.append(t);
+    UXD.put(box, t);
     setTimeout(() => t.remove(), kind === "error" ? 8000 : 4200);
   };
   function modal(title, body, foot, o) {
@@ -18,13 +18,13 @@
     const prev = document.activeElement;
     const d = h("dialog", { class: "dlg " + (o.cls || ""), "aria-label": title });
     const close = (v) => { if (!d.isConnected) return; d.close(); d.remove(); if (o.onClose) o.onClose(v); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); };
-    d.append(...[h("header", {}, h("h2", {}, title), o.sticky ? null : h("button", { type: "button", class: "ibtn", "aria-label": "닫기", onclick: () => close() }, UXD.icon("decline"))), h("div", { class: "db" }, body), foot && foot.length ? h("footer", {}, foot) : null].filter(Boolean));
+    UXD.put(d, ...[h("header", {}, h("h2", {}, title), o.sticky ? null : h("button", { type: "button", class: "ibtn", "aria-label": "닫기", onclick: () => close() }, UXD.icon("decline"))), h("div", { class: "db" }, body), foot && foot.length ? h("footer", {}, foot) : null].filter(Boolean));
     d.addEventListener("cancel", (e) => { e.preventDefault(); if (!o.sticky) close(); });
     d.addEventListener("keydown", (e) => e.stopPropagation());
     let downOn = null;
     d.addEventListener("pointerdown", (e) => { downOn = e.target; });
     d.addEventListener("click", (e) => { if (e.target === d && downOn === d && !o.sticky && !o.keep) close(); });
-    document.body.append(d); d.showModal();
+    UXD.put(document.body, d); d.showModal();
     d.closeWith = close;
     return d;
   }
@@ -39,7 +39,7 @@
     const close = () => { m.remove(); window.removeEventListener("pointerdown", out, true); window.removeEventListener("keydown", key, true); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); };
     const out = (e) => { if (!m.contains(e.target)) close(); };
     const key = (e) => { const b = [...m.querySelectorAll("button")], i = b.indexOf(document.activeElement); if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); b[(i + (e.key === "ArrowDown" ? 1 : b.length - 1)) % b.length].focus(); } };
-    document.body.append(m);
+    UXD.put(document.body, m);
     const r = m.getBoundingClientRect();
     m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + "px"; m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
     window.addEventListener("pointerdown", out, true); window.addEventListener("keydown", key, true);
@@ -61,22 +61,22 @@
         UXD.toast("이 화면에서는 파일로 저장할 수 없습니다. '복사' 버튼을 사용하세요.", "warn"); return false;
       }
       const u = URL.createObjectURL(blob), a = h("a", { href: u, download: name });
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+      UXD.put(document.body, a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
       UXD.toast(`'${name}' 파일을 내려받았습니다.`);
       return true;
-    } catch (e) { UXD.toast("파일을 저장하지 못했습니다. '복사' 버튼을 사용하세요.", "error"); return false; }
+    } catch (e) { if (e && e.code === "declined") { UXD.toast("저장을 취소했습니다."); return false; } UXD.toast("파일을 저장하지 못했습니다. '복사' 버튼을 사용하세요.", "error"); return false; }
   };
   UXD.copyText = async function (txt, msg) {
     try { await navigator.clipboard.writeText(txt); UXD.toast(msg || "복사했습니다."); return true; } catch (e) {
       const t = h("textarea", { style: { position: "fixed", opacity: "0" }, value: txt }), host = document.querySelector("dialog[open]") || document.body;
-      host.append(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) { /* */ } t.remove();
+      UXD.put(host, t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) { /* */ } t.remove();
       UXD.toast(ok ? msg || "복사했습니다." : "복사가 차단되었습니다. 내용을 직접 선택해 복사하세요.", ok ? "" : "error"); return ok;
     }
   };
   UXD.pickFile = function (accept, fn) {
     const i = h("input", { type: "file", accept, style: { display: "none" } });
     i.addEventListener("change", async () => { if (i.files[0]) fn(await i.files[0].text(), i.files[0].name); i.remove(); });
-    document.body.append(i); i.click();
+    UXD.put(document.body, i); i.click();
   };
 
   // ---------- 시작 화면 ----------
@@ -84,7 +84,7 @@
     const list = P.index(), sticky = !S.project;
     const open = (id) => { const p = P.load(id); if (!p) { UXD.toast("설계를 불러오지 못했습니다.", "error"); P.remove(id); return; } P.saveNow(); try { P.open(p); d.closeWith(); } catch (e) { UXD.toast(e.message, "error"); } };
     const recent = h("div", { class: "recent" });
-    const draw = () => { const l = P.index(); recent.replaceChildren(...(l.length ? [h("h3", {}, "내 설계"), h("ul", {}, l.map((p) => h("li", {}, h("button", { type: "button", class: "rec", onclick: () => open(p.id) }, h("b", {}, p.name), h("small", {}, `페이지 ${p.pages}개 · ${ago(p.updatedAt)}`)), h("button", { type: "button", class: "ibtn", title: "삭제", "aria-label": p.name + " 삭제", onclick: async () => { if (!(await UXD.confirm(`'${p.name}' 설계를 삭제할까요? 되돌릴 수 없습니다.`, "삭제"))) return; P.remove(p.id); if (S.project && S.project.id === p.id) { S.project = null; UXD.emit("closed"); d.closeWith(); D.start(); } else draw(); } }, UXD.icon("delete")))))] : [])); };
+    const draw = () => { const l = P.index(); UXD.fill(recent, ...(l.length ? [h("h3", {}, "내 설계"), h("ul", {}, l.map((p) => h("li", {}, h("button", { type: "button", class: "rec", onclick: () => open(p.id) }, h("b", {}, p.name), h("small", {}, `페이지 ${p.pages}개 · ${ago(p.updatedAt)}`)), h("button", { type: "button", class: "ibtn", title: "삭제", "aria-label": p.name + " 삭제", onclick: async () => { if (!(await UXD.confirm(`'${p.name}' 설계를 삭제할까요? 되돌릴 수 없습니다.`, "삭제"))) return; P.remove(p.id); if (S.project && S.project.id === p.id) { S.project = null; UXD.emit("closed"); d.closeWith(); D.start(); } else draw(); } }, UXD.icon("delete")))))] : [])); };
     draw();
     const body = h("div", { class: "start" }, h("div", {}, h("h3", {}, list.length ? "새로 만들기" : "어떤 화면부터 시작할까요?"), h("p", { class: "tip" }, "가장 비슷한 것을 고르면 완성된 예시가 열립니다. 이름과 필드를 바꿔 쓰면 됩니다."), h("div", { class: "tpls" }, UXD.appTemplates.map((t) => h("button", { type: "button", class: "tpl", "data-tpl": t.id, onclick: () => { P.saveNow(); const p = UXD.fromTemplate(t.id); p.name = UXD.uniqueName(p.name, P.index().map((q) => q.name)); P.open(p); d.closeWith(); UXD.emit("created"); } }, thumb(t.id), h("b", {}, t.label), h("small", {}, t.desc))))),
       h("aside", {}, recent, h("h3", {}, "가져오기"), h("div", { class: "prow col" }, h("button", { type: "button", class: "btn", onclick: () => UXD.pickFile(".json", (t) => { if (D.importJson(t)) d.closeWith(); }) }, "설계 파일 열기 (design.json)"), h("button", { type: "button", class: "btn", onclick: () => D.pasteJson(() => d.closeWith()) }, "AI가 만든 JSON 붙여넣기"))));
@@ -151,7 +151,7 @@ ${ty}
     const sug = () => { const e = P.entity(ent), l = e ? e.label : ""; return UXD.uniqueName(({ listReport: (l || "새") + " 목록", objectPage: (l || "새") + " 상세", worklist: (l || "새") + " 할 일", overview: "대시보드", wizard: (l || "새") + " 등록", dialog: (l || "새") + " 입력", freestyle: "새 페이지" })[fp], S.project.pages.map((p) => p.name)); };
     name.addEventListener("input", () => { touched = true; });
     const grid = h("div", { class: "fps", role: "radiogroup", "aria-label": "페이지 유형" });
-    const draw = () => { grid.replaceChildren(...Object.entries(UXD.floorplans).map(([k, f]) => h("button", { type: "button", class: "fp", role: "radio", "aria-checked": String(k === fp), "data-fp": k, onclick: () => { fp = k; draw(); } }, UXD.icon(f.icon), h("b", {}, f.label), h("small", {}, f.desc)))); if (!touched) name.value = sug(); };
+    const draw = () => { UXD.fill(grid, ...Object.entries(UXD.floorplans).map(([k, f]) => h("button", { type: "button", class: "fp", role: "radio", "aria-checked": String(k === fp), "data-fp": k, onclick: () => { fp = k; draw(); } }, UXD.icon(f.icon), h("b", {}, f.label), h("small", {}, f.desc)))); if (!touched) name.value = sug(); };
     const es = h("select", { class: "in", id: "npEnt", onchange: () => { ent = es.value; draw(); } }, h("option", { value: "" }, "(데이터 없음)"), S.project.entities.map((e) => h("option", { value: e.id, selected: e.id === ent }, e.label)));
     const add = () => {
       const nm = name.value.trim() || sug();
@@ -174,7 +174,7 @@ ${ty}
     function draw(focus) {
       const st = body.querySelector(".ftw") ? body.querySelector(".ftw").scrollTop : 0;
       const f = e.fields[sel];
-      body.replaceChildren(
+      UXD.fill(body, 
         h("div", { class: "three" }, UXD.panels.row("이름 (한글)", inp(e.label, (v) => { e.label = v; if (autoName && nameOf(v)) { e.name = nameOf(v); document.getElementById("enName").value = e.name; } }, { id: "enLabel", placeholder: "예: 구매요청" }), null, 1), UXD.panels.row("기술 이름 (영문)", inp(e.name, (v) => { e.name = v; autoName = false; }, { id: "enName", placeholder: "예: PurchaseRequest" }), null, 1),
           UXD.panels.row("상위 데이터", h("select", { class: "in", id: "enPar", onchange: (ev) => { e.parent = ev.target.value; } }, h("option", { value: "" }, "없음 (최상위)"), S.project.entities.filter((q) => q.id !== e.id && !isDesc(q, e)).map((q) => h("option", { value: q.id, selected: q.id === e.parent }, q.label + "의 하위 항목"))), "품목처럼 다른 데이터에 딸린 목록이면 선택")),
         h("div", { class: "seg wide", role: "tablist" }, [["f", "필드 " + e.fields.length], ["s", "샘플 데이터" + (e.rows ? " (직접 입력)" : "")], ["n", "메모" + (e.note ? " •" : "")]].map(([k, l]) => h("button", { type: "button", role: "tab", "aria-checked": String(tab === k), "aria-selected": String(tab === k), onclick: () => { tab = k; draw(); } }, l))),
@@ -194,15 +194,15 @@ ${ty}
     function det(f) {
       const b = h("div", { class: "fdet" });
       if (!f) return b;
-      b.append(h("h3", {}, "'" + (f.label || f.name) + "' 세부"));
-      if (["string", "status", "decimal", "text"].includes(f.type)) b.append(UXD.panels.row("길이", inp(f.length, (v) => { f.length = +v || undefined; }, { type: "number", min: 1, id: "fdLen" })));
-      if (["amount", "quantity", "integer", "decimal"].includes(f.type)) b.append(UXD.panels.row(f.type === "amount" ? "통화" : "단위", inp(f.unit, (v) => { f.unit = v.trim() || undefined; }, { id: "fdUnit", list: "unitl", placeholder: f.type === "amount" ? "KRW 또는 통화 필드 이름" : "EA 또는 단위 필드 이름" }), "고정값이나, 단위를 담은 필드의 기술 이름"), h("datalist", { id: "unitl" }, [...(f.type === "amount" ? ["KRW", "USD", "EUR"] : ["EA", "KG", "BOX"]), ...e.fields.filter((q) => q.type === "string").map((q) => q.name)].map((v) => h("option", { value: v }))));
+      UXD.put(b, h("h3", {}, "'" + (f.label || f.name) + "' 세부"));
+      if (["string", "status", "decimal", "text"].includes(f.type)) UXD.put(b, UXD.panels.row("길이", inp(f.length, (v) => { f.length = +v || undefined; }, { type: "number", min: 1, id: "fdLen" })));
+      if (["amount", "quantity", "integer", "decimal"].includes(f.type)) UXD.put(b, UXD.panels.row(f.type === "amount" ? "통화" : "단위", inp(f.unit, (v) => { f.unit = v.trim() || undefined; }, { id: "fdUnit", list: "unitl", placeholder: f.type === "amount" ? "KRW 또는 통화 필드 이름" : "EA 또는 단위 필드 이름" }), "고정값이나, 단위를 담은 필드의 기술 이름"), h("datalist", { id: "unitl" }, [...(f.type === "amount" ? ["KRW", "USD", "EUR"] : ["EA", "KG", "BOX"]), ...e.fields.filter((q) => q.type === "string").map((q) => q.name)].map((v) => h("option", { value: v }))));
       if (["string", "status"].includes(f.type)) {
         const v = f.values || [];
-        b.append(h("div", { class: "f" }, h("label", {}, "코드값 (드롭다운 선택지)"), v.map((q, i) => h("div", { class: "vrow" }, inp(q.key, (x) => { q.key = x; }, { "aria-label": "코드", placeholder: "코드" }), inp(q.text, (x) => { q.text = x; }, { "aria-label": "의미", placeholder: "의미" }), h("select", { class: "in", "aria-label": "색상", onchange: (ev) => { q.state = ev.target.value; } }, Object.entries(UXD.states).map(([k, l]) => h("option", { value: k, selected: k === (q.state || "None") }, l.replace(/\(.*/, "")))), h("button", { type: "button", class: "ibtn", "aria-label": "코드값 삭제", onclick: () => { v.splice(i, 1); if (!v.length) delete f.values; b.replaceWith(det(f)); } }, UXD.icon("decline")))), h("button", { type: "button", class: "btn sm", onclick: () => { f.values = v.concat({ key: String(v.length + 1), text: "", state: "None" }); b.replaceWith(det(f)); } }, "코드값 추가")));
-        if (!v.length) b.append(UXD.panels.row("값 도움말 (CDS 뷰)", inp(f.vh, (x) => { f.vh = x.trim() || undefined; }, { id: "fdVh", placeholder: "예: I_Customer_VH", list: "vhl" }), "검색 팝업으로 고르게 하려면 입력. 모르면 '필요'라고만 적어도 됩니다."), h("datalist", { id: "vhl" }, ["I_Customer_VH", "I_Supplier_VH", "I_ProductVH", "I_PlantStdVH", "I_CompanyCodeStdVH", "I_CurrencyStdVH", "I_UnitOfMeasureStdVH", "I_BusinessUserVH", "I_CostCenterVH", "필요"].map((x) => h("option", { value: x }))));
+        UXD.put(b, h("div", { class: "f" }, h("label", {}, "코드값 (드롭다운 선택지)"), v.map((q, i) => h("div", { class: "vrow" }, inp(q.key, (x) => { q.key = x; }, { "aria-label": "코드", placeholder: "코드" }), inp(q.text, (x) => { q.text = x; }, { "aria-label": "의미", placeholder: "의미" }), h("select", { class: "in", "aria-label": "색상", onchange: (ev) => { q.state = ev.target.value; } }, Object.entries(UXD.states).map(([k, l]) => h("option", { value: k, selected: k === (q.state || "None") }, l.replace(/\(.*/, "")))), h("button", { type: "button", class: "ibtn", "aria-label": "코드값 삭제", onclick: () => { v.splice(i, 1); if (!v.length) delete f.values; b.replaceWith(det(f)); } }, UXD.icon("decline")))), h("button", { type: "button", class: "btn sm", onclick: () => { f.values = v.concat({ key: String(v.length + 1), text: "", state: "None" }); b.replaceWith(det(f)); } }, "코드값 추가")));
+        if (!v.length) UXD.put(b, UXD.panels.row("값 도움말 (CDS 뷰)", inp(f.vh, (x) => { f.vh = x.trim() || undefined; }, { id: "fdVh", placeholder: "예: I_Customer_VH", list: "vhl" }), "검색 팝업으로 고르게 하려면 입력. 모르면 '필요'라고만 적어도 됩니다."), h("datalist", { id: "vhl" }, ["I_Customer_VH", "I_Supplier_VH", "I_ProductVH", "I_PlantStdVH", "I_CompanyCodeStdVH", "I_CurrencyStdVH", "I_UnitOfMeasureStdVH", "I_BusinessUserVH", "I_CostCenterVH", "필요"].map((x) => h("option", { value: x }))));
       }
-      b.append(UXD.panels.row("메모", h("textarea", { class: "in", rows: 2, id: "fdNote", placeholder: "예: 품목 금액 합계로 자동 계산", value: f.note || "", oninput: (ev) => { f.note = ev.target.value || undefined; } })));
+      UXD.put(b, UXD.panels.row("메모", h("textarea", { class: "in", rows: 2, id: "fdNote", placeholder: "예: 품목 금액 합계로 자동 계산", value: f.note || "", oninput: (ev) => { f.note = ev.target.value || undefined; } })));
       return b;
     }
     function sample() {
@@ -299,12 +299,12 @@ ${ty}
     const t = h("textarea", { class: "in code", id: "impTxt", rows: 11 }), nm = h("input", { class: "in", id: "impLabel", placeholder: "예: 구매요청" }), tn = h("input", { class: "in", id: "impName", placeholder: "예: PurchaseRequest" }), pv = h("div", { class: "impv" }), names = h("div", { class: "two" }, UXD.panels.row("데이터 이름 (한글)", nm), UXD.panels.row("기술 이름 (영문)", tn)), seg = h("div", { class: "seg wide" }), tip = h("p", { class: "tip" }), file = h("button", { type: "button", class: "btn sm", onclick: () => UXD.pickFile(".xml,.edmx,.txt,.csv", (x) => { t.value = x; prev(); }) }, "파일에서 읽기");
     let got = [];
     const prev = () => {
-      got = []; pv.replaceChildren();
+      got = []; UXD.fill(pv);
       if (!t.value.trim()) return;
-      try { if (mode === "x") { const f = D.parseTable(t.value); got = f.length ? [{ fields: f }] : []; } else got = D.parseEdmx(t.value); } catch (e) { pv.append(h("p", { class: "errline" }, e.message)); return; }
-      got.forEach((e) => { e._on = e._on !== false; pv.append(h("div", { class: "impe" }, mode === "x" ? h("b", {}, `필드 ${e.fields.length}개를 읽었습니다`) : h("label", {}, h("input", { type: "checkbox", checked: true, onchange: (ev) => { e._on = ev.target.checked; } }), " ", h("b", {}, e.label), ` (${e.name}) · 필드 ${e.fields.length}개`), h("p", {}, e.fields.slice(0, 30).map((f) => `${f.label} [${UXD.fieldTypes[f.type].label}${f.key ? ", 키" : ""}]`).join(" · ")))); });
+      try { if (mode === "x") { const f = D.parseTable(t.value); got = f.length ? [{ fields: f }] : []; } else got = D.parseEdmx(t.value); } catch (e) { UXD.put(pv, h("p", { class: "errline" }, e.message)); return; }
+      got.forEach((e) => { e._on = e._on !== false; UXD.put(pv, h("div", { class: "impe" }, mode === "x" ? h("b", {}, `필드 ${e.fields.length}개를 읽었습니다`) : h("label", {}, h("input", { type: "checkbox", checked: true, onchange: (ev) => { e._on = ev.target.checked; } }), " ", h("b", {}, e.label), ` (${e.name}) · 필드 ${e.fields.length}개`), h("p", {}, e.fields.slice(0, 30).map((f) => `${f.label} [${UXD.fieldTypes[f.type].label}${f.key ? ", 키" : ""}]`).join(" · ")))); });
     };
-    const draw = () => { seg.replaceChildren(...[["x", "엑셀에서 붙여넣기"], ["m", "OData $metadata"]].map(([k, l]) => h("button", { type: "button", role: "radio", "aria-checked": String(k === mode), onclick: () => { mode = k; draw(); prev(); } }, l))); names.hidden = mode !== "x"; tip.textContent = mode === "x" ? "엑셀의 필드 목록을 복사해 붙여넣으세요. 머리글(필드명, 기술명, 유형, 길이, 키, 필수)이 있으면 자동으로 인식하고, 라벨만 한 열로 있어도 됩니다." : "기존 서비스의 $metadata XML 을 붙여넣으면 엔티티와 필드, 상하위 관계를 가져옵니다."; t.placeholder = mode === "x" ? "필드명\t기술명\t유형\t길이\t키\n요청번호\tRequestNo\tCHAR\t10\tX\n요청일\tRequestDate\tDATS" : '<edmx:Edmx ...>'; };
+    const draw = () => { UXD.fill(seg, ...[["x", "엑셀에서 붙여넣기"], ["m", "OData $metadata"]].map(([k, l]) => h("button", { type: "button", role: "radio", "aria-checked": String(k === mode), onclick: () => { mode = k; draw(); prev(); } }, l))); names.hidden = mode !== "x"; tip.textContent = mode === "x" ? "엑셀의 필드 목록을 복사해 붙여넣으세요. 머리글(필드명, 기술명, 유형, 길이, 키, 필수)이 있으면 자동으로 인식하고, 라벨만 한 열로 있어도 됩니다." : "기존 서비스의 $metadata XML 을 붙여넣으면 엔티티와 필드, 상하위 관계를 가져옵니다."; t.placeholder = mode === "x" ? "필드명\t기술명\t유형\t길이\t키\n요청번호\tRequestNo\tCHAR\t10\tX\n요청일\tRequestDate\tDATS" : '<edmx:Edmx ...>'; };
     t.addEventListener("input", UXD.debounce(prev, 200));
     draw();
     const ok = () => {
@@ -321,7 +321,7 @@ ${ty}
   const ICONS = "add edit delete save accept decline search filter refresh download upload print email phone calendar appointment-2 customer supplier person-placeholder employee group cart sales-order product shipping-status inventory factory money-bills payment-approval loan lead bar-chart line-chart pie-chart kpi-corporate-performance table-view list detail-view document documents attachment pdf-attachment excel-attachment notes comment history time-entry-request alert warning message-information message-success message-error status-positive status-negative approvals signature home settings action-settings database folder camera picture map locate world building home-share process workflow-tasks activity-items bell flag favorite tags key locked unlocked share copy paste duplicate arrow-right arrow-left navigation-right-arrow hint sys-help begin pending complete circle-task measure wrench car-rental shipping-status addresses business-objects-experience".split(" ");
   D.icon = function (cur, fn) {
     const q = h("input", { type: "search", class: "in", id: "icq", placeholder: "영문 이름으로 검색 (예: cart, user)" }), g = h("div", { class: "icons" }), all = UXD.ui5.IconPool.getIconNames();
-    const draw = () => { const s = q.value.trim().toLowerCase(), l = s ? all.filter((n) => n.includes(s)).slice(0, 150) : [...new Set(ICONS)].filter((n) => all.includes(n)); g.replaceChildren(...l.map((n) => h("button", { type: "button", title: n, "aria-label": n, "aria-pressed": String(n === cur), onclick: () => { fn(n); d.closeWith(); } }, UXD.icon(n)))); if (!l.length) g.append(h("p", { class: "none" }, "맞는 아이콘이 없습니다.")); };
+    const draw = () => { const s = q.value.trim().toLowerCase(), l = s ? all.filter((n) => n.includes(s)).slice(0, 150) : [...new Set(ICONS)].filter((n) => all.includes(n)); UXD.fill(g, ...l.map((n) => h("button", { type: "button", title: n, "aria-label": n, "aria-pressed": String(n === cur), onclick: () => { fn(n); d.closeWith(); } }, UXD.icon(n)))); if (!l.length) UXD.put(g, h("p", { class: "none" }, "맞는 아이콘이 없습니다.")); };
     q.addEventListener("input", draw); draw();
     const d = modal("아이콘 선택", h("div", {}, q, g), [h("button", { type: "button", class: "btn", onclick: () => { fn(""); d.closeWith(); } }, "아이콘 없음")], {});
     q.focus();
@@ -363,7 +363,7 @@ ${ty}
       const pick = (re) => Object.keys(files).filter((f) => re.test(f));
       const list = tab === "cds" ? pick(/^cds\//) : tab === "xml" ? pick(/view\//) : tab === "json" ? ["design.json"] : ["AI_SPEC.md"], f = list[Math.min(sub, list.length - 1)];
       const lab = (k) => { const pid = k.replace(/.*\/|\.(view|fragment)\.xml$/g, ""), pg = p.pages.find((q) => q.id === pid); return pg ? pg.name : k.replace(/.*\//, ""); };
-      body.replaceChildren(h("div", { class: "seg wide", role: "tablist" }, V.map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": String(k === tab), "aria-checked": String(k === tab), "data-x": k, onclick: () => { tab = k; sub = 0; draw(); } }, l))),
+      UXD.fill(body, h("div", { class: "seg wide", role: "tablist" }, V.map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": String(k === tab), "aria-checked": String(k === tab), "data-x": k, onclick: () => { tab = k; sub = 0; draw(); } }, l))),
         tab === "chk" ? issueList(() => d.closeWith()) : [list.length > 1 ? h("div", { class: "subt" }, list.map((k, i) => h("button", { type: "button", "aria-pressed": String(i === sub), onclick: () => { sub = i; draw(); } }, lab(k)))) : null, h("div", { class: "codeh" }, h("span", {}, f), h("button", { type: "button", class: "btn sm", onclick: () => UXD.copyText(files[f], "복사했습니다.") }, "이 내용 복사"), h("button", { type: "button", class: "btn sm", onclick: () => UXD.download(f.replace(/.*\//, ""), files[f]) }, "파일로 저장")), h("pre", { class: "code", tabindex: "0" }, files[f])]);
     };
     draw();

@@ -17,12 +17,12 @@
     el.drop = h("div", { class: "cv-drop", hidden: true });
     el.zone = h("div", { class: "cv-zone", hidden: true });
     el.pins = h("div", { class: "cv-pins" });
-    el.over.append(el.zone, el.hov, el.sel, el.pins, el.drop);
-    el.frame.append(el.host, el.over);
-    el.sizer.append(el.frame);
+    UXD.put(el.over, el.zone, el.hov, el.sel, el.pins, el.drop);
+    UXD.put(el.frame, el.host, el.over);
+    UXD.put(el.sizer, el.frame);
     el.err = h("div", { class: "cv-err", hidden: true });
-    el.scroll.append(el.err, el.sizer);
-    host.append(el.scroll);
+    UXD.put(el.scroll, el.err, el.sizer);
+    UXD.put(host, el.scroll);
     C.el = el;
     new ResizeObserver(() => C.fit()).observe(el.scroll);
     new ResizeObserver(() => { C.dirty(); C.size(); C.paint(); }).observe(el.host);
@@ -64,7 +64,7 @@
       nv.setModel(new UXD.ui5.JSONModel({ edit: false }), "ui");
       const e = page.entity && UXD.P.entity(page.entity);
       if (e && ["objectPage", "dialog", "wizard"].includes(page.floorplan)) nv.bindElement("/" + e.name + "/0");
-      el.host.append(box);
+      UXD.put(el.host, box);
       nv.placeAt(box);
       await new Promise((r) => { let done = 0; const f = () => { if (!done++) r(); }; nv.addEventDelegate({ onAfterRendering: f }); setTimeout(f, 400); });
       if (my !== seq) { nv.destroy(); box.remove(); return; }
@@ -149,7 +149,7 @@
     if (!el.sel.hidden) {
       place(el.sel, s.rect);
       const key = s.node.id + "|" + (page && page.id);
-      if (el.sel.dataset.k !== key) { el.sel.dataset.k = key; el.sel.replaceChildren(toolbar(s)); }
+      if (el.sel.dataset.k !== key) { el.sel.dataset.k = key; UXD.fill(el.sel, toolbar(s)); }
       const f = el.frame.getBoundingClientRect();
       el.sel.classList.toggle("low", (s.rect.top - f.top) / C.scale < 34 / C.scale);
       el.sel.classList.toggle("rt", s.rect.left - f.left > f.width * 0.6);
@@ -157,9 +157,9 @@
     const hv = hover && hover !== S.sel && m.get(hover);
     el.hov.hidden = !(hv && hv.rect) || !!UXD.dnd.active;
     if (!el.hov.hidden) { place(el.hov, hv.rect); el.hov.dataset.l = UXD.types[hv.node.type].label; }
-    el.pins.replaceChildren();
+    UXD.fill(el.pins);
     let i = 0;
-    m.forEach((o) => { if (o.node.note && o.rect) { const p = h("div", { class: "cv-pin", title: o.node.note }, String(++i)); place(p, o.rect); p.style.width = p.style.height = ""; p.style.left = parseFloat(p.style.left) + o.rect.width / C.scale + "px"; el.pins.append(p); } });
+    m.forEach((o) => { if (o.node.note && o.rect) { const p = h("div", { class: "cv-pin", title: o.node.note }, String(++i)); place(p, o.rect); p.style.width = p.style.height = ""; p.style.left = parseFloat(p.style.left) + o.rect.width / C.scale + "px"; UXD.put(el.pins, p); } });
   };
   function toolbar(o) {
     const n = o.node, d = UXD.types[n.type], A = UXD.actions;
@@ -236,7 +236,7 @@
     inp.addEventListener("blur", () => end(true));
     inp.addEventListener("pointerdown", (e) => e.stopPropagation());
     inp.addEventListener("dblclick", (e) => e.stopPropagation());
-    el.over.append(inp); inp.focus(); inp.select();
+    UXD.put(el.over, inp); inp.focus(); inp.select();
   };
 
   // =====================================================================
@@ -277,14 +277,31 @@
     const up = (ev) => fin(ev, false), cx = (ev) => fin(ev, true), key = (ev) => { if (ev.key === "Escape") { ev.stopPropagation(); ev.preventDefault(); fin(null, true); } };
     window.addEventListener("pointermove", move, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cx); window.addEventListener("keydown", key, true);
   };
+  /** 터치: 길게 누르면(0.35초) 끌기 시작. 그 전에 움직이면 목록 스크롤로 둔다 */
+  D.touch = function (node, payload) {
+    let on = false, t = 0;
+    const off = () => { clearTimeout(t); t = 0; };
+    node.classList.add("hold");
+    node.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch" || e.target.tagName === "INPUT") return;
+      const x = e.clientX, y = e.clientY; on = false; off();
+      const mv = (ev) => { if (!on && Math.hypot(ev.clientX - x, ev.clientY - y) > 8) off(); };
+      const end = () => { off(); window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end); setTimeout(() => { on = false; }, 50); };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+      t = setTimeout(() => { on = true; if (navigator.vibrate) navigator.vibrate(15); D.arm(e, payload()); }, 350);
+    });
+    node.addEventListener("touchmove", (e) => { if (on && e.cancelable) e.preventDefault(); }, { passive: false });
+    node.addEventListener("click", (e) => { if (on) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    node.addEventListener("contextmenu", (e) => { if (on || t) { e.preventDefault(); e.stopImmediatePropagation(); } });
+  };
   const overCanvas = (e) => { const r = el.scroll.getBoundingClientRect(); return e && inside(r, e.clientX, e.clientY); };
   let scrollT = 0;
   function start(p, e) {
     D.active = p; hover = null; C.dirty();
-    document.body.classList.add("dragging");
+    document.body.classList.add("dragging"); document.body.classList.toggle("treedrag", UXD.panels.left === "tree" && document.body.classList.contains("left-open"));
     if (getSelection()) getSelection().removeAllRanges();
     ghost = h("div", { class: "ghost" }, h("b", {}, p.label || "요소"), h("small", {}));
-    document.body.append(ghost);
+    UXD.put(document.body, ghost);
     clearInterval(scrollT);
     scrollT = setInterval(() => {
       if (!last) return;

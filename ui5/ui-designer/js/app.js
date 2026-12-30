@@ -64,7 +64,7 @@
       if (S.mode === m) return;
       S.mode = m; document.body.dataset.mode = m;
       if (app) { UXD.ui5.InstanceManager.closeAllDialogs(); UXD.ui5.InstanceManager.closeAllPopovers(); app.destroy(); app = null; }
-      $("pvHost").replaceChildren();
+      UXD.fill($("pvHost"));
       topbar();
       if (m === "preview") {
         C.clear();
@@ -82,7 +82,7 @@
     cfg.data = UXD.mockData(my);
     cfg.xml = (p) => UXD.pageXml(my, my.pages.find((q) => q.id === p.id));
     const host = $("pvHost"), box = h("div", { class: "pv-app", id: "pvApp" });
-    host.append(box); previewFit();
+    UXD.put(host, box); previewFit();
     try {
       app = ui.Runtime.start(cfg, box);
       UXD.preview = app;
@@ -102,7 +102,7 @@
     if (!S.project) return;
     const b = (id, ic, title, fn, o) => h("button", { type: "button", class: "tbtn", id, title, "aria-label": title, onclick: fn, ...o }, UXD.icon(ic));
     const pv = S.mode === "preview", iss = UXD.validate(S.project).filter((i) => i.sev !== "info").length;
-    $("top").replaceChildren(...[
+    UXD.fill($("top"), ...[
       h("button", { type: "button", class: "home", id: "btnHome", title: "설계 열기 / 새로 만들기", onclick: () => UXD.dialogs.start() }, UXD.icon("menu2"), h("span", {}, "열기")),
       h("button", { type: "button", class: "pname", id: "btnName", title: "앱 설정", onclick: () => UXD.dialogs.settings() }, h("b", {}, S.project.name), h("small", { id: "saved" }, savedTxt)),
       h("div", { class: "tg" }, b("btnUndo", "undo", "실행취소 (Ctrl+Z)" + (S.undo.length ? " — " + S.undo[S.undo.length - 1].label : ""), () => doUndo(1), { disabled: !S.undo.length || pv }), b("btnRedo", "redo", "다시 실행 (Ctrl+Y)", () => doUndo(0), { disabled: !S.redo.length || pv })),
@@ -170,7 +170,7 @@
   // ---------- 부팅 ----------
   UXD.boot = function (ui5) {
     UXD.ui5 = ui5;
-    document.head.append(h("style", {}, UXD.appCss()));
+    UXD.put(document.head, h("style", {}, UXD.appCss()));
     UXD.panels.init($("left"), $("right"));
     C.init($("canvas"));
     new ResizeObserver(previewFit).observe($("pvHost"));

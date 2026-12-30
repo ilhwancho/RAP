@@ -15,13 +15,11 @@
       else if (k === "checked") el.checked = !!v;
       else el.setAttribute(k, v === true ? "" : v);
     }
-    const add = (c) => {
-      if (Array.isArray(c)) c.forEach(add);
-      else if (c !== null && c !== undefined && c !== false) el.append(c.nodeType ? c : String(c));
-    };
-    kids.forEach(add);
-    return el;
+    return UXD.put(el, ...kids);
   };
+  /** 자식 추가: 배열은 펼치고 null·false 는 건너뛴다 (DOM append 는 이들을 글자로 찍는다) */
+  UXD.put = (el, ...kids) => { kids.flat(Infinity).forEach((c) => { if (c !== null && c !== undefined && c !== false) el.append(c.nodeType ? c : String(c)); }); return el; };
+  UXD.fill = (el, ...kids) => { el.replaceChildren(); return UXD.put(el, ...kids); };
   UXD.icon = function (name, cls) {
     const pool = UXD.ui5 && UXD.ui5.IconPool;
     const info = pool && pool.getIconInfo(name);
