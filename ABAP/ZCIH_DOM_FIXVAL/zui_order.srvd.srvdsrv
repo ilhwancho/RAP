@@ -1,0 +1,7 @@
+@EndUserText.label: 'Order Service'
+define service ZUI_ORDER {
+
+  expose ZC_ORDER          as Orders;
+  expose ZI_DOMAIN_FIX_VAL as DomainFixedValue;
+
+}
