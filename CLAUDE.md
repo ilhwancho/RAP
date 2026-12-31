@@ -25,6 +25,7 @@ ABAP RAP 학습/개발용 레포. SAP S/4HANA Cloud 시스템 `Z5U` (`https://my
 - FE V4 필터 → ABAP range → RAP 액션(페이징 밖 전체 일괄 처리, 테이블 binding 필터 형태 실측·변환 규칙·$count 검증·금액 내부값): `docs/fe/filterbar-to-range-action.md`, 구현 `ZCIH_SO_BO` `processByFilter`/`ZCL_CIH_SO_FILTER`, 하네스 `tools/ui5-fe-filter-action/`
   - 행(FIELD/SIGN/OPT/LOW/HIGH)을 액션 바디로 보내는 버전 `selectByFilter` + `SelectionAction.js`: `docs/fe/filter-to-selection-rows.md` (`deep table parameter` 는 OData 노출 불가 → 루트+composition)
 - 문서 양식(템플릿): `templates/` (예: `templates/abap-class-design/` — ABAP 클래스 설계서 엑셀 양식)
+- 클래식 ABAP 분석서(Excel)·RAP 전환 검토: 스킬 `/abap-analyze`, 도구 `tools/abap-analysis/`(누락·위치 검증, Z5U 릴리스 상태 조회 `api_release.py`), 샘플 `ABAP/ZCIH_LEGACY_SAMPLE/`
 - 세션별 작업 요약: `docs/session-notes/`
 - 객체 생성/수정/활성화 흐름(lock → PUT source → unlock → activate)은 `docs/adt-object-deploy.md` 참조.
 

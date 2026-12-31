@@ -1,0 +1,443 @@
+{
+ "program": "ZSD_ORDER_MONITOR",
+ "title": "판매오더 납기 모니터",
+ "type": "실행 리포트 + ALV 그리드 (조회 + 변경)",
+ "purpose": "판매오더 품목의 납기 지연을 신호등으로 보여 주고, 선택한 오더의 납품요청일을 바꾸거나 품목을 거절한다.",
+ "input": [
+  "판매조직(필수), 오더일(필수, 기본 최근 90일), 고객, 오더번호, 자재",
+  "미납품만 보기(기본 켜짐), 지연만 보기",
+  "변경 시: 팝업에 입력한 새 납품요청일"
+ ],
+ "process": [
+  "판매조직 존재 여부와 조회 권한(ACTVT 03) 확인",
+  "VBAK·VBAP 조인 조회 후 납품 완료·거절 품목 제외",
+  "고객명·자재명을 채우고 지연일수와 신호등 계산",
+  "BAPI_SALESORDER_CHANGE 로 납품요청일 변경 / 품목 거절, 행마다 커밋 후 로그 저장"
+ ],
+ "output": [
+  "ALV 목록 14개 열 (신호등, 금액 합계 포함)",
+  "판매오더 변경 (표준 문서)",
+  "ZSD_ORDLOG 처리 로그"
+ ],
+ "rap_summary": "조회 부분은 released CDS 로 옮기기 쉽다. 변경 부분은 BAPI 대신 I_SalesOrderTP 를 EML 로 호출하는 액션 2개로 바뀐다. 실패 로그 저장, 거절사유 코드, 부분 성공 처리는 사람이 정해야 한다.",
+ "flow": [
+  {
+   "event": "INITIALIZATION",
+   "routine": "init_selection",
+   "desc": "오더일 기본값을 오늘-90일 ~ 오늘로 설정",
+   "tables": "",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM init_selection."
+  },
+  {
+   "event": "AT SELECTION-SCREEN",
+   "routine": "check_selection",
+   "desc": "판매조직이 있는지 확인, 없으면 오류 002",
+   "tables": "TVKO (R)",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM check_selection."
+  },
+  {
+   "event": "START-OF-SELECTION",
+   "routine": "check_authority",
+   "desc": "V_VBAK_VKO 조회 권한(03) 확인, 없으면 오류 003",
+   "tables": "",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM check_authority."
+  },
+  {
+   "event": "START-OF-SELECTION",
+   "routine": "select_orders",
+   "desc": "판매오더(VBTYP=C) 품목 조회. 미납품만 보기면 LFSTA=C 또는 거절된 품목을 메모리에서 삭제. 납품요청일·오더·품목 순 정렬",
+   "tables": "VBAK, VBAP (R)",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM select_orders."
+  },
+  {
+   "event": "START-OF-SELECTION",
+   "routine": "complete_data",
+   "desc": "행마다 고객명·자재명 조회, 지연일수(오늘-납품요청일) 계산.\n신호등: 완료/거절 0, 지연 1(빨강), 7일 안에 도래 2(노랑), 그 외 3(초록).\n지연만 보기면 빨강만 남김",
+   "tables": "KNA1, MAKT (R)",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM complete_data."
+  },
+  {
+   "event": "END-OF-SELECTION",
+   "routine": "display_alv",
+   "desc": "결과가 없으면 메시지 001, 있으면 필드 카탈로그를 만들어 ALV 표시",
+   "tables": "",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM display_alv."
+  },
+  {
+   "event": "ALV 더블클릭/핫스팟",
+   "routine": "user_command (&IC1)",
+   "desc": "오더번호 열이면 VA03 으로 이동",
+   "tables": "",
+   "ref": "ZSD_ORDER_MONITOR_F01|WHEN '&IC1'."
+  },
+  {
+   "event": "ALV 버튼 ZDATE",
+   "routine": "change_date",
+   "desc": "팝업으로 새 날짜 입력(과거면 메시지 005). 선택 행마다 오더 헤더의 납품요청일 변경",
+   "tables": "",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM change_date."
+  },
+  {
+   "event": "ALV 버튼 ZREJ",
+   "routine": "reject_items",
+   "desc": "선택 행 중 미완료·미거절 품목에 거절사유 Z1 설정",
+   "tables": "",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM reject_items."
+  },
+  {
+   "event": "BAPI 호출 직후",
+   "routine": "finish_bapi",
+   "desc": "RETURN 에 E/A 가 있으면 롤백, 없으면 커밋. 결과를 로그에 저장하고 COMMIT WORK",
+   "tables": "ZSD_ORDLOG (C)",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM finish_bapi"
+  }
+ ],
+ "tables": [
+  {
+   "name": "VBAK",
+   "desc": "판매오더 헤더",
+   "crud": "R",
+   "fields": "VBELN, VKORG, KUNNR, AUDAT, VDATU, VBTYP",
+   "target": [
+    "cds:I_SalesOrder"
+   ],
+   "target_note": "I_SalesOrder 는 판매오더만 담으므로 VBTYP 조건은 필요 없음(전환 시 건수로 대조)"
+  },
+  {
+   "name": "VBAP",
+   "desc": "판매오더 품목",
+   "crud": "R",
+   "fields": "POSNR, MATNR, KWMENG, VRKME, NETWR, WAERK, LFSTA, ABGRU",
+   "target": [
+    "cds:I_SalesOrderItem"
+   ]
+  },
+  {
+   "name": "KNA1",
+   "desc": "고객 마스터",
+   "crud": "R",
+   "fields": "KUNNR, NAME1",
+   "target": [
+    "cds:I_Customer"
+   ],
+   "target_note": "CustomerName 은 NAME1 이 아니라 결합 이름이라 표시가 달라질 수 있음"
+  },
+  {
+   "name": "MAKT",
+   "desc": "자재 텍스트",
+   "crud": "R",
+   "fields": "MATNR, SPRAS, MAKTX",
+   "target": [
+    "cds:I_ProductDescription"
+   ]
+  },
+  {
+   "name": "TVKO",
+   "desc": "판매조직",
+   "crud": "R",
+   "fields": "VKORG",
+   "target": [
+    "cds:I_SalesOrganization"
+   ]
+  },
+  {
+   "name": "ZSD_ORDLOG",
+   "desc": "처리 로그 (고객 개발)",
+   "crud": "C",
+   "fields": "VBELN, POSNR, DATUM, UZEIT, ACTION, STATUS, MESSAGE, UNAME",
+   "target_note": "새 로그 테이블을 만들어 옮김"
+  }
+ ],
+ "db": [
+  {
+   "stmt": "SELECT SINGLE",
+   "table": "TVKO",
+   "condition": "VKORG = p_vkorg",
+   "fields": "VKORG",
+   "ref": "ZSD_ORDER_MONITOR_F01|FROM tvko"
+  },
+  {
+   "stmt": "SELECT JOIN",
+   "table": "VBAK, VBAP",
+   "condition": "VBELN 조인, VKORG = p_vkorg, KUNNR/VBELN/AUDAT/MATNR IN 선택조건, VBTYP = C",
+   "fields": "헤더 5개 + 품목 8개 필드 → gt_order",
+   "ref": "ZSD_ORDER_MONITOR_F01|SELECT vbak~vbeln",
+   "note": "납품상태·거절은 조건이 아니라 조회 후 삭제로 처리"
+  },
+  {
+   "stmt": "SELECT SINGLE",
+   "table": "KNA1",
+   "condition": "KUNNR = 행의 고객",
+   "fields": "NAME1",
+   "ref": "ZSD_ORDER_MONITOR_F01|FROM kna1",
+   "note": "LOOP 안에서 실행"
+  },
+  {
+   "stmt": "SELECT SINGLE",
+   "table": "MAKT",
+   "condition": "MATNR = 행의 자재, SPRAS = 로그온 언어",
+   "fields": "MAKTX",
+   "ref": "ZSD_ORDER_MONITOR_F01|FROM makt",
+   "note": "LOOP 안에서 실행"
+  },
+  {
+   "stmt": "INSERT",
+   "table": "ZSD_ORDLOG",
+   "condition": "키: VBELN, POSNR, DATUM, UZEIT",
+   "fields": "구조 전체",
+   "ref": "ZSD_ORDER_MONITOR_F01|INSERT zsd_ordlog",
+   "note": "sy-subrc 확인 없음"
+  }
+ ],
+ "calls": [
+  {
+   "kind": "function",
+   "name": "BAPI_SALESORDER_CHANGE",
+   "desc": "납품요청일 변경, 품목 거절",
+   "target": [
+    "bdef:I_SalesOrderTP"
+   ],
+   "target_note": "EML MODIFY 로 RequestedDeliveryDate / SalesDocumentRjcnReason 변경"
+  },
+  {
+   "kind": "function",
+   "name": "BAPI_TRANSACTION_COMMIT",
+   "desc": "변경 확정 (행마다)",
+   "target_note": "RAP 이 커밋하므로 제거. released 여도 핸들러 안에서 호출 금지"
+  },
+  {
+   "kind": "function",
+   "name": "BAPI_TRANSACTION_ROLLBACK",
+   "desc": "실패 시 취소",
+   "target_note": "failed 를 채우면 RAP 이 처리하므로 제거"
+  },
+  {
+   "kind": "function",
+   "name": "POPUP_GET_VALUES",
+   "desc": "새 날짜 입력 팝업",
+   "target_note": "액션 파라미터 (Fiori 가 입력창 자동 생성)"
+  },
+  {
+   "kind": "function",
+   "name": "REUSE_ALV_GRID_DISPLAY",
+   "desc": "목록 표시",
+   "target_note": "Fiori Elements List Report"
+  },
+  {
+   "kind": "authority",
+   "name": "V_VBAK_VKO",
+   "desc": "판매조직별 조회 권한 (ACTVT 03)",
+   "target_note": "CDS 접근 제어(DCL)로 이동"
+  },
+  {
+   "kind": "transaction",
+   "name": "VA03",
+   "desc": "오더 조회 화면으로 이동",
+   "target_note": "SalesOrder 시맨틱 객체 링크"
+  },
+  {
+   "kind": "status",
+   "name": "ZSTANDARD",
+   "desc": "ALV 툴바 (ZDATE, ZREJ 버튼)",
+   "target_note": "UI 어노테이션의 액션 버튼"
+  },
+  {
+   "kind": "commit",
+   "name": "COMMIT WORK",
+   "desc": "로그 INSERT 확정",
+   "target_note": "제거"
+  }
+ ],
+ "ui": [
+  {
+   "kind": "선택 화면",
+   "name": "p_vkorg",
+   "desc": "판매조직, 필수",
+   "ref": "ZSD_ORDER_MONITOR_SEL|p_vkorg"
+  },
+  {
+   "kind": "선택 화면",
+   "name": "s_kunnr",
+   "desc": "고객 범위",
+   "ref": "ZSD_ORDER_MONITOR_SEL|s_kunnr"
+  },
+  {
+   "kind": "선택 화면",
+   "name": "s_vbeln",
+   "desc": "오더번호 범위",
+   "ref": "ZSD_ORDER_MONITOR_SEL|s_vbeln"
+  },
+  {
+   "kind": "선택 화면",
+   "name": "s_audat",
+   "desc": "오더일 범위, 필수, 기본 최근 90일",
+   "ref": "ZSD_ORDER_MONITOR_SEL|s_audat"
+  },
+  {
+   "kind": "선택 화면",
+   "name": "s_matnr",
+   "desc": "자재 범위",
+   "ref": "ZSD_ORDER_MONITOR_SEL|s_matnr"
+  },
+  {
+   "kind": "선택 화면",
+   "name": "p_open",
+   "desc": "미납품만 보기, 기본 켜짐",
+   "ref": "ZSD_ORDER_MONITOR_SEL|p_open"
+  },
+  {
+   "kind": "선택 화면",
+   "name": "p_late",
+   "desc": "지연만 보기",
+   "ref": "ZSD_ORDER_MONITOR_SEL|p_late"
+  },
+  {
+   "kind": "ALV 열",
+   "name": "14개",
+   "desc": "오더, 품목, 고객, 고객명, 오더일, 납품요청일, 지연일수, 자재, 자재명, 수량, 단위, 금액(합계), 통화, 거절사유",
+   "ref": "ZSD_ORDER_MONITOR_F01|FORM display_alv."
+  },
+  {
+   "kind": "ALV 신호등",
+   "name": "LIGHT",
+   "desc": "지연 상태 색 표시",
+   "ref": "ZSD_ORDER_MONITOR_F01|lights_fieldname"
+  },
+  {
+   "kind": "ALV 선택",
+   "name": "SEL",
+   "desc": "여러 행 선택",
+   "ref": "ZSD_ORDER_MONITOR_F01|box_fieldname"
+  },
+  {
+   "kind": "버튼",
+   "name": "ZDATE",
+   "desc": "납품요청일 변경",
+   "ref": "ZSD_ORDER_MONITOR_F01|WHEN 'ZDATE'."
+  },
+  {
+   "kind": "버튼",
+   "name": "ZREJ",
+   "desc": "품목 거절",
+   "ref": "ZSD_ORDER_MONITOR_F01|WHEN 'ZREJ'."
+  }
+ ],
+ "findings": [
+  {
+   "severity": "높음",
+   "title": "BAPI 가 실패해도 화면은 성공으로 바뀐다",
+   "detail": "change_date / reject_items 는 finish_bapi 직후의 sy-subrc 로 성공을 판단한다. 그런데 finish_bapi 의 마지막 문장이 COMMIT WORK 라 BAPI 결과와 관계없이 sy-subrc 는 0 이다. 롤백된 오더도 ALV 에는 새 날짜·거절 상태로 보이고, 오류 메시지도 나오지 않는다. 실패는 로그 테이블에만 남는다.",
+   "ref": [
+    "ZSD_ORDER_MONITOR_F01|COMMIT WORK.",
+    "ZSD_ORDER_MONITOR_F01|USING 'DATE'",
+    "ZSD_ORDER_MONITOR_F01|USING 'REJ'"
+   ]
+  },
+  {
+   "severity": "중간",
+   "title": "납품요청일이 오더 헤더 단위로 바뀐다",
+   "detail": "목록은 품목 단위인데 변경은 헤더(REQ_DATE_H)에 한다. 같은 오더의 품목을 3개 고르면 같은 변경을 3번 실행하고, 고르지 않은 품목은 화면에 옛 날짜가 남는다.",
+   "ref": "ZSD_ORDER_MONITOR_F01|ls_head-req_date_h  = lv_date."
+  },
+  {
+   "severity": "중간",
+   "title": "변경 권한을 프로그램에서 확인하지 않는다",
+   "detail": "조회(03) 권한만 확인하고 변경(02)은 확인하지 않는다. BAPI 내부의 권한 체크에만 의존한다.",
+   "ref": "ZSD_ORDER_MONITOR_F01|ID 'ACTVT' FIELD '03'."
+  },
+  {
+   "severity": "중간",
+   "title": "LOOP 안에서 SELECT 를 반복한다",
+   "detail": "조회된 행마다 KNA1, MAKT 를 각각 읽는다. 10,000행이면 최대 20,000번 조회한다. 조인으로 바꾸면 한 번에 끝난다.",
+   "ref": [
+    "ZSD_ORDER_MONITOR_F01|FROM kna1",
+    "ZSD_ORDER_MONITOR_F01|FROM makt"
+   ]
+  },
+  {
+   "severity": "중간",
+   "title": "거절사유 Z1 이 하드코딩돼 있다",
+   "detail": "사용자가 사유를 고를 수 없다. Z5U 의 I_SalesDocumentRjcnReason 에는 Z1 이 없어 그대로 옮기면 동작하지 않는다.",
+   "ref": "ZSD_ORDER_MONITOR_TOP|gc_reject_reason"
+  },
+  {
+   "severity": "낮음",
+   "title": "변경 후 지연일수와 신호등을 다시 계산하지 않는다",
+   "detail": "납품요청일을 미래로 바꿔도 화면은 빨간색 그대로다.",
+   "ref": "ZSD_ORDER_MONITOR_F01|gs_order-vdatu = lv_date."
+  },
+  {
+   "severity": "낮음",
+   "title": "로그가 저장되지 않을 수 있다",
+   "detail": "키가 오더·품목·날짜·시각(초)이다. 같은 초에 같은 품목을 두 번 처리하면 INSERT 가 실패하는데 확인하지 않는다.",
+   "ref": "ZSD_ORDER_MONITOR_F01|INSERT zsd_ordlog"
+  }
+ ],
+ "rap": [
+  {
+   "source": "목록 조회 (VBAK·VBAP 조인)",
+   "target": "ZR_CIH_OrderMonitor: I_SalesOrderItem 기반 루트 CDS",
+   "level": "낮음",
+   "reason": "필요한 필드가 released CDS 에 모두 있다."
+  },
+  {
+   "source": "고객명·자재명",
+   "target": "CDS association (I_Customer, I_ProductDescription)",
+   "level": "낮음",
+   "reason": "LOOP 안의 SELECT 가 없어진다."
+  },
+  {
+   "source": "지연일수·신호등",
+   "target": "CDS 계산 필드 + criticality 어노테이션",
+   "level": "낮음",
+   "reason": "$session.system_date 로 계산한다. 항상 최신 값이라 재계산 누락 문제도 없어진다."
+  },
+  {
+   "source": "선택 화면",
+   "target": "Fiori 필터바 (필수·기본값 어노테이션)",
+   "level": "낮음",
+   "reason": "미납품·지연만 보기는 필터 또는 목록 변형(variant)으로 바꾼다.",
+   "decision": "오더일 최근 90일 기본값을 유지할지"
+  },
+  {
+   "source": "조회 권한",
+   "target": "DCL (V_VBAK_VKO)",
+   "level": "낮음",
+   "reason": "표준 CDS 의 DCL 은 위에 만든 뷰로 이어지지 않으므로 새로 만들어야 한다."
+  },
+  {
+   "source": "납품요청일 변경",
+   "target": "액션 changeDeliveryDate + 파라미터(날짜) → I_SalesOrderTP EML",
+   "level": "중간",
+   "reason": "오더 헤더 단위 변경. 같은 오더는 한 번만 호출한다. 날짜 검사는 액션 안에서 한다.",
+   "decision": "헤더 단위 변경을 유지할지, 품목 단위로 바꿀지"
+  },
+  {
+   "source": "품목 거절",
+   "target": "액션 rejectItem + 파라미터(거절사유) → I_SalesOrderTP EML",
+   "level": "중간",
+   "reason": "완료·거절된 품목은 버튼을 비활성화한다.",
+   "decision": "Z1 대신 사용자가 사유를 고르게 할지"
+  },
+  {
+   "source": "행마다 커밋 (부분 성공)",
+   "target": "RAP 저장 한 번에 처리",
+   "level": "높음",
+   "reason": "한 요청으로 묶인 건은 하나가 실패하면 함께 취소될 수 있다. 원본은 성공한 행만 남긴다.",
+   "decision": "전부 취소할지, 성공한 건만 저장할지"
+  },
+  {
+   "source": "처리 로그",
+   "target": "로그 테이블 ZAT_CIH_ORDLOG, 저장 단계에서 INSERT",
+   "level": "높음",
+   "reason": "성공 로그는 변경과 함께 저장된다. 실패 로그는 롤백 때 같이 사라져 별도 방법이 필요하다.",
+   "decision": "실패 로그가 필요한지 (필요하면 Application Log 등 별도 저장)"
+  },
+  {
+   "source": "VA03 이동",
+   "target": "SalesOrder 시맨틱 객체 링크",
+   "level": "낮음",
+   "reason": "대상 앱은 사용자 권한에 따라 다르다."
+  }
+ ]
+}
